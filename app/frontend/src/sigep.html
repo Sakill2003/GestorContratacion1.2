@@ -1,0 +1,190 @@
+@if(app?.yo?.rol==='TH'&&ficha?.id){
+ <section aria-label="Consulta de SIGEP II">
+  <div class="heading">
+   <h3>Hoja de vida de SIGEP II</h3>
+   <a href="https://www.funcionpublica.gov.co/web/sigep2/ingresar" rel="noopener noreferrer" target="_blank">Abrir SIGEP II <i class="pi pi-external-link" aria-hidden="true"></i></a>
+  </div>
+  <p>El motor de VRM calcula la experiencia en el servidor. Para consultar, use el navegador autorizado por la CNSC.</p>
+  <ol>
+   <li>Instale la extensión local de consulta en Chrome o Edge. Use el mismo navegador para el gestor y SIGEP II.</li>
+   <li>Ingrese en SIGEP II con su cuenta institucional autorizada y abra <strong>Gestionar hoja de vida</strong>.</li>
+   <li>En esa pantalla, pulse el icono de la extensión. La marca <strong>OK</strong> indica que la pestaña queda habilitada por 15 minutos.</li>
+   <li>Use <strong>Consultar en SIGEP II</strong> si ya habilitó la pestaña. También puede elegir <strong>Consultar al habilitar</strong> antes de ingresar al portal. El Gestor hará una sola consulta al detectar la habilitación.</li>
+  </ol>
+  <small>La contraseña se ingresa únicamente en el portal de Función Pública.</small>
+  @if(desactualizado){
+   <div class="warn" role="alert">
+    <p>El expediente tiene otra revisión. Actualice la bandeja y vuelva a abrir el contrato para consultar, clasificar o aportar la constancia.</p>
+    @if(cambios){<p>Los ajustes que ve en esta pantalla siguen sin guardar.</p>}
+    <button type="button" [disabled]="app.cargando||ocupado" (click)="app.anio(app.y)">Actualizar bandeja</button>
+   </div>
+  }
+  @if(!desactualizado&&informe;as v){
+   @if(!v.disponible){
+    <p class="warn">{{v.motivo||'La consulta no está disponible para este expediente.'}}</p>
+   }
+   <div class="actions">
+    @if(v.disponible){
+     <button pButton type="button" class="primary" [disabled]="ocupado||app.cargando||cambios||cambiosSoporte" (click)="consultar()">Consultar en SIGEP II</button>
+     @if(estado==='vinculando'){
+      <button type="button" (click)="cancelarVinculo()">Cancelar espera</button>
+     }@else{
+      <button type="button" [disabled]="ocupado||app.cargando||cambios||cambiosSoporte" (click)="consultar(true)">Consultar al habilitar</button>
+     }
+    }@else{
+     <button type="button" [disabled]="ocupado||app.cargando" (click)="cargar()">Revisar disponibilidad</button>
+    }
+   </div>
+   @if(cambiosSoporte){<small>Guarde o descarte los cambios del soporte antes de consultar.</small>}
+   @if(cambios){<small>Guarde o descarte la clasificación antes de iniciar otra consulta.</small>}
+  }
+  @if(ocupado){
+   <p class="muted" role="status">
+    @switch(estado){
+     @case('inicio'){Comprobando disponibilidad…}
+     @case('vinculando'){Esperando hasta cinco minutos. Abra Gestionar hoja de vida en SIGEP II y habilite la pestaña con el icono de la extensión. Mantenga este expediente abierto.}
+     @case('consultando'){Preparando la consulta…}
+     @case('esperando'){Esperando la lectura de SIGEP II. Mantenga ambas pestañas abiertas.}
+     @case('registrando'){Comprobando la lectura para este expediente…}
+     @case('clasificando'){Guardando la clasificación y calculando los días por requisito…}
+    }
+   </p>
+  }
+  @if(error&&!desactualizado){
+   <p class="warn" role="alert">{{error}}</p>
+   @if(!informe){<button type="button" class="mini" [disabled]="ocupado||app.cargando" (click)="cargar()">Volver a intentar</button>}
+  }
+  @if(informe?.lectura;as l){
+   <div class="resultado">
+    <div class="heading">
+     <strong>{{!desactualizado&&l.actual&&informe?.disponible?'Lectura preliminar':'Lectura anterior'}} · Vigencia {{app.y}}</strong>
+     <span class="pill">{{l.dias}} días declarados</span>
+    </div>
+    <small>Consulta de {{l.autor}} · {{l.instante|date:'dd/MM/yyyy HH:mm'}} @if(l.corte){ · Corte {{l.corte|date:'dd/MM/yyyy'}}}</small>
+    <p>{{l.resumen}}</p>
+    @if(l.formacion){<small>Formación</small><p>{{l.formacion}}</p>}
+    @if(l.experienciaAcreditada){<small>Experiencia</small><p>{{l.experienciaAcreditada}}</p>}
+    @if(l.requisitos.length){
+     <strong>Experiencia exigida por la tabla de honorarios</strong>
+     <ul>@for(r of l.requisitos;track $index){<li>{{r.anios}} {{r.anios===1?'año':'años'}} de experiencia {{r.tipo}}. Verifique por separado los períodos que aplican.</li>}</ul>
+    }
+    @if(l.motor;as m){
+     <h4>{{m.version||'Motor VRM'}} · {{m.control==='CALCULADO'?'Cómputo de intervalos verificado':'Cruce pendiente'}}</h4>
+     @for(p of m.programas; track $index){<p>{{p}}</p>}
+     @if(m.qr){<p>Anexo de formación · {{m.qr.replaceAll('_',' ').toLowerCase()}}</p>}
+     @if(m.cruces?.length){
+      <strong>Coincidencias de palabras para revisar</strong>
+      <ul>@for(c of m.cruces;track $index){<li>{{c}}</li>}</ul>
+      <small>Compare las funciones completas con el numeral 4 y el objeto. Las coincidencias solo orientan la revisión.</small>
+     }
+     @for(a of m.avisos;track $index){<p class="warn">{{a}}</p>}
+    }
+    @if(l.alertas.length){
+     <div class="warn"><strong>Por revisar</strong><ul>@for(a of l.alertas;track $index){<li>{{a}}</li>}</ul></div>
+    }
+    @if(l.tramos){
+     <div class="periodos">
+      <h4>Clasificación de la experiencia</h4>
+      @if(!editable){
+       <p class="info">Solo consulta. Para registrar el cotejo se necesita una lectura vigente del expediente.</p>
+      }@else if(tramos.length){
+       <p>Compare las fechas y funciones con cada certificado. Identifique el soporte y justifique la categoría o la exclusión, sin incluir datos personales.</p>
+       <small>Las fechas provienen de la hoja de vida. Puede guardar períodos pendientes y completar la revisión después.</small>
+      }
+      @if(profesional){
+       <label>Inicio acreditado del ejercicio profesional
+        <input type="date" [attr.max]="l.corte||null" [(ngModel)]="hito" (ngModelChange)="modificar()"
+         [attr.aria-invalid]="hitoPosterior" [disabled]="!editable||ocupado||app.cargando">
+       </label>
+       @if(hitoPosterior){<p class="warn" role="alert">El inicio profesional debe ser anterior o igual al corte del {{l.corte|date:'dd/MM/yyyy'}}.</p>}
+       @else if(!hito){<small>El cálculo excluye los períodos profesionales hasta que registre esta fecha.</small>}
+      }
+      @if(tramos.length){
+       <p-table [value]="tramos" [rows]="porPagina" [paginator]="tramos.length>porPagina" [(first)]="primero"
+        [tableStyle]="{'table-layout':'fixed','width':'100%'}">
+        <ng-template #header>
+         <tr><th scope="col" style="width:29%">Período</th><th scope="col">Clasificación y cotejo</th></tr>
+        </ng-template>
+        <ng-template #body let-t let-i="rowIndex">
+         <tr>
+          <th scope="row">
+           N.º {{i+1}}
+           <small>Desde</small> <time [attr.datetime]="t.desde">{{t.desde|date:'dd/MM/yyyy'}}</time>
+           <small>Hasta</small> <time [attr.datetime]="t.hasta">{{t.hasta|date:'dd/MM/yyyy'}}</time>
+          </th>
+          <td>
+           @if(editable){
+            <label>Tipo de experiencia
+             <select [(ngModel)]="t.tipo" (ngModelChange)="modificar()" [disabled]="ocupado||app.cargando"
+              [attr.aria-label]="'Tipo de experiencia del período '+(i+1)">
+              @for(tipo of tipos;track tipo.valor){<option [value]="tipo.valor">{{tipo.nombre}}</option>}
+             </select>
+            </label>
+            <label>Soporte y motivación
+             <textarea rows="3" maxlength="500" [(ngModel)]="t.soporte" (ngModelChange)="modificar()"
+              [required]="t.cotejado" [attr.aria-invalid]="t.cotejado&&!t.soporte.trim()"
+              [attr.aria-label]="'Soporte y motivación del período '+(i+1)" [disabled]="ocupado||app.cargando"></textarea>
+            </label>
+            <small>{{t.soporte.length}} de 500 caracteres</small>
+            <label class="check"><input type="checkbox" [(ngModel)]="t.cotejado" (ngModelChange)="modificar()"
+             [attr.aria-label]="'Cotejé el período '+(i+1)+' con su soporte'" [disabled]="ocupado||app.cargando">
+             Cotejé este período con su soporte.</label>
+            @if(t.cotejado&&!t.soporte.trim()){<small class="faltante">Indique el soporte y el motivo de la clasificación.</small>}
+           }@else{
+            <strong>{{nombreTipo(t.tipo)}}</strong>
+            <p class="apoyo">{{t.soporte||'Sin motivación registrada'}}</p>
+            <small>{{t.cotejado?'Cotejado':'Cotejo pendiente'}}</small>
+           }
+          </td>
+         </tr>
+        </ng-template>
+       </p-table>
+      }@else{<p class="info">La consulta no devolvió períodos con fechas que se puedan clasificar. Revise los soportes directamente.</p>}
+      @if(editable&&(tramos.length||profesional)){
+       @if(faltaSoporte>=0){
+        <p class="warn" role="alert">Falta justificar el período {{faltaSoporte+1}}.
+         <button type="button" class="mini" (click)="mostrarFaltante()">Mostrar período</button>
+        </p>
+       }
+       <small>Si la constancia ya se firmó, guardar otra clasificación requiere un nuevo cotejo de Talento Humano.</small>
+       <div class="actions acciones">
+        <button pButton type="button" class="primary" (click)="guardar()"
+         [disabled]="!cambios||ocupado||app.cargando||faltaSoporte>=0||hitoPosterior">Guardar clasificación</button>
+        @if(cambios){<button type="button" (click)="descartar()" [disabled]="ocupado||app.cargando">Descartar ajustes</button>}
+       </div>
+      }
+      @if(errorClasificacion){<p class="warn" role="alert">{{errorClasificacion}}</p>}
+      @if(aviso){<p class="ok" role="status">{{aviso}}</p>}
+      @if(l.clasificacion;as c){
+       <div class="cuadre">
+        <h4>Experiencia por requisito · Revisión {{l.secuencia}}</h4>
+        @if(cambios){<p class="warn">Hay ajustes sin guardar. Los resultados corresponden a la última revisión guardada.</p>}
+        <strong>{{estados[c.estado]||c.estado.replaceAll('_',' ')}}</strong>
+        <p>{{c.resumen}}</p>
+        @if(c.componentes.length){
+         <ul>
+          @for(r of c.componentes;track $index){
+           <li><strong>{{nombreTipo(r.tipo)}} · {{r.anios}} {{r.anios===1?'año':'años'}}</strong>
+            <small class="dias">{{r.diasAsignados}} de {{r.diasRequeridos}} días asignados ·
+             <span [class.faltante]="r.diasFaltantes>0">{{r.diasFaltantes}} por cubrir</span></small>
+           </li>
+          }
+         </ul>
+         <p class="dias">{{c.dias}} días compatibles · {{c.diasAsignados}} de {{c.diasRequeridos}} asignados · {{c.diasFaltantes}} por cubrir</p>
+        }
+        <p>Períodos pendientes de revisión · {{c.pendientes}}</p>
+        @if(c.alertas.length){<ul>@for(a of c.alertas;track $index){<li>{{a}}</li>}</ul>}
+       </div>
+      }
+      @if(editable&&permiteConstancia){
+       <div class="actions"><button type="button" class="mini" [disabled]="ocupado||app.cargando||cambios" (click)="usar(l)">Usar propuesta en la constancia</button></div>
+      }
+     </div>
+    }@else if(l.actual&&informe?.disponible){
+     <p class="info">Esta lectura no contiene el detalle de los períodos. Haga otra consulta para clasificarlos.</p>
+    }
+   </div>
+  }
+  <p class="muted">La lectura es preliminar. Talento Humano coteja la hoja de vida y sus soportes y aporta la constancia firmada. Una consulta fallida o pendiente no acredita ese cotejo.</p>
+ </section>
+}

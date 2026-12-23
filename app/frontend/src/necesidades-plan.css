@@ -1,0 +1,14 @@
+.filters{margin-bottom:.5rem;padding:0;display:flex;flex-wrap:wrap;gap:1rem;align-items:end}
+.filters .buscar{flex:1 1 16rem}
+.filters select{max-width:18rem}
+.ancho{grid-column:1/-1}
+.revision{background:#edf6f5;border-radius:.65rem;padding:1rem;margin:1rem 0}
+.falta{color:#9a3412}
+.alerta{display:inline-block;background:#fff4e5;color:#8a3b00;border-radius:999px;padding:.1rem .55rem;margin:.25rem .3rem 0 0;font-size:.8rem}
+td{vertical-align:top}
+td:first-child,td.money{white-space:nowrap}
+td .link{font-weight:500}
+dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem 1rem;margin:.75rem 0 0}
+dt{font-size:.8rem;color:#516779}
+dd{margin:0;overflow-wrap:anywhere}
+td select{width:8.2rem;padding-inline:.5rem}

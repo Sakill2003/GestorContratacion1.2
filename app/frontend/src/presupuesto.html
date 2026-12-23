@@ -1,0 +1,100 @@
+@if(inf){
+<div class="heading"><div><span class="pill">{{inf.estado}}</span> &nbsp; Sección 3801 · Revisión {{e.revision}}</div>
+ <button class="mini" [disabled]="app.cambios" (click)="exportar()"><i aria-hidden="true" class="pi pi-download"></i>Informe del cuadre</button></div>
+<div class="actions tabs">@for(t of tab;track t){<button [class.primary]="t===pestana" (click)="ir(t)">{{t}}</button>}</div>
+@if(app.cambios){<div class="panel guardar"><strong>Hay ajustes sin guardar.</strong> Los saldos muestran la última revisión guardada.
+ <div class="actions"><input aria-label="Motivo del ajuste" placeholder="Motivo y soporte del ajuste" [(ngModel)]="motivo"><button class="primary" (click)="guardar()" [disabled]="motivo.trim().length<6||app.cargando">Guardar y comparar</button></div></div>}
+@switch(pestana){
+ @case('Balance'){
+ <section class="panel"><h2>De la apropiación al proyecto de PAA</h2>
+ <p class="muted">La OAP y la DAC concilian los rubros y recursos de {{app.y}}. Cada oficina da su conformidad sobre la misma revisión.</p>
+ <div class="scroll"><table><thead><tr><th>Acto</th><th>Funcionamiento</th><th>Inversión</th><th>Gasto total</th><th>Ingresos</th></tr></thead><tbody>
+ @for(r of inf.cuadros;track r.tipo;let i=$index){<tr><td><button class="link" (click)="seleccion=i;ir('Fuentes y partidas')">{{titulos[i]}}</button><small>{{e.actos[i].verificado?'Cotejado · '+e.actos[i].numero:'Pendiente de cotejo'}}</small></td>
+ @for(k of ['funcionamiento','inversion','gastos','ingresos'];track k){<td class="money">{{r.filas?app.cop(r[k]):'—'}}</td>}</tr>}</tbody></table></div>
+ @if(app.y===2026){<details class="warn"><summary>Corte inicial del 2 de enero de 2026 · Revisar subtotal de la Resolución 015</summary><p>En la p. 4, A-01-01-03-001 repite el total de su grupo. Las partidas de detalle suman $947.267.452. El cálculo evita volver a sumar $358.327.548. El corte precede a las modificaciones de ingresos de las resoluciones 301 y 1219.</p></details>}
+ @if(app.y===2027){<p class="info">El Decreto 1599 de 2026 contiene el presupuesto nacional de 2027. La liquidación y su anexo son un documento distinto.</p>}
+ @if(inf.cuentas.length){<details class="warn" open><summary>{{inf.cuentas.length}} verificaciones pendientes en los cuadros</summary><ul>@for(m of inf.cuentas;track $index){<li>{{m}}</li>}</ul></details>}
+ </section>
+ <section class="panel"><h2>Techos por rubro y recurso</h2><p>Necesidades priorizadas en {{app.y}} por <strong>{{app.cop(inf.actual)}}</strong>. Vigencias futuras por {{app.cop(inf.futura)}} fuera de este techo.</p>
+ <p class="muted">El saldo es la apropiación menos las necesidades y otras afectaciones registradas. Los saldos positivos no cubren excesos de otras partidas.</p>
+ <label>Buscar rubro o recurso<input [(ngModel)]="buscar" placeholder="Ej. A-02 o 0504"></label>
+ <p-table [value]="techos" [paginator]="techos.length>10" [rows]="10" [tableStyle]="{'min-width':'43rem'}"><ng-template #header><tr><th>Rubro | Recurso</th><th>Techo</th><th>Plan</th><th>Otros</th><th>Saldo</th></tr></ng-template>
+ <ng-template #body let-r><tr><td>{{r.rubro}}<small>{{r.nombre}}</small></td><td class="money">{{app.cop(r.techo)}}</td><td class="money">{{app.cop(r.comprometidoPlan)}}</td><td class="money">{{app.cop(r.otros)}}</td><td class="money" [class.pendiente]="r.saldo<0">{{app.cop(r.saldo)}}</td></tr></ng-template>
+ <ng-template #emptymessage><tr><td colspan="5">No hay partidas para mostrar. Revise la desagregación de esta vigencia.</td></tr></ng-template></p-table>
+ </section>
+ <section class="panel"><h2>Consolidado por línea del PAA</h2><p>Las necesidades agrupadas comparten un identificador provisional. La fila NO APLICA se controla por separado.</p>
+ @for(t of inf.porLinea|keyvalue;track t.key){<div class="importe"><span>{{t.key}}</span><b>{{app.cop(t.value)}}</b></div>}@empty{<small>Asigne las necesidades en Distribución.</small>}</section>
+ }
+ @case('Fuentes y partidas'){
+ <section class="panel"><h2>Expediente presupuestal de {{app.y}}</h2>
+ <label>Documento<select [(ngModel)]="seleccion" (change)="buscar=''">@for(t of titulos;track t;let i=$index){<option [ngValue]="i">{{t}} · {{e.actos[i].numero||'Por registrar'}}</option>}</select></label>
+ <div class="actions">@if(a.sha256){<a class="enlace" [href]="pdf+a.sha256">Descargar PDF de {{app.y}}</a><small class="hash">SHA-256 · {{a.sha256}}</small>}@else{<span class="pendiente">Falta el PDF.</span>}</div>
+ <fieldset [disabled]="!edita" (input)="invalidar()">
+ <div class="grid tres">
+ @if(seleccion===0){<label>Instrumento<select [(ngModel)]="a.instrumento" (change)="invalidar()"><option [ngValue]="undefined">Ley</option><option value="DECRETO">Decreto de presupuesto</option></select></label>}
+ <label>Número de acto expedido<input [(ngModel)]="a.numero"></label><label>Fecha de expedición<input type="date" [(ngModel)]="a.fecha"></label>
+ @if(edita){<label>Adjuntar PDF de la vigencia<input type="file" accept=".pdf" (change)="cargar($event)"></label>}
+ </div>
+ </fieldset>
+ <p class="muted">Transcriba únicamente partidas finales de la CNSC. Cada partida debe identificar página, recurso y su partida superior. Las cifras se cotejan contra el PDF de la vigencia.</p>
+ <div class="actions"><label class="buscar"><input [(ngModel)]="buscar" placeholder="Filtrar por código o concepto" aria-label="Filtrar partidas"></label>
+ @if(edita){<button (click)="nueva()">Añadir partida</button>
+ @if(seleccion>1&&!a.partidas.length){<button (click)="preparar()">Tomar cuadro anterior como borrador</button>}}</div>
+ <fieldset (input)="invalidar()" (change)="invalidar()">
+ <p-table [value]="regs" [rows]="8" [paginator]="regs.length>8" [tableStyle]="{'min-width':'52rem'}"><ng-template #header><tr><th>Clase / Código</th><th>Concepto / Superior</th><th>Recurso / Pág.</th><th>Valor en COP</th><th></th></tr></ng-template>
+ <ng-template #body let-r><tr class="partida">
+ <td><select aria-label="Clase" [disabled]="!edita" [(ngModel)]="r.clase"><option>GASTO</option><option>INGRESO</option></select><input aria-label="Código" [disabled]="!edita" [(ngModel)]="r.codigo"></td>
+ <td><textarea aria-label="Concepto" rows="2" [disabled]="!edita" [(ngModel)]="r.nombre"></textarea>@if(seleccion){<select aria-label="Partida superior" [disabled]="!edita" [(ngModel)]="r.padre"><option value="">Seleccione superior…</option>@for(p of padre(r.clase);track $index){<option [value]="partida(p)">{{partida(p)}}</option>}</select>}</td>
+ <td><input aria-label="Recurso" [disabled]="!edita" [(ngModel)]="r.recurso"><input aria-label="Página" [disabled]="!edita" [(ngModel)]="r.pagina"></td>
+ <td><input aria-label="Valor COP" type="number" min="0" [disabled]="!edita" [(ngModel)]="r.valor"><small>{{app.cop(r.valor)}}</small></td>
+ <td>@if(edita){<button class="mini" aria-label="Retirar partida" (click)="quitar(a.partidas,r);invalidar()">×</button>}</td></tr></ng-template></p-table>
+ </fieldset>
+ <label class="check"><input type="checkbox" [disabled]="!a.sha256||!edita" [(ngModel)]="a.verificado" (change)="sucio()">Cotejé el acto expedido, su vigencia, las páginas y los importes de la CNSC.</label>
+ </section>
+ <section class="panel"><h2>Proyectos de resolución</h2>
+ <p>Los Word se preparan con la última revisión guardada, sin número nuevo ni firma. La resolución de adopción usa el tercer cuadro y la desagregación, el cuarto.</p>
+ <fieldset [disabled]="!edita" (input)="sucio()"><div class="grid tres"><label>Acta de Sala<input [(ngModel)]="e.sesion"></label><label>Fecha de la sesión<input type="date" [(ngModel)]="e.fechaSesion"></label><label>Comunicación o soporte<input [(ngModel)]="e.soporte"></label></div></fieldset>
+ @if(edita){<div class="actions">@for(i of [2,3];track i){<button (click)="proyecto(i)" [disabled]="app.cambios||firmaPendiente||inf.nivel<=i||app.cargando"><i aria-hidden="true" class="pi pi-file-word"></i>{{titulos[i]}}</button>}</div>}
+ @if(firmaPendiente||inf.nivel<4){<p class="muted">Se habilita cada proyecto cuando consten ambos antecedentes nacionales cotejados y cuadren las partidas hasta el nivel respectivo.</p>}
+ </section>
+ }
+ @case('Distribución'){
+ <section class="panel"><h2>Necesidades priorizadas</h2>
+ <p>Distribuya el valor K de cada necesidad en uno o varios rubros. Asigne la misma línea a las necesidades que integran una adquisición. Para gastos excluidos escriba NO APLICA y justifique.</p>
+ <div class="actions"><label class="buscar">Necesidad<select [(ngModel)]="actual"><option [ngValue]="undefined">Seleccione necesidad…</option>@for(n of asignables;track n.id){<option [ngValue]="n">{{n.id}} · {{n.legado}} · {{n.objeto.slice(0,70)}} · {{app.cop(n.actual)}}</option>}</select></label>
+ <button [disabled]="!edita||!actual" (click)="asignar(actual)">Asignar partida</button></div>
+ @if(actual){<p class="info">{{actual.rubro}} · {{actual.proyecto||actual.gasto}} · {{actual.objeto}}</p>}
+ <fieldset [disabled]="!edita" (input)="sucio()" (change)="sucio()">
+ @for(d of e.distribucion;track $index){<div class="bloque"><strong>N.º {{d.id}} · {{fuente(d.id)?.legado}} · K {{app.cop(fuente(d.id)?.actual)}}</strong>
+ <p>{{fuente(d.id)?.objeto}}</p>
+ @if(fuente(d.id)?.revision!==d.revision&&fuente(d.id)?.estado==='PRIORIZADA'){<button (click)="d.revision=fuente(d.id).revision;sucio()">Confirmar revisión {{fuente(d.id).revision}}</button>}
+ <div class="grid"><label>Línea de PAA<input [(ngModel)]="d.linea"></label><label>Importe de {{app.y}}<input type="number" [(ngModel)]="d.valor"></label>
+ <label class="full">Rubro y recurso<select [(ngModel)]="d.rubro"><option value="">Seleccione la partida…</option>@for(r of inf.techos;track $index){<option [value]="r.rubro">{{r.rubro}} · {{r.nombre}}</option>}</select></label>
+ @if(fuente(d.id)?.gasto==='INVERSION'){<label>Código de proyecto<input [(ngModel)]="d.proyecto" placeholder="C-0504-1000-6"></label>}
+ @if(fuente(d.id)?.futura||d.futura){<label>Vigencias futuras en esta línea · COP<input type="number" min="0" step="1" [(ngModel)]="d.futura"></label>
+ @if(d.futura>0){<label>Soporte de vigencias futuras<input [(ngModel)]="d.soporteVF"></label>}}
+ <label class="full">Justificación de los ajustes<input [(ngModel)]="d.justificacion"></label></div>
+ <button class="mini" (click)="quitar(e.distribucion,d)">Retirar distribución</button></div>}
+ </fieldset></section>
+ <section class="panel"><h2>Otras afectaciones del techo</h2><p>Incluya únicamente importes por fuera de estas necesidades, sin volver a descontar compromisos del plan.</p>
+ <fieldset [disabled]="!edita" (input)="sucio()" (change)="sucio()">
+ @for(r of e.otros;track $index){<div class="bloque"><div class="grid"><label class="full">Partida<select [(ngModel)]="r.rubro"><option value="">Seleccione…</option>@for(t of inf.techos;track $index){<option [value]="t.rubro">{{t.rubro}} · {{t.nombre}}</option>}</select></label>
+ <label>Importe<input type="number" [(ngModel)]="r.valor"></label><label>Soporte<input [(ngModel)]="r.soporte"></label></div><button class="mini" (click)="quitar(e.otros,r)">Retirar</button></div>}
+ <button (click)="agregarOtro()">Añadir otra afectación</button></fieldset></section>
+ }
+ @case('Conformidades'){
+ <section class="panel"><h2>Reportes de las dependencias</h2>
+ <div class="scroll"><table><thead><tr><th>Área</th><th>Necesidades</th><th>Reporte</th><th>Constancia</th></tr></thead><tbody>
+ @for(r of inf.cierres;track r.codigo){<tr><td>{{r.sigla}}</td><td>{{r.cantidad}}</td><td>{{r.lista?'Cerrado':'Pendiente'}}</td><td>{{r.lista?r.constancia:'—'}}</td></tr>}</tbody></table></div></section>
+ <section class="panel"><h2>Conformidad de la OAP y la DAC</h2>
+ <p>Ambas oficinas deben cotejar la misma revisión. Cualquier cambio en los reportes, partidas o distribuciones exige un nuevo cuadre. Con los dos avales se conserva una versión del PAA conciliado. La aprobación institucional se documenta por separado.</p>
+ @if(inf.estado==='CONCILIADO'){<button class="primary" (click)="app.ir('Proyecto de PAA')">Ver PAA conciliado</button>}
+ @if(inf.alertas.length){<details open class="warn"><summary>{{inf.alertas.length}} asuntos por resolver</summary><ul>@for(a of inf.alertas;track $index){<li>{{a}}</li>}</ul></details>}
+ @for(aval of inf.conformidades;track aval.rol){<p class="ok">{{aval.rol}} · {{aval.usuario}} · {{aval.instante|date:'dd/MM/yyyy HH:mm'}} · {{aval.soporte}}</p>}
+ @if(edita&&!avalado){<label>Soporte del cotejo de {{app.yo.rol}}<input [(ngModel)]="soporte"></label>
+ <div class="actions"><button class="primary" (click)="aval()" [disabled]="app.cambios||!inf.conciliable||soporte.trim().length<6||app.cargando">Registrar conformidad de {{app.yo.rol}}</button></div>}
+ </section>
+ <details class="panel"><summary>Historial de ajustes</summary>@for(h of historial;track h.revision){<p>{{h.revision}} · {{h.autor}} · {{h.instante|date:'dd/MM/yyyy HH:mm'}} · {{h.motivo}}</p>}</details>
+ }
+}
+}

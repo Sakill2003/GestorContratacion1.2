@@ -1,0 +1,25 @@
+# Dependencias y artefactos de compilación
+app/frontend/node_modules/
+app/frontend/dist/
+app/frontend/.angular/
+app/backend/target/
+*.class
+*.jar
+*.war
+
+# Documentos generados en ejecución local / datos de prueba
+documentos/
+*.log
+tmp/
+
+# Secretos y entorno local
+secretos.env
+.env
+.env.*
+
+# Sistema operativo / IDE
+.DS_Store
+._*
+.idea/
+.vscode/
+*.swp

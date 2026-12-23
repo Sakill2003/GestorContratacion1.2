@@ -1,0 +1,203 @@
+<section class="panel avance" aria-labelledby="titulo-previos">
+  <div class="heading">
+    <div>
+      <div class="kicker">P-GC-004 · Actividades 1 a 5</div>
+      <h2 id="titulo-previos">Controles previos al CDP</h2>
+    </div>
+    <div class="acciones-control">
+      <span class="pill" [class.cumple]="control.listo" [class.pendiente]="!control.listo" role="status">
+        {{control.listo?'Controles completos':'Controles pendientes'}}
+      </span>
+      <button class="mini" [disabled]="app.cargando" (click)="actualizar()"><i class="pi pi-refresh" aria-hidden="true"></i>Actualizar controles</button>
+    </div>
+  </div>
+  <ol class="pasos" aria-label="Avance de las evidencias">
+    @for(etapa of etapas;track etapa.nombre){
+      <li>
+        <i class="pi" [class.pi-check-circle]="etapa.hecho" [class.pi-clock]="!etapa.hecho" [class.ok]="etapa.hecho" aria-hidden="true"></i>
+        <div><strong>{{etapa.nombre}}</strong><small>{{etapa.detalle}}</small></div>
+      </li>
+    }
+  </ol>
+  @if(control.ultimaDecision){
+    <div [class.warn]="control.decision!=='VALIDADO'" [class.info]="control.decision==='VALIDADO'">
+      @if(control.decision==='PENDIENTE'){
+        <strong>La revisión anterior de Jurídica dejó de estar vigente.</strong>
+        <p>Los soportes o los datos del trámite cambiaron. Solicite una nueva validación.</p>
+      }@else{
+        <strong>{{control.decision==='OBSERVADO'?'Observaciones de Jurídica':'Validación de Jurídica'}}</strong>
+      }
+      <small>{{control.ultimaDecision==='VALIDADO'?'Validación':'Devolución'}} · {{control.autor}} · {{control.instante|date:'dd/MM/yyyy HH:mm':'-0500'}}</small>
+      @if(control.nota){<p class="texto">{{control.nota}}</p>}
+    </div>
+  }
+</section>
+<div class="columnas">
+  <div>
+    <section class="panel criterios">
+      <div class="heading">
+        <h2>Criterios de la dependencia</h2>
+        <span class="pill" [class.cumple]="control.decision==='VALIDADO'" [class.pendiente]="control.decision==='OBSERVADO'">{{decisiones[control.decision]}}</span>
+      </div>
+      @if(control.editar){
+        <p>Registre la fuente de precios y clasifique el contrato. Puede preparar los soportes mientras se aprueba el PAA.</p>
+        <fieldset [disabled]="app.cargando||!!archivo">
+          <label>Fuente de precios
+            <select aria-label="Fuente de precios" [ngModel]="datos.metodo" (ngModelChange)="fuenteElegida($event)" required>
+              <option value="">Seleccione una fuente…</option>
+              @for(op of fuentes;track op.codigo){<option [value]="op.codigo">{{op.nombre}}</option>}
+            </select>
+          </label>
+          @if(exigeJustificacion){
+            <label>Justificación de la excepción
+              <textarea rows="3" required minlength="6" maxlength="4000" [(ngModel)]="datos.justificacion" (ngModelChange)="avisar()"
+                [placeholder]="datos.metodo==='HISTORICOS'?'Explique por qué se usan solo precios históricos.':'Sustente por qué procede prescindir de las cotizaciones y los precios históricos.'"></textarea>
+            </label>
+            <small>Escriba al menos 6 caracteres. La excepción mantiene la obligación de aportar el estudio de mercado.</small>
+          }
+          <label>Clasificación para Sala Plena
+            <select aria-label="Clasificación para Sala Plena" [(ngModel)]="datos.clasificacion" (ngModelChange)="avisar()" required>
+              <option value="">Seleccione la clasificación…</option>
+              @for(op of tipos;track op.codigo){<option [value]="op.codigo">{{op.nombre}}</option>}
+            </select>
+          </label>
+          <label>Fundamento de la clasificación
+            <textarea rows="2" maxlength="4000" [(ngModel)]="datos.motivo" (ngModelChange)="avisar()"
+              [required]="datos.clasificacion==='OTRO'" placeholder="Indique el motivo o la referencia que corresponda."></textarea>
+          </label>
+          <small>{{datos.clasificacion==='OTRO'?'Se requiere el fundamento de esta causal con al menos 6 caracteres.':'Opcional para esta clasificación.'}}</small>
+          <div class="actions">
+            <button class="primary" [disabled]="!edicion||!criteriosValidos" (click)="guardar()">Guardar criterios</button>
+            @if(edicion){<button (click)="restituir()">Descartar cambios</button>}
+          </div>
+        </fieldset>
+        @if(edicion){<p class="warn" role="status">Guarde los criterios para recalcular la exigencia de Sala Plena y actualizar los soportes. Las cifras de esta vista reflejan el último registro.</p>}
+      }@else{
+        <dl>
+          <dt>Fuente de precios</dt><dd>{{fuente}}</dd>
+          @if(control.mercado.justificacion){
+            <dt>Justificación</dt><dd class="texto">{{control.mercado.justificacion}}</dd>
+          }
+          <dt>Clasificación para Sala Plena</dt><dd>{{tipo}}</dd>
+          @if(control.sala.motivo){
+            <dt>Fundamento</dt><dd class="texto">{{control.sala.motivo}}</dd>
+          }
+        </dl>
+      }
+    </section>
+
+    <section class="panel evidencias" aria-labelledby="titulo-evidencias">
+      <div class="heading">
+        <h2 id="titulo-evidencias">Soportes de la dependencia</h2>
+        <strong class="cuenta">{{recibidas}} de {{exigidas.length}} PDF</strong>
+      </div>
+      @if(control.editar){
+        <p class="muted">Adjunte un PDF de hasta 15 MB por requisito. Reúna las cotizaciones en un archivo y los precios históricos en otro cuando corresponda.</p>
+        @if(archivo){<p class="info" role="status">Guarde o quite el PDF seleccionado antes de editar otro requisito.</p>}
+      }
+      @for(e of exigidas;track e.codigo){
+        <article [attr.data-evidencia]="e.codigo">
+          <div class="fila">
+            <h3>{{e.titulo}}</h3>
+            @if(e.archivo){
+              <a [href]="enlace(e)" download [attr.aria-label]="'Descargar PDF de '+e.titulo">
+                <i class="pi pi-file-pdf" aria-hidden="true"></i> Descargar PDF
+              </a>
+            }@else{<span class="pill pendiente">Falta el PDF</span>}
+          </div>
+          @if(e.archivo){
+            <small>Estudio v{{e.revisionEstudio}} · {{e.autor}} · {{e.instante|date:'dd/MM/yyyy HH:mm':'-0500'}}</small>
+          }
+          @if(control.editar){
+            <fieldset [disabled]="app.cargando||edicion||(!!archivo&&codigo!==e.codigo)">
+              <div class="carga">
+                <label class="archivo">
+                  <input #pdf type="file" accept="application/pdf,.pdf" (change)="elegir($event,e)"
+                    [attr.aria-label]="(e.archivo?'Reemplazar PDF de ':'Adjuntar PDF de ')+e.titulo">
+                  <span><i class="pi pi-upload" aria-hidden="true"></i> {{e.archivo?'Reemplazar PDF':'Elegir PDF'}}</span>
+                  <span>{{codigo===e.codigo&&archivo?archivo.name:'Sin archivo seleccionado'}}</span>
+                </label>
+                @if(archivo&&codigo===e.codigo){
+                  <button class="primary" (click)="cargar(e,pdf)">Guardar PDF</button>
+                  <button (click)="quitar(pdf)">Quitar</button>
+                }
+              </div>
+              @if(errorArchivo&&codigo===e.codigo){<small role="alert" class="error">{{errorArchivo}}</small>}
+            </fieldset>
+          }
+        </article>
+      }
+      @if(historicas.length){
+        <details class="bloque">
+          <summary>Archivos que dejaron de exigirse</summary>
+          @for(e of historicas;track e.codigo){<p><a [href]="enlace(e)" download>{{e.titulo}}</a></p>}
+        </details>
+      }
+    </section>
+
+    @if(control.puedeObservar||control.revisar){
+      <section class="panel">
+        <h2>Revisión de Jurídica</h2>
+        <p>Coteje la fuente de precios, el estudio de mercado, el valor y los soportes de Sala Plena que correspondan.</p>
+        @if(!paa){<p class="info">La revisión puede avanzar. El CDP queda pendiente del PAA aprobado y de la inclusión del requerimiento.</p>}
+        <fieldset [disabled]="app.cargando">
+          <label>Nota de Jurídica
+            <textarea rows="3" maxlength="4000" [(ngModel)]="nota" (ngModelChange)="avisar()" placeholder="Identifique la evidencia que debe corregir el área, si corresponde."></textarea>
+          </label>
+          <small>Para devolver el registro, incluya una nota de al menos 6 caracteres.</small>
+          <div class="actions">
+            <button class="primary" [disabled]="!control.revisar" (click)="decidir('VALIDADO')">Validar controles</button>
+            @if(control.puedeObservar){<button [disabled]="nota.trim().length<6" (click)="decidir('OBSERVADO')">Devolver controles</button>}
+          </div>
+        </fieldset>
+      </section>
+    }
+  </div>
+
+  <div class="lateral">
+    <section class="panel">
+      <h2>Inclusión en el PAA</h2>
+      <p><strong>{{control.paa.version?'Versión '+control.paa.version:'Sin versión conciliada'}}</strong>
+        · {{control.paa.aprobado?'Aprobación registrada':'Sin aprobación vigente'}}</p>
+      @if(control.paa.referencia){<p class="texto">{{control.paa.referencia}}</p>}
+      @if(control.paa.lineas.length){
+        <div class="lineas">
+          @for(l of control.paa.lineas;track $index){<span>Línea {{l}}</span>}
+        </div>
+      }
+      @if(!paa){
+        <p class="muted">Planeación y Apoyo Corporativo deben verificar la inclusión de la necesidad en el plan y registrar el soporte de aprobación vigente.</p>
+      }@else{<p class="ok">Necesidad incluida en el plan aprobado.</p>}
+    </section>
+
+    <section class="panel">
+      <h2>Autorización de Sala Plena</h2>
+      <div class="importe">Contrato <strong>{{control.sala.valor?app.cop(control.sala.valor):'Valor pendiente'}}</strong></div>
+      @if(control.sala.smmlv){
+        <div class="importe">Salario mínimo mensual <strong>{{app.cop(control.sala.smmlv)}}</strong></div>
+        <small>{{control.sala.norma}}</small>
+        <div class="importe tope">Tope de {{control.sala.factor}} SMMLV <strong>{{app.cop(control.sala.tope)}}</strong></div>
+        <small>La cuantía activa el control cuando supera el tope. El tipo de contrato también puede exigir autorización.</small>
+      }@else{
+        <p class="warn">Solicite al administrador registrar el salario mínimo de {{app.y}} en Honorarios.</p>
+      }
+      @if(control.sala.razon){<p class="texto">{{control.sala.razon}}</p>}
+      @if(control.sala.requiere){
+        <p><strong>{{control.sala.memorando?'Memorando validado':'Falta validar el memorando de autorización'}}</strong></p>
+        @if(!ficha.asignado){<small>El enlace debe vincular al candidato antes de aportar el memorando.</small>}
+        <button [disabled]="app.cargando" (click)="memorando.emit()">Ver requisito 03</button>
+      }
+    </section>
+    <section class="panel">
+      <h2>{{control.listo?'Controles completos':'Antes de tramitar el CDP'}}</h2>
+      @if(control.pendientes.length){
+        <ul>@for(p of control.pendientes;track $index){<li>{{p}}</li>}</ul>
+      }@else if(control.listo){
+        <p>Los cuatro controles están completos. Consulte la bandeja de CDP para verificar los demás requisitos.</p>
+      }
+      @if(app.enlace||app.yo.rol==='OAJ'){
+        <button class="link" [disabled]="app.cargando" (click)="app.ir('CDP')">Consultar CDP <i class="pi pi-arrow-right" aria-hidden="true"></i></button>
+      }
+    </section>
+  </div>
+</div>

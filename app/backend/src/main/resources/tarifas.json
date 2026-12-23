@@ -1,0 +1,272 @@
+[
+  {
+    "vigencia": 2026,
+    "codigo": "1A",
+    "perfil": "1 Asistencial A",
+    "mensual": 2875439,
+    "fuente": "Tabla de honorarios CNSC 2026, p. 1, n.º 1",
+    "formacion": "Bachiller",
+    "experiencia": "Sin experiencia"
+  },
+  {
+    "vigencia": 2026,
+    "codigo": "2A",
+    "perfil": "2 Técnico A",
+    "mensual": 3329479,
+    "fuente": "Tabla de honorarios CNSC 2026, p. 1, n.º 2",
+    "formacion": "Técnico profesional o tecnólogo o tres (3) años de educación superior o tres (3) años de experiencia relacionada",
+    "experiencia": "Sin experiencia"
+  },
+  {
+    "vigencia": 2026,
+    "codigo": "2B",
+    "perfil": "2 Técnico B",
+    "mensual": 4086147,
+    "fuente": "Tabla de honorarios CNSC 2026, p. 1, n.º 3",
+    "formacion": "Técnico profesional o tecnólogo o tres (3) años de educación superior o tres (3) años de experiencia relacionada",
+    "experiencia": "1 año de experiencia laboral y 1 año de experiencia relacionada"
+  },
+  {
+    "vigencia": 2026,
+    "codigo": "3A",
+    "perfil": "3 Profesional A",
+    "mensual": 4842828,
+    "fuente": "Tabla de honorarios CNSC 2026, p. 1, n.º 4",
+    "formacion": "Título profesional",
+    "experiencia": "Sin experiencia"
+  },
+  {
+    "vigencia": 2026,
+    "codigo": "3B",
+    "perfil": "3 Profesional B",
+    "mensual": 5296861,
+    "fuente": "Tabla de honorarios CNSC 2026, p. 1, n.º 5",
+    "formacion": "Título profesional",
+    "experiencia": "1 año de experiencia profesional"
+  },
+  {
+    "vigencia": 2026,
+    "codigo": "3C",
+    "perfil": "3 Profesional C",
+    "mensual": 5750894,
+    "fuente": "Tabla de honorarios CNSC 2026, p. 1, n.º 6",
+    "formacion": "Título profesional",
+    "experiencia": "1 año de experiencia profesional y 1 año de experiencia profesional relacionada"
+  },
+  {
+    "vigencia": 2026,
+    "codigo": "3D",
+    "perfil": "3 Profesional D",
+    "mensual": 6356247,
+    "fuente": "Tabla de honorarios CNSC 2026, p. 1, n.º 7",
+    "formacion": "Título profesional",
+    "experiencia": "2 años de experiencia profesional y 1 año de experiencia profesional relacionada"
+  },
+  {
+    "vigencia": 2026,
+    "codigo": "3E",
+    "perfil": "3 Profesional E",
+    "mensual": 6961599,
+    "fuente": "Tabla de honorarios CNSC 2026, p. 1, n.º 8",
+    "formacion": "Título profesional",
+    "experiencia": "1 año de experiencia profesional y 2 años de experiencia profesional relacionada"
+  },
+  {
+    "vigencia": 2026,
+    "codigo": "3F",
+    "perfil": "3 Profesional F",
+    "mensual": 7869665,
+    "fuente": "Tabla de honorarios CNSC 2026, p. 1, n.º 9",
+    "formacion": "Título profesional y especialización",
+    "experiencia": "2 años de experiencia profesional y 2 años de experiencia profesional relacionada"
+  },
+  {
+    "vigencia": 2026,
+    "codigo": "3G",
+    "perfil": "3 Profesional G",
+    "mensual": 8626408,
+    "fuente": "Tabla de honorarios CNSC 2026, p. 1, n.º 10",
+    "formacion": "Título profesional y especialización",
+    "experiencia": "2 años de experiencia profesional y 3 años de experiencia profesional relacionada"
+  },
+  {
+    "vigencia": 2026,
+    "codigo": "3H",
+    "perfil": "3 Profesional H",
+    "mensual": 9383151,
+    "fuente": "Tabla de honorarios CNSC 2026, p. 1, n.º 11",
+    "formacion": "Título profesional y especialización",
+    "experiencia": "5 años de experiencia profesional relacionada"
+  },
+  {
+    "vigencia": 2026,
+    "codigo": "3I",
+    "perfil": "3 Profesional I",
+    "mensual": 10139819,
+    "fuente": "Tabla de honorarios CNSC 2026, p. 1, n.º 12",
+    "formacion": "Título profesional y especialización",
+    "experiencia": "6 años de experiencia profesional relacionada"
+  },
+  {
+    "vigencia": 2026,
+    "codigo": "4A",
+    "perfil": "4 Profesional experto A",
+    "mensual": 11350526,
+    "fuente": "Tabla de honorarios CNSC 2026, p. 2, n.º 13",
+    "formacion": "Título profesional y especialización",
+    "experiencia": "7 años de experiencia profesional relacionada"
+  },
+  {
+    "vigencia": 2026,
+    "codigo": "4B",
+    "perfil": "4 Profesional experto B",
+    "mensual": 12863875,
+    "fuente": "Tabla de honorarios CNSC 2026, p. 2, n.º 14",
+    "formacion": "Título profesional y especialización",
+    "experiencia": "8 años de experiencia profesional relacionada"
+  },
+  {
+    "vigencia": 2026,
+    "codigo": "4C",
+    "perfil": "4 Profesional experto C",
+    "mensual": 14377363,
+    "fuente": "Tabla de honorarios CNSC 2026, p. 2, n.º 15",
+    "formacion": "Título profesional y especialización",
+    "experiencia": "9 años de experiencia profesional relacionada"
+  },
+  {
+    "vigencia": 2027,
+    "codigo": "1A",
+    "perfil": "1 Asistencial A",
+    "mensual": 3165858,
+    "fuente": "Resolución CNSC 12983 del 17/12/2026, art. 4, p. 3, n.º 1",
+    "formacion": "Bachiller",
+    "experiencia": "Sin experiencia"
+  },
+  {
+    "vigencia": 2027,
+    "codigo": "2A",
+    "perfil": "2 Técnico A",
+    "mensual": 3665756,
+    "fuente": "Resolución CNSC 12983 del 17/12/2026, art. 4, p. 3, n.º 2",
+    "formacion": "Título técnico profesional o tecnológico, o tres años de educación superior, o tres años de experiencia relacionada",
+    "experiencia": "Sin experiencia"
+  },
+  {
+    "vigencia": 2027,
+    "codigo": "2B",
+    "perfil": "2 Técnico B",
+    "mensual": 4498848,
+    "fuente": "Resolución CNSC 12983 del 17/12/2026, art. 4, p. 3, n.º 3",
+    "formacion": "Título técnico profesional o tecnológico, o tres años de educación superior, o tres años de experiencia relacionada",
+    "experiencia": "1 año de experiencia general y 1 año de experiencia relacionada"
+  },
+  {
+    "vigencia": 2027,
+    "codigo": "3A",
+    "perfil": "3 Profesional A",
+    "mensual": 5172140,
+    "fuente": "Resolución CNSC 12983 del 17/12/2026, art. 4, p. 3, n.º 4",
+    "formacion": "Título profesional",
+    "experiencia": "Sin experiencia"
+  },
+  {
+    "vigencia": 2027,
+    "codigo": "3B",
+    "perfil": "3 Profesional B",
+    "mensual": 5657048,
+    "fuente": "Resolución CNSC 12983 del 17/12/2026, art. 4, p. 3, n.º 5",
+    "formacion": "Título profesional",
+    "experiencia": "1 año de experiencia profesional"
+  },
+  {
+    "vigencia": 2027,
+    "codigo": "3C",
+    "perfil": "3 Profesional C",
+    "mensual": 6141955,
+    "fuente": "Resolución CNSC 12983 del 17/12/2026, art. 4, p. 3, n.º 6",
+    "formacion": "Título profesional",
+    "experiencia": "1 año de experiencia profesional y 1 año de experiencia profesional relacionada"
+  },
+  {
+    "vigencia": 2027,
+    "codigo": "3D",
+    "perfil": "3 Profesional D",
+    "mensual": 6788472,
+    "fuente": "Resolución CNSC 12983 del 17/12/2026, art. 4, p. 3, n.º 7",
+    "formacion": "Título profesional",
+    "experiencia": "2 años de experiencia profesional y 1 año de experiencia profesional relacionada"
+  },
+  {
+    "vigencia": 2027,
+    "codigo": "3E",
+    "perfil": "3 Profesional E",
+    "mensual": 7434988,
+    "fuente": "Resolución CNSC 12983 del 17/12/2026, art. 4, p. 4, n.º 8",
+    "formacion": "Título profesional",
+    "experiencia": "1 año de experiencia profesional y 2 años de experiencia profesional relacionada"
+  },
+  {
+    "vigencia": 2027,
+    "codigo": "3F",
+    "perfil": "3 Profesional F",
+    "mensual": 8404802,
+    "fuente": "Resolución CNSC 12983 del 17/12/2026, art. 4, p. 4, n.º 9",
+    "formacion": "Título profesional y especialización",
+    "experiencia": "2 años de experiencia profesional y 2 años de experiencia profesional relacionada"
+  },
+  {
+    "vigencia": 2027,
+    "codigo": "3G",
+    "perfil": "3 Profesional G",
+    "mensual": 9213004,
+    "fuente": "Resolución CNSC 12983 del 17/12/2026, art. 4, p. 4, n.º 10",
+    "formacion": "Título profesional y especialización",
+    "experiencia": "2 años de experiencia profesional y 3 años de experiencia profesional relacionada"
+  },
+  {
+    "vigencia": 2027,
+    "codigo": "3H",
+    "perfil": "3 Profesional H",
+    "mensual": 10021205,
+    "fuente": "Resolución CNSC 12983 del 17/12/2026, art. 4, p. 4, n.º 11",
+    "formacion": "Título profesional y especialización",
+    "experiencia": "5 años de experiencia profesional relacionada"
+  },
+  {
+    "vigencia": 2027,
+    "codigo": "3I",
+    "perfil": "3 Profesional I",
+    "mensual": 10829327,
+    "fuente": "Resolución CNSC 12983 del 17/12/2026, art. 4, p. 4, n.º 12",
+    "formacion": "Título profesional y especialización",
+    "experiencia": "6 años de experiencia profesional relacionada"
+  },
+  {
+    "vigencia": 2027,
+    "codigo": "4A",
+    "perfil": "4 Profesional experto A",
+    "mensual": 12122362,
+    "fuente": "Resolución CNSC 12983 del 17/12/2026, art. 4, p. 4, n.º 13",
+    "formacion": "Título profesional y especialización",
+    "experiencia": "7 años de experiencia profesional relacionada"
+  },
+  {
+    "vigencia": 2027,
+    "codigo": "4B",
+    "perfil": "4 Profesional experto B",
+    "mensual": 13738619,
+    "fuente": "Resolución CNSC 12983 del 17/12/2026, art. 4, p. 4, n.º 14",
+    "formacion": "Título profesional y especialización",
+    "experiencia": "8 años de experiencia profesional relacionada"
+  },
+  {
+    "vigencia": 2027,
+    "codigo": "4C",
+    "perfil": "4 Profesional experto C",
+    "mensual": 15355024,
+    "fuente": "Resolución CNSC 12983 del 17/12/2026, art. 4, p. 4, n.º 15",
+    "formacion": "Título profesional y especialización",
+    "experiencia": "9 años de experiencia profesional relacionada"
+  }
+]

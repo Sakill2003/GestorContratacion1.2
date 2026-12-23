@@ -1,0 +1,121 @@
+@if(ficha){
+ <section class="panel">
+  <div class="actions"><button (click)="cerrar()">← Volver a la bandeja</button></div>
+  <h2>Solicitud de CDP {{ficha.numero||'(sin número aún)'}} · necesidad {{ficha.idNecesidad}}</h2>
+  <p class="muted">{{ficha.dependencia}} · {{ficha.estado?estado(ficha.estado,ficha.datos.gasto):'Sin guardar'}}</p>
+  <p>{{ficha.objeto}}</p>
+  <p>Saldo de la línea {{app.y}}: <b>{{app.cop(ficha.saldo)}}</b> · vigencia futura de la línea: <b>{{app.cop(ficha.saldoFutura)}}</b></p>
+  @if(ficha.estado==='DEVUELTO'){<div class="revision"><b>Devuelta:</b> {{ficha.nota}}</div>}
+
+  <form class="grid dos" (ngSubmit)="guardar()" (input)="cambios=true" (change)="cambios=true">
+   <fieldset class="ancho grid dos" [disabled]="!ficha.puedeEditar||app.cargando">
+    <legend>Datos de la solicitud</legend>
+    <label>Tipo de gasto<select name="gasto" [(ngModel)]="d.gasto"><option value="INVERSION">Inversión</option><option value="FUNCIONAMIENTO">Funcionamiento</option></select></label>
+    <label>Fecha<input type="date" name="fecha" [(ngModel)]="d.fecha"></label>
+    <label>Solicitante<input name="solicitante" [(ngModel)]="d.solicitante"></label>
+    <label>Cargo del solicitante<input name="cargo" [(ngModel)]="d.cargo"></label>
+    <label>Profesional de contratación<input name="profesional" [(ngModel)]="d.profesional"></label>
+    <label>Ordenador del gasto<input name="ordenador" [(ngModel)]="d.ordenador"></label>
+    <label class="ancho">Objetivo institucional<input name="objetivo" [(ngModel)]="d.objetivo"></label>
+    <label class="ancho">Anexos<input name="anexos" [(ngModel)]="d.anexos"></label>
+    <label class="ancho">Observaciones<textarea name="observaciones" rows="2" [(ngModel)]="d.observaciones"></textarea></label>
+   </fieldset>
+   @for(f of d.distribucion;track $index;let i=$index){
+    <fieldset class="ancho grid dos" [disabled]="!ficha.puedeEditar||app.cargando">
+     <legend>Distribución {{i+1}}</legend>
+     <label>Rubro presupuestal<input name="rubro{{i}}" [(ngModel)]="f.rubro" [placeholder]="d.gasto==='INVERSION'?'C-…':'A-02-…'"></label>
+     <label>Recurso<select name="recurso{{i}}" [(ngModel)]="f.recurso"><option value="20">20</option>@if(d.gasto==='INVERSION'){<option value="21">21</option>}</select></label>
+     <label>Uso del gasto<select name="uso{{i}}" [(ngModel)]="f.uso"><option value="">Seleccione…</option>@for(u of d.gasto==='INVERSION'?usosInv:usosFun;track u){<option [value]="u">{{u}} {{nombresUso[u]||''}}</option>}</select></label>
+     <label>Centro de costos<input name="centro{{i}}" [(ngModel)]="f.centroCostos" list="lista-centros-costo" placeholder="Código">@if(centroInfo(f.centroCostos)){<small style="color:#14385c">{{centroInfo(f.centroCostos)}}</small>}@else if(f.centroCostos){<small class="muted">Código no encontrado en el catálogo de Centros_Costo del Excel.</small>}</label>
+     <label>Valor vigencia {{app.y}}<input name="valor{{i}}" inputmode="numeric" [(ngModel)]="f.valor"></label>
+     <label>Vigencia futura<input name="futura{{i}}" inputmode="numeric" [(ngModel)]="f.futura"></label>
+     @if(f.futura>0){<label class="ancho">Soporte de autorización de la vigencia futura<input name="soporte{{i}}" [(ngModel)]="f.soporteVF"></label>}
+     @if(d.gasto==='INVERSION'){
+      <label class="ancho">Convocatoria, proceso misional o despacho<input name="convocatoria{{i}}" [(ngModel)]="f.convocatoria"></label>
+      <label class="ancho">Proyecto<input name="proyecto{{i}}" [(ngModel)]="f.proyecto"></label>
+      <label class="ancho">Producto<input name="producto{{i}}" [(ngModel)]="f.producto"></label>
+     }
+     @if(i>0&&ficha.puedeEditar){<div class="actions"><button type="button" (click)="quitar(i)">Quitar fila</button></div>}
+    </fieldset>
+   }
+   <p class="ancho"><b>Total: {{app.cop(total)}}</b></p>
+   <div class="actions ancho">
+    <datalist id="lista-centros-costo">@for(c of codigosCentro;track c){<option [value]="c">{{centroInfo(c)}}</option>}</datalist>
+    @if(ficha.puedeEditar){
+     <button type="button" (click)="agregar()">Agregar otro centro de costos o rubro</button>
+     <button type="submit" class="primary" [disabled]="app.cargando">Guardar</button>
+    }
+    @if(ficha.revision&&!cambios){<a [href]="ultimoFirmado?'/api'+linea+'/archivo/'+ultimoFirmado.revision:'/api'+linea+'/pdf'">{{ultimoFirmado?'Descargar último PDF firmado ('+ultimoFirmado.archivo+')':'Descargar formato inicial PDF (F-GF-001)'}}</a>}
+   </div>
+  </form>
+ </section>
+
+ @if(ficha.leToca&&ficha.estado&&ficha.estado!=='DEVUELTO'){
+  <section class="panel">
+   <h2>Su turno: {{estado(ficha.estado,ficha.datos.gasto)}}</h2>
+   <p class="muted">
+    @if(ficha.estado==='BORRADOR'){Descargue el F-GF-001, fírmelo y cárguelo en PDF.}
+    @else if(ficha.estado==='PARA_CDP'){Cargue el CDP expedido.}
+    @else{Descargue el último PDF firmado del flujo, fírmelo y vuelva a cargarlo.}
+   </p>
+   @if(ultimoFirmado&&ficha.estado!=='BORRADOR'){
+    <p><a class="primary" style="display:inline-block;padding:.45rem .8rem;border-radius:6px;text-decoration:none;color:#fff;background:#14385c" [href]="'/api'+linea+'/archivo/'+ultimoFirmado.revision">Descargar PDF cargado por el área anterior ({{ultimoFirmado.archivo}})</a></p>
+   }
+   @if(ficha.estado==='BORRADOR'&&!ficha.hayRevisor){<p class="falta">La jefatura de la OAJ aún no ha designado enlace para esta dependencia.</p>}
+   @if(ficha.estado==='FIRMA_CONTROL'&&ficha.datos.gasto==='INVERSION'){<label>Código de viabilidad<input [(ngModel)]="viabilidad" placeholder="VB-{{app.y}}-00001"></label>}
+   @if(ficha.estado==='PARA_CDP'){
+    <label>Número del CDP<input [(ngModel)]="numeroCdp"></label>
+    <label>Fecha del CDP<input type="date" [(ngModel)]="fechaCdp"></label>
+   }
+   <label>{{ficha.estado==='PARA_CDP'?'CDP (PDF)':'PDF firmado'}}<input type="file" accept=".pdf" (change)="elegir($event)"></label>
+   @if(ficha.estado!=='BORRADOR'){<label>Observaciones (obligatorias para devolver)<textarea rows="2" [(ngModel)]="nota"></textarea></label>}
+   <div class="actions">
+    @if(ficha.estado!=='BORRADOR'){<button (click)="paso('DEVOLVER')" [disabled]="!nota.trim()||app.cargando">Devolver al área</button>}
+    <button class="primary" (click)="paso(ficha.estado==='PARA_CDP'?'CDP':'FIRMAR')" [disabled]="!archivo||cambios||app.cargando">{{ficha.estado==='PARA_CDP'?'Cargar CDP':'Cargar firmado y avisar al siguiente'}}</button>
+   </div>
+  </section>
+ }
+ @if(ficha.puedeRp){
+  <section class="panel">
+   <h2>Registro presupuestal</h2>
+   <label>RP (PDF)<input type="file" accept=".pdf" (change)="elegir($event)"></label>
+   <div class="actions"><button class="primary" (click)="paso('RP')" [disabled]="!archivo||app.cargando">Cargar RP</button></div>
+  </section>
+ }
+ @if(ficha.historial.length){
+  <section class="panel">
+   <h2>Historial</h2>
+   @for(h of ficha.historial;track h.revision){
+    <p><b>{{estado(h.estado,ficha.datos.gasto)}}</b><small>{{h.autor}} · {{h.instante|date:'dd/MM/yyyy HH:mm'}}</small>
+     @if(h.nota){<span>{{h.nota}}</span>}
+     @if(h.archivo){ <a [href]="'/api'+linea+'/archivo/'+h.revision">{{h.archivo}}</a>}
+    </p>
+   }
+  </section>
+ }
+} @else if(bandeja) {
+ <section class="panel">
+  <h2>Pendientes suyas ({{pendientes.length}})</h2>
+  @if(app.enlace){<p class="muted">Para pedir un CDP, abra la necesidad en «Plan de necesidades» y pulse «Solicitud de CDP». Requiere el estudio previo firmado.</p>}
+  @for(f of pendientes;track f.linea){
+   <p><button class="link" (click)="abrir(f.linea)">{{f.objeto}}</button>
+    <small>{{estado(f.estado,f.gasto)}} · {{f.dependencia}} · {{app.cop(f.total)}}</small></p>
+  } @empty {<p>No tiene firmas pendientes.</p>}
+ </section>
+ @if(otras.length){
+  <section class="panel">
+   <h2>En otras manos o terminadas</h2>
+   @for(f of otras;track f.linea){
+    <p><button class="link" (click)="abrir(f.linea)">{{f.objeto}}</button>
+     <small>{{estado(f.estado,f.gasto)}} · {{f.dependencia}} · {{app.cop(f.total)}}</small></p>
+   }
+  </section>
+ }
+ @if(bandeja.puedeCupo){
+  <details class="panel">
+   <summary>Cupo de vigencias futuras por dependencia ({{app.y}})</summary>
+   <p class="muted">En pesos. Vacío = sin tope por dependencia; cada línea sigue limitada por el plan.</p>
+   @for(c of bandeja.cupos;track c.area){<label>{{c.dependencia}}<input inputmode="numeric" [ngModel]="c.valor" (change)="cupo(c.area,$any($event.target).value)"></label>}
+  </details>
+ }
+}

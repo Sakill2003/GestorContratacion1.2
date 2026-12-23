@@ -1,0 +1,19 @@
+.estado{border-top:4px solid #007268}
+.pasos,.valores{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin:1rem 0}
+.pasos>div,.valores>div{display:flex;flex-direction:column;gap:.35rem;overflow-wrap:anywhere}
+strong{font-variant-numeric:tabular-nums}
+.pasos strong,.valores strong{font-size:1.24rem;color:#163c53}
+.pasos span{font-size:.9rem;color:#40596e}
+progress{appearance:none;width:100%;height:6px;border:0;background:#d9e6ed;border-radius:4px;overflow:hidden}
+progress::-webkit-progress-bar{background:#d9e6ed}progress::-webkit-progress-value{background:#007268}
+progress::-moz-progress-bar{background:#007268}
+.valores{grid-template-columns:repeat(4,minmax(0,1fr));background:#edf6f5;border-radius:.65rem;padding:1rem}
+.valores>div:last-child strong{color:#00695d}
+.details,.detalle,details{padding:1rem 0;overflow-wrap:anywhere}
+article{padding:.85rem 0;border-bottom:1px solid #dae4eb}
+details p,article p{margin:.45rem 0}
+.heading label,select{max-width:100%}
+@media(max-width:850px){.valores{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.pasos,.valores{grid-template-columns:1fr}.pasos>div{display:grid;grid-template-columns:4rem 1fr;align-items:center}.pasos progress{grid-column:1/-1}}
+
+.descarga{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;background:#00675d;color:white;font-weight:650;padding:.72rem 1rem;border-radius:8px;text-decoration:none}.descarga:hover{background:#03534b;text-decoration:underline}

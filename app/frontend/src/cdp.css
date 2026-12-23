@@ -1,0 +1,36 @@
+:host{display:block;min-width:0;overflow-wrap:anywhere}
+.heading h2{margin-bottom:6px}
+.heading a,.balance a{font-weight:600;font-size:.93rem}
+.heading .kicker{margin-bottom:5px}
+.heading .muted{margin-bottom:0}
+.filters select{max-width:100%}
+.pill.listo{color:#075344;background:#d5f3e8}
+.pill.revisar{color:#784211;background:#fff1d4}
+.texto{white-space:pre-line}
+.firmas{list-style:none;padding:0;margin-top:14px;counter-reset:control}
+.firmas li{counter-increment:control;display:flex;gap:10px;align-items:baseline;margin:0 0 9px;font-size:.92rem}
+.firmas li::before{content:counter(control);border-radius:50%;width:23px;height:23px;text-align:center;line-height:23px;flex-shrink:0;background:#e8f2f8;color:#244963;font-weight:650;font-variant-numeric:tabular-nums}
+.side .balance small,.balance>small{text-align:left}
+.balance .big{text-align:left;font-variant-numeric:tabular-nums}
+.balance ul{font-size:.92rem;padding-left:20px}
+.balance a{display:inline-flex;align-items:center;gap:8px;margin:8px 0}
+.balance a.primario{background:var(--green);color:white;text-decoration:none;min-height:42px;padding:11px 15px;border-radius:8px;font-weight:600;width:100%;justify-content:center}
+.check input{flex-shrink:0}
+.documentos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.documentos>div{border-radius:10px;background:#f5f8fb;border:1px solid var(--border);padding:14px}
+.documentos strong{display:block}
+.documentos small{margin-top:5px}
+.documentos i{margin-right:5px}
+.datos small{margin-top:8px}
+.partidas table{min-width:36rem}
+.partidas th,.partidas td{padding:10px}
+.partidas th.money{text-align:right}
+.partidas input{min-width:110px}
+.partidas select{min-width:120px}
+.tabla-total{font-weight:650;background:#ebf6f3;color:#075344}
+.bloque label{margin-bottom:10px}
+.bloque .actions{margin-top:12px}
+@media(max-width:640px){
+ .documentos{grid-template-columns:1fr}
+ .heading a{font-size:.88rem}
+}

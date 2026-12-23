@@ -1,0 +1,27 @@
+# Ejemplo opcional para systemd con credenciales. El usuario y el grupo ya deben existir.
+[Unit]
+Description=Gestor Integral de Contratación CNSC 0.16.0
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=gestor-cnsc
+Group=gestor-cnsc
+WorkingDirectory=/opt/gestor-cnsc/versiones/0.16.0
+EnvironmentFile=/etc/gestor-cnsc/gestor.env
+LoadCredential=gestor_bd:/etc/gestor-cnsc/clave-bd
+# Con proveedor autorizado, descomente esta directiva tras configurar URL y modelo.
+# LoadCredential=gestor_ia:/etc/gestor-cnsc/clave-ia
+# Para la primera instalación añadir el secreto inicial mediante el complemento de la guía.
+ExecStart=/bin/sh dtic/gestor.sh iniciar
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+NoNewPrivileges=true
+UMask=0077
+TimeoutStopSec=90
+Restart=no
+
+[Install]
+WantedBy=multi-user.target

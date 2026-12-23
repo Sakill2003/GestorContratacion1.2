@@ -1,0 +1,353 @@
+@if(bandeja; as b){
+ @if(!ficha){
+  <div class="heading">
+   <div>
+    <div class="kicker">F-GC-003 · V14</div>
+    <h2>Contratación directa</h2>
+    @if(app.enlace){
+     <p class="muted">Prepare un estudio por contrato mientras avanza la planeación del PAA.</p>
+    }@else{
+     <p class="muted">{{jefe?'Asigne el enlace jurídico de cada dependencia y consulte el estado de los estudios.':'Revise el estudio de cada contrato de las dependencias a su cargo.'}}</p>
+    }
+   </div>
+   <div class="actions">
+    <a [href]="url+'/plantilla'">Plantilla Word</a>
+    <a [href]="url+'/formatos'">Formatos en ZIP</a>
+    @if(app.enlace){
+     <button class="primary" [disabled]="app.cargando||!b.necesidades.length" (click)="nuevo()"><i class="pi pi-plus" aria-hidden="true"></i>Nuevo estudio</button>
+    }
+   </div>
+  </div>
+  @if(jefe){
+   <details class="panel" open>
+    <summary>Enlaces de la Oficina Asesora Jurídica · {{asignadas}} de {{b.asignaciones?.length}} dependencias</summary>
+    <p>Seleccione una persona por dependencia y guarde la asignación de cada fila. Una misma persona puede atender varias dependencias.</p>
+    @if(!b.juridicos?.length){<p class="warn">Se requiere al menos una cuenta activa de revisión jurídica. Solicite su creación a Administración.</p>}
+    <div class="scroll"><table class="asignaciones">
+     <thead><tr><th>Dependencia</th><th>Responsable actual</th><th>Enlace jurídico</th><th></th></tr></thead>
+     <tbody>
+     @for(a of b.asignaciones;track a.area){
+      <tr>
+       <td>{{app.area(a.area)}}<small>{{a.area}}</small></td>
+       <td>{{a.nombre||a.usuario||'Sin asignar'}}</td>
+       <td><select [attr.aria-label]="'Enlace jurídico de '+app.area(a.area)" [(ngModel)]="responsable[a.area]" [disabled]="app.cargando">
+        <option value="">Seleccione…</option>
+        @for(p of b.juridicos;track p.usuario){<option [value]="p.usuario">{{p.nombre}} · {{p.usuario}}</option>}
+       </select></td>
+       <td><button class="mini" [disabled]="app.cargando||!responsable[a.area]||responsable[a.area]===a.usuario" (click)="asignar(a)">{{a.usuario?'Cambiar':'Asignar'}}</button></td>
+      </tr>
+     }
+     </tbody>
+    </table></div>
+   </details>
+  }
+  @if(app.enlace&&!b.necesidades.length){
+   <div class="info">Registre una necesidad de la dependencia para vincular el primer estudio.
+    <button class="link" (click)="app.ir('Necesidades')">Ir a Necesidades</button>
+   </div>
+  }
+  <section class="panel listado">
+   <div class="filters">
+    <label class="buscar"><i class="pi pi-search" aria-hidden="true"></i><input [(ngModel)]="buscar" placeholder="Buscar contrato, necesidad u objeto" aria-label="Buscar contrato, necesidad u objeto"></label>
+    @if(!app.enlace){
+     <select [(ngModel)]="area" aria-label="Dependencia"><option value="">Todas las dependencias</option>
+      @for(a of app.areas;track a.codigo){<option [value]="a.codigo">{{a.nombre}}</option>}
+     </select>
+    }
+    <select [(ngModel)]="filtro" aria-label="Estado del estudio"><option value="">Todos los estados</option>
+     @for(e of estados|keyvalue;track e.key){<option [value]="e.key">{{e.value}}</option>}
+    </select>
+   </div>
+   <p-table [value]="visibles" [paginator]="visibles.length>10" [rows]="10" [tableStyle]="{'min-width':'46rem'}">
+    <ng-template #header><tr><th>Contrato</th><th>Objeto</th><th>Enlace jurídico</th><th>Estado</th><th></th></tr></ng-template>
+    <ng-template #body let-r>
+     <tr>
+      <td><button class="link" (click)="abrir(r)">{{r.contrato}}</button>
+       <small>Necesidad {{r.necesidad}} · v{{r.revision}}</small>
+       @if(!app.enlace){<small>{{app.area(r.area)}}</small>}
+      </td>
+      <td><span class="objeto">{{r.objeto||'Por redactar'}}</span></td>
+      <td>{{r.responsable||'Sin asignar'}}</td>
+      <td><span class="pill" [ngClass]="r.estado">{{estados[r.estado]}}</span>
+       @if(r.desactualizado){<small class="pendiente">Cambió la necesidad</small>}
+      </td>
+      <td><button class="mini" [disabled]="app.cargando" (click)="abrir(r)">Abrir</button></td>
+     </tr>
+    </ng-template>
+    <ng-template #emptymessage>
+     <tr><td colspan="5"><div class="empty">
+      <i class="pi pi-file-word" aria-hidden="true"></i>
+      <h3>{{buscar||area||filtro?'No hay coincidencias':'Aún no hay estudios en esta bandeja'}}</h3>
+      @if(buscar||area||filtro){<p>Pruebe con otros filtros.</p>}
+      @else if(app.enlace&&b.necesidades.length){<p>Pulse Nuevo estudio y seleccione la necesidad que origina el contrato.</p>}
+      @else if(juridico){<p>Aquí aparecerán los envíos de las dependencias asignadas.</p>}
+     </div></td></tr>
+    </ng-template>
+   </p-table>
+  </section>
+ }
+ @if(ficha; as f){
+  <div class="heading">
+   <button class="link" [disabled]="app.cargando" (click)="volver()"><i class="pi pi-arrow-left" aria-hidden="true"></i>Volver a estudios</button>
+   <div class="actions"><span class="pill" [ngClass]="f.estado">{{estados[f.estado]}}</span>
+    @if(f.id){<small>Estudio {{f.id}} · Versión {{f.revision}}</small>}
+   </div>
+  </div>
+  @if(f.estado==='DEVUELTO'){<div class="warn"><strong>Observaciones de Jurídica</strong><p class="texto">{{observacion}}</p><p>Atienda las observaciones y cargue el Word de nuevo antes de reenviar, incluso si una aclaración permite mantener el mismo archivo.</p></div>}
+  @if(f.desactualizado){<div class="warn">La necesidad cambió. El enlace de la dependencia debe revisar los datos, guardar una nueva versión y volver a tramitarla.</div>}
+  <div class="ficha">
+   <div>
+    <fieldset [disabled]="!edita||app.cargando" (input)="modificar()" (change)="modificar()">
+     <section class="panel">
+      <div class="kicker">{{app.area(f.area)}} · {{app.y}}</div>
+      <h2>Identificación del contrato</h2>
+      <div class="grid">
+       @if(edita&&!f.id){
+        <label class="full">Necesidad de la dependencia
+         <select [ngModel]="f.necesidad" (ngModelChange)="vincular($event)">
+          <option [ngValue]="null">Seleccione una necesidad…</option>
+          @for(n of b.necesidades;track n.id){<option [ngValue]="n.id">{{n.id}} · {{n.objeto}}</option>}
+         </select>
+        </label>
+       }@else{
+        <div class="full"><small>Necesidad n.º {{f.necesidad}} del F-GF-004</small>{{necesidad?.objeto||f.necesidadTexto}}</div>
+       }
+       <label>Referencia del contrato<input [(ngModel)]="f.contrato" maxlength="120" [disabled]="!!f.id" placeholder="Referencia interna de este trámite"></label>
+       <label>Perfil requerido<input [(ngModel)]="f.perfil"></label>
+       <label class="full">Descripción de la necesidad<textarea [(ngModel)]="f.necesidadTexto" rows="3"></textarea></label>
+       <label class="full">Justificación<textarea [(ngModel)]="f.justificacion" rows="3" placeholder="Explique por qué se requiere contratar este servicio."></textarea></label>
+       <label>Alcance<textarea [(ngModel)]="f.alcance" rows="3"></textarea></label>
+       <label>Entregables<textarea [(ngModel)]="f.entregables" rows="3"></textarea></label>
+       <label>Plazo de ejecución<input [(ngModel)]="f.plazo" placeholder="Incluya la unidad de tiempo"></label>
+       <label>Valor del contrato en pesos<input [(ngModel)]="f.valor" inputmode="numeric" placeholder="Pesos enteros sin separadores"></label>
+       <label class="full">Supervisión<input [(ngModel)]="f.supervision" placeholder="Cargo o dependencia"></label>
+      </div>
+      <details class="bloque">
+       <summary>Planeación y pago · Opcional</summary>
+       <div class="grid">
+        <label>Objetivo<textarea rows="3" [(ngModel)]="f.objetivo"></textarea></label>
+        <label>Estrategia<textarea rows="3" [(ngModel)]="f.estrategia"></textarea></label>
+        <label>Meta<textarea rows="3" [(ngModel)]="f.meta"></textarea></label>
+        <label>Forma de pago<textarea rows="3" [(ngModel)]="f.formaPago"></textarea></label>
+       </div>
+      </details>
+     </section>
+     <section class="panel">
+      <h2>Antecedente de {{app.y-1}}</h2>
+      <label>Contrato de la vigencia anterior
+       <select [(ngModel)]="f.antecedente">
+        <option value="PENDIENTE">Por verificar</option><option value="EXISTE">Existe contrato anterior</option>
+        <option value="NUEVO">Sin contrato anterior</option>
+       </select>
+      </label>
+      @if(f.antecedente==='EXISTE'){
+       @if(edita){
+        <p class="info">Transcriba los datos del contrato firmado. Si parte de un estudio previo con visto bueno, coteje los textos con el contrato suscrito.</p>
+        @if(b.anteriores?.length){
+         <label>Tomar datos de un estudio previo de {{app.y-1}}
+          <select #selector [ngModel]="null" (ngModelChange)="usarAnterior($event,selector)">
+           <option [ngValue]="null">Seleccione un estudio para copiar sus datos…</option>
+           @for(a of b.anteriores;track $index){<option [ngValue]="a">{{a.contrato}} · {{a.objeto}}</option>}
+          </select>
+         </label>
+        }
+       }
+       <label>Referencia y soporte del contrato de {{app.y-1}}<input [(ngModel)]="f.referenciaAnterior"></label>
+       <label>Objeto anterior<textarea rows="4" [(ngModel)]="f.objetoAnterior"></textarea></label>
+       <label>Obligaciones anteriores<textarea rows="4" [(ngModel)]="f.obligacionesAnteriores"></textarea></label>
+       <label>Cambios de fondo para {{app.y}}<textarea rows="3" [(ngModel)]="f.cambio" placeholder="Identifique qué necesidad, alcance o producto cambió y su soporte."></textarea></label>
+      }@else if(f.antecedente==='NUEVO'){
+       <label>Soporte de la verificación<textarea rows="3" [(ngModel)]="f.soporteNuevo" placeholder="Indique qué fuente se consultó y el resultado."></textarea></label>
+      }
+     </section>
+    </fieldset>
+    <section class="panel">
+     <div class="kicker">F-GC-003 · Numeral 4</div>
+     <h2>Objeto y obligaciones</h2>
+     @if(edita){
+      <p class="muted">Guarde el antecedente verificado, la descripción de la necesidad y su alcance o entregables. Excluya datos personales o reservados antes de usar IA.</p>
+      @if(b.ia){
+       <div class="actions">
+        <button [disabled]="app.cargando||!f.id||editada||!!f.desactualizado||!!archivo||intercambioPendiente" (click)="proponer(f)">
+         <i class="pi pi-sparkles" aria-hidden="true"></i>{{generando?'Preparando propuesta…':'Proponer con IA'}}
+        </button>
+        <small>{{b.modelo}}</small>
+       </div>
+      }@else{
+       <p class="info">{{terminalIA?'Puede usar la extensión de IA de este equipo o intercambiar la consulta manualmente.':'Puede preparar la consulta aquí y usar una herramienta autorizada. La DTIC puede habilitar la extensión de IA en este equipo.'}}</p>
+      }
+      @if(f.id){
+       <details class="intercambio" [open]="!b.ia||terminalIA" [attr.data-cnsc-ia]="consulta&&!editada&&!f.desactualizado&&!app.cargando&&!archivo?'numeral-4':null">
+        <summary>{{terminalIA?'IA de este equipo e intercambio manual':'Intercambio con una IA autorizada'}}</summary>
+        @if(editada||f.desactualizado){<p class="warn">Guarde los cambios para preparar la consulta de la nueva versión.</p>}
+        @else if(archivo){<p class="warn">Cargue el archivo seleccionado o quite la selección antes de preparar la consulta.</p>}
+        @if(!consulta){
+         <p>Al preparar la consulta, el gestor muestra el texto para su revisión. Usted decide cuándo llevarlo a la IA autorizada.</p>
+         <button (click)="preparar(f)" [disabled]="app.cargando||editada||!!f.desactualizado||!!archivo">Preparar consulta</button>
+        }@else{
+         <label>Consulta para {{f.contrato}} · Versión {{f.revision}}
+          <textarea #textoConsulta data-consulta readonly [value]="consulta" rows="6" spellcheck="false"></textarea>
+         </label>
+         @if(terminalIA&&!intercambioPendiente&&!editada&&!f.desactualizado&&!archivo){
+          <div class="info" role="status">
+           <strong>IA de este equipo</strong>
+           <p>Abra la extensión «CNSC · IA de este equipo» en el navegador. Revise el texto y autorice la consulta. La propuesta aparecerá aquí para su revisión.</p>
+          </div>
+         }
+         <button class="mini" [disabled]="editada||app.cargando||!!archivo||!!f.desactualizado" (click)="copiar(textoConsulta)"><i aria-hidden="true" class="pi pi-copy"></i>Copiar consulta</button>
+         <p>Si usa otra herramienta autorizada, copie la consulta y pegue solo el JSON completo que devuelva para este contrato.</p>
+         <label>Respuesta de la IA en JSON
+          <textarea data-respuesta maxlength="131072" [ngModel]="respuesta" (ngModelChange)="pegar($event)" rows="7" spellcheck="false" autocomplete="off" [disabled]="app.cargando"></textarea>
+         </label>
+         @if(vistaPropuesta;as v){
+          <section class="vista-propuesta" aria-live="polite">
+           <div class="kicker">Vista previa · Pendiente de validación</div>
+           <h3>{{v.modelo}}</h3>
+           <p class="texto"><strong>Objeto</strong><br>{{v.objeto}}</p>
+           <p class="texto"><strong>Obligaciones</strong><br>{{v.obligaciones}}</p>
+           <p class="texto"><strong>Análisis</strong><br>{{v.analisis}}</p>
+           @if(v.alertas){<p class="warn texto"><strong>Alertas</strong><br>{{v.alertas}}</p>}
+          </section>
+         }
+         <label class="check"><input type="checkbox" [(ngModel)]="declarada" [disabled]="app.cargando||!intercambioPendiente">Confirmo que la respuesta proviene de una herramienta de IA autorizada y corresponde a esta consulta.</label>
+         <small>La procedencia queda declarada por el enlace. El gestor no certifica qué herramienta generó la respuesta.</small>
+         <div class="actions">
+          <button class="primary" (click)="incorporar(f)" [disabled]="app.cargando||!declarada||!intercambioPendiente||editada||!!archivo||!!f.desactualizado">Incorporar propuesta</button>
+          <button [disabled]="app.cargando" (click)="descartarIntercambio()">Descartar intercambio</button>
+         </div>
+        }
+       </details>
+      }
+     }
+     @if(f.iaUsada){
+      @if(f.iaDeclarada){
+       <p class="info">Procedencia declarada por el enlace, sin certificación del gestor. {{f.modelo}}</p>
+      }@else{
+       <p class="ok">Propuesta generada con {{f.modelo||'IA'}}. La dependencia debe validar el contenido.</p>
+      }
+      <details [open]="!!f.objetoEditado||!!f.obligacionesEditadas">
+       <summary>Propuesta inicial de IA</summary>
+       <strong>Objeto</strong><p class="texto">{{f.objetoIA}}</p>
+       <strong>Obligaciones específicas</strong><p class="texto">{{f.obligacionesIA}}</p>
+      </details>
+      @if(f.analisis){<p class="info texto"><strong>Análisis de la propuesta inicial</strong><br>{{f.analisis}}</p>}
+      @if(f.alertas){<p class="warn texto">{{f.alertas}}</p>}
+     }
+     @if(!editada && f.avisosRevision?.length){
+      <div class="warn" role="status">
+       <strong>Revise el numeral 4 antes de continuar</strong>
+       <ul>@for(aviso of f.avisosRevision;track $index){<li>{{aviso}}</li>}</ul>
+       @if(f.objetoPrevioWord){<strong>Objeto antes de la carga</strong><p class="texto">{{f.objetoPrevioWord}}</p>}
+       @if(f.obligacionesPreviasWord){<strong>Obligaciones antes de la carga</strong><p class="texto">{{f.obligacionesPreviasWord}}</p>}
+       @if(f.objetoEditado||f.obligacionesEditadas){<p>Compruebe que los ajustes responden a la misma necesidad. Si cambió el alcance, actualice la ficha y solicite otra propuesta.</p>}
+      </div>
+     }
+     <fieldset [disabled]="!edita||app.cargando" (input)="modificar()">
+      <div class="grid">
+       @if(f.antecedente==='EXISTE'){
+        <div class="referencia"><small>Objeto de {{app.y-1}}</small><p class="texto">{{f.objetoAnterior||'Pendiente de transcripción'}}</p></div>
+       }
+       <label [class.full]="f.antecedente!=='EXISTE'">Objeto propuesto para {{app.y}}
+        <textarea rows="6" [(ngModel)]="f.objeto" placeholder="Describa el servicio con precisión."></textarea>
+       </label>
+       <label class="full">Obligaciones específicas del contratista
+        <textarea rows="7" [(ngModel)]="f.obligaciones" placeholder="Escriba una por línea, comenzando con un verbo en infinitivo."></textarea>
+       </label>
+      </div>
+     </fieldset>
+     @if(f.antecedente==='EXISTE'){
+      @if(editada||!f.id){<small>Guarde para actualizar la comparación de los dos objetos.</small>}
+      @else if(f.comparacion;as c){
+       <div [class.warn]="c.igual||c.similar" [class.info]="!c.igual&&!c.similar">
+        <strong>Coincidencia de texto · {{c.porcentaje}} %</strong>
+        <p>{{c.detalle}}</p>
+        @if(c.igual){<p>El objeto se repite. Revise la necesidad con el área antes de continuar.</p>}
+        @else if(c.similar){<p>Jurídica debe documentar el análisis de las diferencias para dar su visto bueno.</p>}
+       </div>
+      }
+      <p class="muted">Contraste el alcance, los productos y las condiciones reales de ejecución. Cambiar palabras o fechas por sí solo no elimina el riesgo de contrato realidad.</p>
+     }
+    </section>
+    @if(f.historial?.length){
+     <details class="panel"><summary>Historial de versiones</summary>
+      @for(h of f.historial;track $index){
+       <div class="bloque"><strong>Versión {{h.revision}} · {{h.accion}}</strong>
+        <small>{{h.autor}} · {{h.instante|date:'dd/MM/yyyy HH:mm'}}</small>
+        @if(h.nota){<p class="texto">{{h.nota}}</p>}
+        @if(h.archivo){<a [href]="url+'/'+f.id+'/archivo?revision='+h.revision">Descargar Word de la versión {{h.revision}}</a>}
+       </div>
+      }
+     </details>
+    }
+   </div>
+   <div class="side">
+    <section class="panel balance">
+     <div class="kicker">Estudio previo · F-GC-003</div>
+     <h2>{{f.contrato||'Nuevo estudio'}}</h2>
+     @if(f.id){
+      <small>Enlace de la Oficina Asesora Jurídica</small>
+      <strong>{{f.responsable||'Pendiente de asignación'}}</strong>
+     }
+     @if(edita){
+      <button class="primary" (click)="guardar(f)" [disabled]="app.cargando||!f.necesidad||!f.contrato.trim()||(!editada&&!f.desactualizado&&!!f.id)">
+       <i class="pi pi-save" aria-hidden="true"></i>Guardar borrador
+      </button>
+      @if(!f.necesidad||!f.contrato.trim()){<small>Indique la necesidad y la referencia del contrato.</small>}
+      @else if(editada){<small>Cambios sin guardar</small>}
+     }
+     @if(f.id){
+      <div class="bloque">
+       <h3>Documento del contrato</h3>
+       @if(editada||f.desactualizado){<p class="muted">Guarde los cambios antes de preparar el Word.</p>}
+       @else{
+        <div class="acciones-doc">
+         @if(f.archivo){<a [href]="url+'/'+f.id+'/archivo'"><i class="pi pi-file-word" aria-hidden="true"></i>Descargar estudio cargado</a>}
+         @if(edita&&f.iaUsada&&(f.objeto||'').trim()&&(f.obligaciones||'').trim()){<a [href]="url+'/'+f.id+'/word'">Descargar borrador Word</a>}
+         @else if(edita){<small>Prepare la propuesta con IA y complete el numeral 4 para generar el borrador.</small>}
+        </div>
+       }
+       @if(edita&&!editada&&!f.desactualizado){
+        <label>F-GC-003 V14 de este contrato
+         <input #archivoDoc type="file" accept=".docx" [disabled]="app.cargando||intercambioPendiente" (change)="elegir($event)">
+        </label>
+        <small>Un archivo DOCX de hasta 10 MB. Al cargarlo se leerán el objeto y las obligaciones del numeral 4.</small>
+        <button [disabled]="app.cargando||!archivo||intercambioPendiente" (click)="cargar(f,archivoDoc)"><i class="pi pi-upload" aria-hidden="true"></i>Cargar estudio</button>
+       }
+      </div>
+     }
+     @if(edita){
+      <div class="bloque">
+       <h3>Revisión jurídica</h3>
+       @if(f.requiereNotaArea&&f.archivo&&!editada){
+        <label>Justificación para Jurídica
+         <textarea rows="4" [(ngModel)]="nota" (ngModelChange)="app.changes(!!$event.trim()||!!archivo||intercambioPendiente)" [disabled]="app.cargando"
+          placeholder="Explique las diferencias y los soportes que cotejó."></textarea>
+        </label>
+       }
+       @if(pendientes.length){<ul>@for(p of pendientes;track p){<li>{{p}}</li>}</ul>}
+       <button [class.primary]="!pendientes.length" [disabled]="app.cargando||!!pendientes.length" (click)="accion(f,'ENVIAR')">Enviar a Jurídica</button>
+      </div>
+     }
+     @if(juridico&&f.estado==='EN_REVISION'){
+      <div class="bloque">
+       <h3>Revisión jurídica</h3>
+       <p class="muted">Coteje el Word y el antecedente antes de registrar la decisión.</p>
+       @if(f.nota){<div class="info"><strong>Justificación del área</strong><p class="texto">{{f.nota}}</p></div>}
+       <label>Observaciones o análisis de fondo
+        <textarea rows="5" [(ngModel)]="nota" (ngModelChange)="app.changes(!!$event.trim())" [disabled]="app.cargando"></textarea>
+       </label>
+       <small>Obligatorio para devolver{{f.requiereNotaJuridica?' y para documentar el cotejo antes del visto bueno':''}}.</small>
+       <button class="primary" [disabled]="app.cargando||!f.iaUsada||f.desactualizado||f.comparacion?.igual||(f.requiereNotaJuridica&&!nota.trim())" (click)="accion(f,'REVISAR')">Dar visto bueno</button>
+       <button [disabled]="app.cargando||!nota.trim()" (click)="accion(f,'DEVOLVER')">Devolver con observaciones</button>
+      </div>
+     }
+     @if(f.estado==='REVISADO'&&!f.desactualizado){<p class="ok">Visto bueno jurídico de esta versión. La conciliación presupuestal y el trámite del PAA siguen su propio curso.</p>}
+    </section>
+   </div>
+  </div>
+ }
+} @else if(app.cargando){
+ <p class="muted" role="status">Consultando estudios previos…</p>
+} @else{
+ <button (click)="recargar()">Volver a consultar estudios</button>
+}

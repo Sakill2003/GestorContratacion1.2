@@ -1,0 +1,109 @@
+@if(ficha){
+ <section class="panel">
+  <div class="actions"><button (click)="cerrar()">← Volver a la bandeja</button></div>
+  <h2>Evaluación de experiencia · necesidad {{ficha.idNecesidad}}</h2>
+  <p class="muted">{{ficha.dependencia}} · {{ficha.estado?estados[ficha.estado]:'Sin guardar'}}</p>
+  @if(ficha.estado==='DEVUELTA'){<div class="revision"><b>Devuelta por Secretaría General:</b> {{ficha.nota}}</div>}
+
+  <form class="grid dos" (ngSubmit)="guardar()" (input)="cambios=true" (change)="cambios=true">
+   <fieldset class="ancho grid dos" [disabled]="!ficha.puedeEditar||app.cargando">
+    <legend>Persona y requisito</legend>
+    <label>Nombre completo<input name="nombre" [(ngModel)]="d.nombre"></label>
+    <label>Cédula<input name="documento" inputmode="numeric" [(ngModel)]="d.documento"></label>
+    <label>Nivel de educación o formación<input name="formacion" [(ngModel)]="d.formacion"></label>
+    <label>Título obtenido<input name="titulo" [(ngModel)]="d.titulo"></label>
+    <label>Fecha de grado<input type="date" name="fechaGrado" [(ngModel)]="d.fechaGrado"></label>
+    <label>Perfil requerido<input name="perfil" [(ngModel)]="d.perfil"></label>
+    <label class="ancho">Objeto del contrato<textarea name="objeto" rows="2" [(ngModel)]="d.objeto"></textarea></label>
+    <label class="ancho">Experiencia requerida<input name="experienciaRequerida" [(ngModel)]="d.experienciaRequerida"></label>
+    <label>Jefe que firma<input name="jefe" [(ngModel)]="d.jefe"></label>
+    <label>Elaboró<input name="elaboro" [(ngModel)]="d.elaboro"></label>
+    <label>Revisó<input name="reviso" [(ngModel)]="d.reviso"></label>
+   </fieldset>
+   @for(x of d.experiencias;track $index;let i=$index){
+    <fieldset class="ancho grid dos" [disabled]="!ficha.puedeEditar||app.cargando">
+     <legend>Experiencia {{i+1}}@if(x.tiempo&&!cambios){ · {{x.tiempo}}}</legend>
+     <label>Entidad o empresa<input name="entidad{{i}}" [(ngModel)]="x.entidad"></label>
+     <label>Tipo<select name="tipo{{i}}" [(ngModel)]="x.tipo"><option value="">Seleccione…</option>@for(t of ['P','PR','R','L'];track t){<option [value]="t">{{tipos[t]}}</option>}</select></label>
+     <label class="ancho">Objeto, cargo, funciones u obligaciones<textarea name="cargo{{i}}" rows="2" [(ngModel)]="x.cargo"></textarea></label>
+     <label>Fecha de inicio<input type="date" name="inicio{{i}}" [(ngModel)]="x.inicio"></label>
+     <label>Fecha de fin<input type="date" name="fin{{i}}" [(ngModel)]="x.fin"></label>
+     @if(i>0&&ficha.puedeEditar){<div class="actions"><button type="button" (click)="quitar(i)">Quitar</button></div>}
+    </fieldset>
+   }
+   @if(d.total&&!cambios){
+    <div class="ancho revision">
+     <p><b>Experiencia total: {{d.total}}</b></p>
+     <p>Relacionada o profesional relacionada: {{d.relacionada}}<br>Laboral o profesional: {{d.general}}</p>
+     @for(a of d.avisos;track a){<p class="falta">{{a}}</p>}
+    </div>
+   }
+   <div class="actions ancho">
+    @if(ficha.puedeEditar){
+     <button type="button" (click)="agregar()">Agregar experiencia</button>
+     <button type="submit" class="primary" [disabled]="app.cargando">Guardar y calcular</button>
+    }
+    @if(ficha.revision&&!cambios){<a [href]="'/api'+linea+'/word'">Descargar F-GC-007</a>}
+   </div>
+  </form>
+ </section>
+
+ @if(ficha.puedeEditar&&ficha.estado==='BORRADOR'){
+  <section class="panel">
+   <h2>Cargar la evaluación firmada por el jefe</h2>
+   <label>PDF o Word<input type="file" accept=".pdf,.docx" (change)="elegir($event)"></label>
+   <div class="actions"><button class="primary" (click)="paso('ENVIAR')" [disabled]="!archivo||cambios||app.cargando">Enviar a Secretaría General</button></div>
+  </section>
+ }
+ @if(ficha.puedeCertificar){
+  <section class="panel">
+   <h2>Certificado de idoneidad (F-GC-009)</h2>
+   <p class="muted">Coteje la evaluación firmada (en el historial) con la hoja de vida y los soportes del SIGEP.</p>
+   <div class="grid dos">
+    <label>Firma (Secretario General)<input [(ngModel)]="c.firmante"></label>
+    <label>Fecha<input type="date" [(ngModel)]="c.fecha"></label>
+    <label>Planta de personal<select [(ngModel)]="c.planta"><option value="">Seleccione…</option><option value="INEXISTENCIA">No existe personal</option><option value="INSUFICIENCIA">Personal insuficiente</option></select></label>
+    <label>Equivalencia (opcional)<input [(ngModel)]="c.equivalencia"></label>
+    <label class="ancho">Formación acreditada<input [(ngModel)]="c.formacion"></label>
+    <label class="ancho">Experiencia acreditada<input [(ngModel)]="c.experienciaAcreditada"></label>
+    <label>Revisó<input [(ngModel)]="c.reviso"></label>
+    <label>Elaboró<input [(ngModel)]="c.elaboro"></label>
+    <label class="check ancho"><input type="checkbox" [(ngModel)]="c.cotejado">Cotejé la evaluación con la hoja de vida y los soportes del SIGEP</label>
+   </div>
+   <div class="actions"><button (click)="certificado()" [disabled]="!c.cotejado||app.cargando">Generar certificado</button></div>
+   <label>Certificado firmado (PDF o Word)<input type="file" accept=".pdf,.docx" (change)="elegir($event)"></label>
+   <label>Observaciones (obligatorias para devolver)<textarea rows="2" [(ngModel)]="nota"></textarea></label>
+   <div class="actions">
+    <button (click)="paso('DEVOLVER')" [disabled]="!nota.trim()||app.cargando">Devolver al área</button>
+    <button class="primary" (click)="paso('CERTIFICAR')" [disabled]="!archivo||!d.certificado||app.cargando">Cargar certificado firmado</button>
+   </div>
+  </section>
+ }
+ @if(ficha.historial.length){
+  <section class="panel">
+   <h2>Historial</h2>
+   @for(h of ficha.historial;track h.revision){
+    <p><b>{{estados[h.estado]}}</b><small>{{h.autor}} · {{h.instante|date:'dd/MM/yyyy HH:mm'}}</small>
+     @if(h.nota){<span>{{h.nota}}</span>}
+     @if(h.archivo){ <a [href]="'/api'+linea+'/archivo/'+h.revision">{{h.archivo}}</a>}
+    </p>
+   }
+  </section>
+ }
+} @else if(bandeja) {
+ <section class="panel">
+  <h2>Pendientes suyas ({{pendientes.length}})</h2>
+  @if(app.enlace){<p class="muted">Para crear una, abra la necesidad en «Plan de necesidades» y pulse «Evaluación de experiencia».</p>}
+  @for(f of pendientes;track f.linea){
+   <p><button class="link" (click)="abrir(f.linea)">{{f.idNecesidad}} · {{f.nombre||'Sin nombre'}}</button><small>{{estados[f.estado]}} · {{f.dependencia}} · {{f.objeto}}</small></p>
+  } @empty {<p>No tiene evaluaciones pendientes.</p>}
+ </section>
+ @if(otras.length){
+  <section class="panel">
+   <h2>En otras manos o terminadas</h2>
+   @for(f of otras;track f.linea){
+    <p><button class="link" (click)="abrir(f.linea)">{{f.idNecesidad}} · {{f.nombre||'Sin nombre'}}</button><small>{{estados[f.estado]}} · {{f.dependencia}}</small></p>
+   }
+  </section>
+ }
+}

@@ -1,0 +1,37 @@
+@if(datos){
+ <section class="panel">
+  <h2>Le toca hoy ({{datos.mias.length}})</h2>
+  @for(f of datos.mias;track f.pagina+f.linea){
+   <p><button class="link" (click)="abrir(f)">{{f.documento}} · necesidad {{f.idNecesidad}}</button>
+    <small>@if(f.devuelta){<b class="falta">Devuelto · </b>}@else if(f.nueva){<b>Nuevo · </b>}{{f.dias}} días · {{f.dependencia}} · {{f.objeto}}</small></p>
+  } @empty {<p>No tiene nada pendiente.</p>}
+ </section>
+ <section class="panel">
+  <h2>Indicadores por dependencia</h2>
+  <p class="muted">Pendientes: {{total('pendientes')}} · Nuevas: {{total('nuevas')}} · Devueltas: {{total('devueltas')}} · Sin trámite: {{total('sinTramite')}}</p>
+  <div style="overflow-x:auto">
+   <table>
+    <thead><tr><th>Dependencia</th><th>Necesidades</th><th>Sin trámite</th><th>Pendientes</th><th>Nuevas</th><th>Devueltas</th><th>Días del más antiguo</th></tr></thead>
+    <tbody>@for(a of datos.areas;track a.area){<tr><td>{{a.dependencia}}</td><td>{{a.necesidades}}</td><td>{{a.sinTramite}}</td><td>{{a.pendientes}}</td><td>{{a.nuevas}}</td><td>{{a.devueltas}}</td><td>{{a.dias}}</td></tr>}</tbody>
+   </table>
+  </div>
+ </section>
+ @if(datos.otras.length){
+  <section class="panel">
+   <h2>En otras manos ({{datos.otras.length}})</h2>
+   @for(f of datos.otras;track f.pagina+f.linea){
+    <p><b>{{f.documento}} · necesidad {{f.idNecesidad}}</b><small>En {{f.turno}} · {{f.dias}} días · {{f.dependencia}}@if(f.devuelta){ · devuelto}</small></p>
+   }
+  </section>
+ }
+ @if(datos.sugerencias.length){
+  <section class="panel">
+   <h2>Sugerencias por necesidad ({{sugerencias.length}})</h2>
+   @if(datos.areas.length>1){<label>Dependencia<select [(ngModel)]="ambito"><option value="">Todas</option>@for(a of datos.areas;track a.area){<option [value]="a.area">{{a.dependencia}}</option>}</select></label>}
+   @for(s of (verTodas?sugerencias:sugerencias.slice(0,25));track s.linea){
+    <p><b>{{s.idNecesidad}}</b> · {{s.consejos.join(' · ')}}<small>@if(s.prioridad){Prioridad {{s.prioridad|lowercase}} · }{{s.dependencia}} · {{s.objeto}}</small></p>
+   }
+   @if(!verTodas&&sugerencias.length>25){<button (click)="verTodas=true">Ver las {{sugerencias.length}}</button>}
+  </section>
+ }
+}

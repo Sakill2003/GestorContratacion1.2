@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "cli": {
+    "analytics": false
+  },
+  "projects": {
+    "gestor": {
+      "projectType": "application",
+      "root": "",
+      "sourceRoot": "src",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "src/main.ts",
+            "index": "src/index.html",
+            "tsConfig": "tsconfig.json",
+            "styles": [
+              "node_modules/primeicons/primeicons.css",
+              "src/styles.css"
+            ],
+            "outputPath": "dist/gestor",
+            "outputHashing": "all",
+            "optimization": {"scripts":true,"fonts":false,"styles":{"minify":true,"inlineCritical":false}},
+            "sourceMap": false,
+            "polyfills": [
+              "zone.js"
+            ]
+          }
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "options": {
+            "buildTarget": "gestor:build"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,28 @@
+Gestor 0.16.0 · JDK 21 · PostgreSQL 16.16
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.605 s -- in co.gov.cnsc.gestor.FormatoExperienciaTest
+[INFO] Tests run: 33, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.185 s -- in co.gov.cnsc.gestor.CuadreTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.777 s -- in co.gov.cnsc.gestor.MotorCpsTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.686 s -- in co.gov.cnsc.gestor.FormatoNecesidadesTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.635 s -- in co.gov.cnsc.gestor.FlujoCdpTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.093 s -- in co.gov.cnsc.gestor.ProyectosTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in co.gov.cnsc.gestor.CdpTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.458 s -- in co.gov.cnsc.gestor.ExportacionNecesidadesTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.626 s -- in co.gov.cnsc.gestor.FormatoEstudioTest
+[INFO] Tests run: 17, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.010 s -- in co.gov.cnsc.gestor.CalculoTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.938 s -- in co.gov.cnsc.gestor.PlanAnualTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.271 s -- in co.gov.cnsc.gestor.AccesosTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.009 s -- in co.gov.cnsc.gestor.ClasificadorCpsTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.043 s -- in co.gov.cnsc.gestor.CertificadoTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.075 s -- in co.gov.cnsc.gestor.LibroTest
+[INFO] Tests run: 34, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.245 s -- in co.gov.cnsc.gestor.IaEstudioTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.495 s -- in co.gov.cnsc.gestor.ControlesPreviosTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.156 s -- in co.gov.cnsc.gestor.FormatoCdpTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.977 s -- in co.gov.cnsc.gestor.FlujoSoportesTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.448 s -- in co.gov.cnsc.gestor.CorreccionesTest
+[INFO] Tests run: 19, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.026 s -- in co.gov.cnsc.gestor.ListaSoportesTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in co.gov.cnsc.gestor.VrmSigepTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in co.gov.cnsc.gestor.DisponibilidadTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.835 s -- in co.gov.cnsc.gestor.FlujoEstudioTest
+[INFO] Tests run: 213, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  24.046 s

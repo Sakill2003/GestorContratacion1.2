@@ -1,0 +1,61 @@
+@if(ficha){
+ <section class="panel">
+  <div class="actions"><button (click)="cerrar()">← Todas las carpetas</button></div>
+  <h2>{{ficha.nombre||'Sin contratista'}} · {{ficha.idNecesidad}}</h2>
+  <p class="muted">{{ficha.dependencia}}</p>
+  <p>{{ficha.objeto}}</p>
+  @if(ficha.cerrado){
+   <div class="revision" style="border-color:#2a7d4f;background:#eef8f2">
+    <b>Proceso radicado y cerrado por la OAJ</b> · Radicado: <b>{{ficha.cierre?.radicado}}</b>
+    <small>{{ficha.cierre?.autor_nombre||ficha.cierre?.autor}} · {{ficha.cierre?.instante|date:'dd/MM/yyyy HH:mm'}}</small>
+    @if(ficha.cierre?.nota){<p>{{ficha.cierre.nota}}</p>}
+   </div>
+  }
+  @if(ficha.puedeCerrar&&!ficha.cerrado){
+   <div class="revision">
+    <h3>Radicar y cerrar proceso (OAJ)</h3>
+    <p class="muted">Una vez todos los documentos estén radicados, registre el número de radicado para cerrar el proceso y reflejarlo en la barra de progreso del contratista.</p>
+    <div class="grid dos">
+     <label>Número de radicado<input [(ngModel)]="radicadoCierre" placeholder="Ej. 2026ER001234"></label>
+     <label>Observación de cierre (opcional)<input [(ngModel)]="notaCierre"></label>
+    </div>
+    <div class="actions"><button class="primary" (click)="cerrarProceso()" [disabled]="!radicadoCierre.trim()||app.cargando">Radicar y cerrar proceso</button></div>
+   </div>
+  }
+  @if(ficha.puedeDarAcceso){
+   <div class="actions"><button class="primary" (click)="darAcceso()" [disabled]="app.cargando">Dar acceso al contratista</button></div>
+   @if(codigo){<div class="revision"><p>Entregue este código al contratista. En la pantalla de ingreso elige «Soy contratista».</p>
+    <p><b style="font-size:1.6rem;letter-spacing:.1em">{{codigo}}</b></p><p><small>Se muestra una sola vez. Si genera otro, este deja de servir.</small></p></div>}
+  }
+ </section>
+ <section class="panel">
+  <h2>Carpeta completa</h2>
+  @for(e of ficha.etapas;track e){
+   <p><b>{{nombres[e]}}</b></p>
+   @for(a of de(e);track a){<p><a [href]="enlace(a)">{{a.slice(e.length+1)}}</a></p>} @empty {<p class="muted">Sin archivos todavía.</p>}
+  }
+ </section>
+ <section class="panel">
+  <h2>Lista de chequeo del contratista</h2>
+  @for(i of ficha.items;track i.codigo){
+   <p><b>{{['PENDIENTE','DEVUELTO'].includes(i.estado)?'☐':'☑'}} {{i.opcional?'':i.codigo+'. '}}{{i.titulo}}</b> <small>{{estados[i.estado]}}{{i.nota?' · '+i.nota:''}}</small></p>
+   @if(ficha.puedeRevisar&&(i.estado==='CARGADO'||(i.siAplica&&i.estado==='PENDIENTE'))){
+    <label>Observación<input [(ngModel)]="nota[i.codigo]" [name]="'n'+i.codigo"></label>
+    <div class="actions">
+     @if(i.estado==='CARGADO'){<button class="primary" (click)="revisar(i,'VALIDADO')">Aprobar</button><button (click)="revisar(i,'DEVUELTO')" [disabled]="!nota[i.codigo]?.trim()">Devolver</button>}
+     @else{<button (click)="revisar(i,'NO_APLICA')" [disabled]="!nota[i.codigo]?.trim()">No aplica</button>}
+    </div>
+   }
+  }
+ </section>
+} @else if(filas) {
+ <section class="panel">
+  <h2>Carpetas de contratistas</h2>
+  <p class="muted">Una carpeta por contratista, con sus documentos y su lista de chequeo.</p>
+  <label>Buscar<input [(ngModel)]="q" placeholder="Nombre, necesidad o dependencia"></label>
+  @for(f of visibles;track f.linea){
+   <p><button class="link" (click)="abrir(f.linea)">📁 {{f.nombre||'Sin contratista'}} · {{f.idNecesidad}}</button>
+    <small>{{f.dependencia}} · {{f.listos}} de {{f.total}} documentos{{f.porRevisar?' · '+f.porRevisar+' por revisar':''}}{{f.cerrado?' · CERRADO ('+f.radicado+')':''}}</small></p>
+  } @empty {<p>No hay carpetas.</p>}
+ </section>
+}

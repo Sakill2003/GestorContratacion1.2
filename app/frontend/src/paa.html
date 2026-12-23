@@ -1,0 +1,76 @@
+@if(datos){
+<section class="panel estado">
+ <div class="heading"><div><div class="kicker">Control de la vigencia</div><h2>Plan Anual de Adquisiciones · {{app.y}}</h2></div>
+ <button (click)="app.ir('Conciliación')">Ir a conciliación <i class="pi pi-arrow-right" aria-hidden="true"></i></button></div>
+ <div class="pasos">
+  @for(p of [['Dependencias con cierre',datos.cerradas,12],['Actos cotejados',datos.actos,4],['Avales de OAP y DAC',datos.conformidades.length,2]];track $index){
+   <div><strong>{{p[1]}} / {{p[2]}}</strong><span>{{p[0]}}</span>
+    <progress [value]="p[1]" [max]="p[2]" [attr.aria-label]="p[0]"></progress></div>}
+ </div>
+ @if(datos.estado!=='CONCILIADO'){
+  <p class="info">El plan está en preparación. Al completar los controles y recibir ambas conformidades sobre la misma revisión, se guardará automáticamente la versión conciliada.</p>
+  @if(datos.alertas.length){<details><summary>Ver pendientes de conciliación ({{datos.alertas.length}})</summary>
+   <ul>@for(a of datos.alertas;track $index){<li>{{a}}</li>}</ul></details>}
+  @else{<p>Falta la conformidad de {{datos.conformidades.length?(datos.conformidades[0].rol==='DAC'?'Planeación':'Apoyo Corporativo'):'Planeación y Apoyo Corporativo'}}.</p>}
+ }
+</section>
+@if(corte){
+ <section class="panel">
+  <div class="heading">
+   <label>Consultar versión del PAA<select [ngModel]="corte.version" (ngModelChange)="consultar($event)" [disabled]="app.cargando">
+    @for(v of datos.versiones;track v.version){
+    <option [ngValue]="v.version">Versión {{v.version}} · {{v.instante|date:'dd/MM/yyyy HH:mm'}} · Presupuesto rev. {{v.presupuesto}}</option>}
+   </select></label>
+   <a class="descarga" [href]="'/api'+base+'/'+corte.version+'/excel'" download>
+    <i aria-hidden="true" class="pi pi-file-excel"></i>Descargar PAA en Excel</a>
+  </div>
+  @if(!corte.vigente){<p class="warn"><b>Versión histórica.</b> El expediente actual cambió. Esta versión conserva los valores y soportes que se cotejaron entonces.</p>}
+  @else{<p class="ok"><b>Versión {{corte.version}} conciliada.</b> {{corte.soportes.length?'Aprobación institucional registrada con soporte.':'Pendiente de registrar el soporte de aprobación institucional.'}}</p>}
+  <div class="valores">
+   <div><small>Líneas de PAA</small><strong>{{corte.valores.cantidad}}</strong></div>
+   <div><small>Actual</small><strong>{{app.cop(corte.valores.actual)}}</strong></div>
+   <div><small>Futuras</small><strong>{{app.cop(corte.valores.futura)}}</strong></div>
+   <div><small>Total incluido</small><strong>{{app.cop(corte.valores.total)}}</strong></div>
+  </div>
+  <p-table [value]="corte.lineas" [paginator]="corte.lineas.length>8" [rows]="8" [tableStyle]="{'min-width':'40rem'}">
+   <ng-template #header><tr><th>Línea</th><th>Dependencias</th><th>Fichas</th><th class="money">Actual</th><th class="money">Futuras</th><th class="money">Total</th></tr></ng-template>
+   <ng-template #body let-l><tr><td><button class="link" (click)="abrir(l.linea)" [attr.aria-expanded]="linea===l.linea">{{l.linea}}</button></td>
+    <td>{{l.dependencias}}</td><td>{{l.necesidades}}</td><td class="money">{{app.cop(l.actual)}}</td><td class="money">{{app.cop(l.futura)}}</td><td class="money">{{app.cop(l.total)}}</td></tr></ng-template>
+   <ng-template #emptymessage><tr><td colspan="6">Todas las imputaciones tienen una exclusión justificada.</td></tr></ng-template>
+  </p-table>
+  @if(corte.valores.excluidoActual||corte.valores.excluidoFuturo){
+   <p class="info">Fuera del PAA por NO APLICA · {{app.cop(corte.valores.excluidoActual)}} de esta vigencia y {{app.cop(corte.valores.excluidoFuturo)}} de vigencias futuras.
+    <button class="link" (click)="abrir('NO APLICA')">Ver justificaciones</button></p>}
+  @if(linea){<div class="detalle"><div class="heading"><h3>Imputaciones · {{linea}}</h3><button class="mini" (click)="linea=''">Cerrar detalle</button></div>
+   @for(d of detalle;track $index){<article>
+    <small>{{app.area(d.area)}} · Ficha {{d.id}} · Revisión {{d.revision}}</small>
+    <p>{{d.objeto}}</p><strong>{{d.rubro}} · {{app.cop(d.actual)}}</strong>
+    @if(d.futura){<p>Futuras · {{app.cop(d.futura)}} · {{d.soporteVF}}</p>}
+    @if(d.justificacion){<p>{{d.justificacion}}</p>}
+   </article>}</div>}
+  <details><summary>Actos y conformidades de esta versión</summary>
+   @for(a of corte.actos;track a.tipo){<p><a [href]="'/api/'+app.y+'/pdf/'+a.sha256">{{a.instrumento||a.tipo}} {{a.numero}} · {{a.fecha}} · PDF</a></p>}
+   @for(a of corte.conformidades;track a.rol){<p><b>{{a.rol}}</b> · {{a.usuario}} · {{a.soporte}}</p>}
+  </details>
+  <div class="heading"><h3>Aprobación institucional</h3>
+   @if(corte.vigente&&edita&&!mostrar){<button (click)="mostrar=true">{{corte.soportes.length?'Corregir registro':'Registrar aprobación'}}</button>}
+  </div>
+  @for(a of corte.soportes;track a.registro;let i=$index){
+   <p><a [href]="'/api'+base+'/'+corte.version+'/aprobacion/'+a.registro">{{a.referencia}} · {{a.fecha}} · PDF</a>
+   <small>{{i?'Registro anterior':'Último registro'}} · {{a.rol}} · {{a.usuario}} · {{a.motivo}}</small></p>}
+  @if(mostrar&&edita&&corte.vigente){
+   <p class="info">Registre una decisión expedida por la autoridad competente. Se conserva el historial de documentos. Esta operación no firma ni publica el plan.</p>
+   <form (ngSubmit)="guardar()" (input)="app.changes()">
+    <div class="grid">
+     <label>Referencia del acto o constancia<input name="referencia" required minlength="3" maxlength="200" [(ngModel)]="registro.referencia"></label>
+     <label>Fecha de aprobación<input name="fecha" type="date" required [(ngModel)]="registro.fecha"></label>
+     <label class="full">Soporte de aprobación · PDF de hasta 15 MiB<input type="file" accept="application/pdf,.pdf" (change)="elegir($event)" required></label>
+     <label class="full">Constancia del cotejo o motivo de la corrección<textarea name="motivo" required minlength="6" maxlength="2000" [(ngModel)]="registro.motivo"></textarea></label>
+    </div>
+    <label class="check"><input name="cotejado" type="checkbox" required [(ngModel)]="registro.cotejado">Comprobé que el soporte corresponde al PAA {{app.y}} versión {{corte.version}}, incluidos los valores por línea.</label>
+    <div class="actions"><button type="button" (click)="recibir(datos)">Cancelar</button>
+     <button class="primary" [disabled]="app.cargando||!archivo||!registro.cotejado||!registro.fecha||!(registro.referencia?.trim().length>=3)||!(registro.motivo?.trim().length>=6)">Guardar soporte</button></div>
+   </form>}
+ </section>
+}
+}@else{<p role="status">Consultando los cierres y las conformidades…</p>}

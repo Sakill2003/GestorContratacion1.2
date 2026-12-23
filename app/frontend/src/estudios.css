@@ -1,0 +1,39 @@
+:host{display:block;min-width:0;overflow-wrap:anywhere}
+.heading .actions a{padding:8px 6px;font-size:.93rem;font-weight:600}
+.filters select{max-width:100%}
+.asignaciones{min-width:44rem}
+.asignaciones td:first-child{width:36%}
+.asignaciones td:nth-child(3){width:32%}
+.asignaciones td:last-child{text-align:right}
+.asignaciones select{min-width:10rem;font-size:.9rem}
+.pill.EN_REVISION{background:#e3efff;color:#124c91}
+.pill.REVISADO{background:#d5f3e8;color:#075344}
+.pill.DEVUELTO{background:#fff1d4;color:#854201}
+.referencia{min-width:0;background:#f3f7fa;border:1px solid var(--border);border-radius:9px;padding:14px}
+.referencia small{font-weight:600}
+.texto{white-space:pre-line}
+.intercambio{padding:16px;margin:16px 0;border:1px solid var(--border);background:#f4f8fb;border-radius:10px}
+.intercambio p,.intercambio label{margin:14px 0 8px}
+.intercambio textarea{font-family:ui-monospace,monospace;font-size:.87rem}
+.intercambio label.check input{flex-shrink:0}
+.side label,.acciones-doc{margin:14px 0 8px}
+.acciones-doc{display:grid;gap:10px}
+.acciones-doc a{font-size:.94rem;font-weight:600}
+.acciones-doc i{margin-right:8px}
+.side input[type=file]{padding:8px;font-size:.85rem}
+.side ul{font-size:.89rem;color:var(--muted)}
+.side .bloque:last-child{padding-bottom:0}
+.side .bloque .muted{font-size:.93rem}
+.side .balance>small{text-align:left}
+.side .balance>strong{font-size:.95rem}
+.side .bloque button:disabled{cursor:not-allowed}
+.side .bloque label+small{margin-bottom:6px}
+@media(max-width:640px){
+ .asignaciones th,.asignaciones td{padding:10px}
+ .heading .actions{align-items:stretch}
+ .heading .actions button{flex-basis:100%}
+ .heading .actions a{font-size:.9rem}
+}
+
+.intercambio .vista-propuesta{margin-top:14px;padding:16px;background:white;border-radius:8px;border:1px solid var(--border)}
+.intercambio .info p{margin:4px 0 0}

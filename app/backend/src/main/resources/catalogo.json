@@ -1,0 +1,358 @@
+{
+  "areas": [
+    {
+      "codigo": "1000",
+      "nombre": "Despacho del Comisionado I",
+      "sigla": "D1",
+      "legado": "Despacho 1",
+      "alias": [
+        "DESPACHO SIXTA DILIA ZUÑIGA LINDAO",
+        "Despacho del Comisionado I",
+        "Despacho 1",
+        "D1",
+        "1000",
+        "Despacho I",
+        "Despacho del Comisionado 1",
+        "Despacho Sixta Zúñiga Lindao"
+      ],
+      "celda": "A2",
+      "etiqueta": "DESPACHO SIXTA DILIA ZUÑIGA LINDAO",
+      "numeralEstructura": 3,
+      "funcion": "14.10",
+      "paginaAcuerdo323": "7"
+    },
+    {
+      "codigo": "1100",
+      "nombre": "Despacho del Comisionado II",
+      "sigla": "D2",
+      "legado": "Despacho 2",
+      "alias": [
+        "DESPACHO CLAUDIA LUCIA ORTIZ CABRERA",
+        "Despacho del Comisionado II",
+        "Despacho 2",
+        "D2",
+        "1100",
+        "Despacho II",
+        "Despacho del Comisionado 2"
+      ],
+      "celda": "A4",
+      "etiqueta": "DESPACHO CLAUDIA LUCIA ORTIZ CABRERA",
+      "numeralEstructura": 3,
+      "funcion": "14.10",
+      "paginaAcuerdo323": "7"
+    },
+    {
+      "codigo": "1200",
+      "nombre": "Despacho del Comisionado III",
+      "sigla": "D3",
+      "legado": "Despacho 3",
+      "alias": [
+        "DESPACHO EDWIN ARTURO RUIZ MORENO",
+        "Despacho del Comisionado III",
+        "Despacho 3",
+        "D3",
+        "1200",
+        "Despacho III",
+        "Despacho del Comisionado 3"
+      ],
+      "celda": "A3",
+      "etiqueta": "DESPACHO EDWIN ARTURO RUIZ MORENO",
+      "numeralEstructura": 3,
+      "funcion": "14.10",
+      "paginaAcuerdo323": "7"
+    },
+    {
+      "codigo": "2000",
+      "nombre": "Presidencia",
+      "sigla": "PRES",
+      "legado": "Presidencia",
+      "alias": [
+        "DESPACHO DE LA PRESIDENCIA",
+        "Presidencia",
+        "PRES",
+        "2000",
+        "Despacho de Presidencia"
+      ],
+      "celda": "A7",
+      "etiqueta": "DESPACHO DE LA PRESIDENCIA",
+      "numeralEstructura": 2,
+      "funcion": "12.5 y 12.30",
+      "paginaAcuerdo323": "5-6"
+    },
+    {
+      "codigo": "2100",
+      "nombre": "Secretaría General",
+      "sigla": "SG",
+      "legado": "Secretaría General",
+      "alias": [
+        "SECRETARIA GENERAL",
+        "Secretaría General",
+        "SG",
+        "2100"
+      ],
+      "celda": "A8",
+      "etiqueta": "SECRETARIA GENERAL",
+      "numeralEstructura": 4,
+      "funcion": "15.9 y 15.20",
+      "paginaAcuerdo323": "8-9"
+    },
+    {
+      "codigo": "3000",
+      "nombre": "Dirección de Administración de la Carrera Administrativa",
+      "sigla": "DACA",
+      "legado": "DACA",
+      "alias": [
+        "DIRECCION DE ADMINISTRACION DE CARRERA ADMINISTRATIVA",
+        "Dirección de Administración de la Carrera Administrativa",
+        "DACA",
+        "3000"
+      ],
+      "celda": "A5",
+      "etiqueta": "DIRECCION DE ADMINISTRACION DE CARRERA ADMINISTRATIVA",
+      "numeralEstructura": 5,
+      "funcion": "16.16",
+      "paginaAcuerdo323": "10"
+    },
+    {
+      "codigo": "4000",
+      "nombre": "Dirección de Vigilancia y Registro Público de Carrera Administrativa",
+      "sigla": "DVRPCA",
+      "legado": "DVRPCA",
+      "alias": [
+        "DIRECCIÓN DE VIGILANCIA DE CARRERA ADMINISTRATIVA",
+        "Dirección de Vigilancia y Registro Público de Carrera Administrativa",
+        "DVRPCA",
+        "4000"
+      ],
+      "celda": "A6",
+      "etiqueta": "DIRECCIÓN DE VIGILANCIA DE CARRERA ADMINISTRATIVA",
+      "numeralEstructura": 6,
+      "funcion": "17.11",
+      "paginaAcuerdo323": "11"
+    },
+    {
+      "codigo": "6000",
+      "nombre": "Dirección de Tecnologías de la Información y las Comunicaciones",
+      "sigla": "DTIC",
+      "legado": "DTIC",
+      "alias": [
+        "DIRECCION DE TECNOLOGIA DE LA INFORMACION Y LAS COMUNICACIONES",
+        "Dirección de Tecnologías de la Información y las Comunicaciones",
+        "DTIC",
+        "6000"
+      ],
+      "celda": "A12",
+      "etiqueta": "DIRECCION DE TECNOLOGIA DE LA INFORMACION Y LAS COMUNICACIONES",
+      "numeralEstructura": 7,
+      "funcion": "18.11",
+      "paginaAcuerdo323": "12"
+    },
+    {
+      "codigo": "5000",
+      "nombre": "Dirección de Apoyo Corporativo",
+      "sigla": "DAC",
+      "legado": "DAC",
+      "alias": [
+        "DIRECCCION DE APOYO CORPORATIVO",
+        "Dirección de Apoyo Corporativo",
+        "DAC",
+        "5000"
+      ],
+      "celda": "A9",
+      "etiqueta": "DIRECCCION DE APOYO CORPORATIVO ",
+      "numeralEstructura": 8,
+      "funcion": "19.6 y 19.18",
+      "paginaAcuerdo323": "13-14"
+    },
+    {
+      "codigo": "2400",
+      "nombre": "Oficina Asesora de Planeación",
+      "sigla": "OAP",
+      "legado": "OAP",
+      "alias": [
+        "OFICINA ASESORA DE PLANEACION",
+        "Oficina Asesora de Planeación",
+        "OAP",
+        "2400"
+      ],
+      "celda": "A10",
+      "etiqueta": "OFICINA ASESORA DE PLANEACION ",
+      "numeralEstructura": 9,
+      "funcion": "20.1 y 20.2",
+      "paginaAcuerdo323": "14"
+    },
+    {
+      "codigo": "2200",
+      "nombre": "Oficina Asesora Jurídica",
+      "sigla": "OAJ",
+      "legado": "OAJ",
+      "alias": [
+        "OFICINA ASESORA JURIDICA_x000D_",
+        "OFICINA ASESORA JURIDICA",
+        "Oficina Asesora Jurídica",
+        "OAJ",
+        "2200"
+      ],
+      "celda": "A11",
+      "etiqueta": "OFICINA ASESORA JURIDICA_x000D_",
+      "numeralEstructura": 10,
+      "funcion": "21.14",
+      "paginaAcuerdo323": "16"
+    },
+    {
+      "codigo": "2300",
+      "nombre": "Oficina de Control Interno",
+      "sigla": "OCI",
+      "legado": "OCI",
+      "alias": [
+        "OFICINA DE CONTROL INTERNO",
+        "Oficina de Control Interno",
+        "OCI",
+        "2300"
+      ],
+      "celda": "A13",
+      "etiqueta": "OFICINA DE CONTROL INTERNO",
+      "numeralEstructura": 11,
+      "funcion": "22.14",
+      "paginaAcuerdo323": "17"
+    }
+  ],
+  "grupos": [
+    {
+      "codigo": "2110",
+      "nombre": "Grupo de Gestión de Talento Humano",
+      "dependencia": "2100",
+      "url": "https://www.cnsc.gov.co/sites/default/files/2025-12/2110_grupo-de-gestion-de-talento-humano.pdf"
+    },
+    {
+      "codigo": "2120",
+      "nombre": "Grupo de Atención a PQR y Orientación al Ciudadano",
+      "dependencia": "2100",
+      "url": "https://www.cnsc.gov.co/sites/default/files/2025-12/2120_grupo-de-atencion-a-pqrs-y-orientacion-al-ciudadano.pdf"
+    },
+    {
+      "codigo": "2210",
+      "nombre": "Grupo de Defensa Judicial y Extrajudicial",
+      "dependencia": "2200",
+      "url": "https://www.cnsc.gov.co/sites/default/files/2025-12/2210_grupo-de-defensa-judicial-y-extrajudicial_.pdf"
+    },
+    {
+      "codigo": "2220",
+      "nombre": "Grupo de Gestión Contractual",
+      "dependencia": "2200",
+      "url": "https://www.cnsc.gov.co/sites/default/files/2025-12/2220_grupo-de-gestion-contractual.pdf"
+    },
+    {
+      "codigo": "2230",
+      "nombre": "Grupo de Acciones Constitucionales",
+      "dependencia": "2200",
+      "url": "https://www.cnsc.gov.co/sites/default/files/2025-12/2230_grupo-de-acciones-constitucionales-2-1.pdf"
+    },
+    {
+      "codigo": "3010",
+      "nombre": "Grupo de Provisión de Empleo",
+      "dependencia": "3000",
+      "url": "https://www.cnsc.gov.co/sites/default/files/2025-12/3010_grupo-de-provision-de-empleo-okf.pdf"
+    },
+    {
+      "codigo": "3020",
+      "nombre": "Grupo de Apoyo a la Gestión",
+      "dependencia": "3000",
+      "url": "https://www.cnsc.gov.co/sites/default/files/2025-12/3020_grupo-de-apoyo-a-la-gestion-daca.pdf"
+    },
+    {
+      "codigo": "3030",
+      "nombre": "Grupo de Evaluación de Desempeño Laboral",
+      "dependencia": "3000",
+      "url": "https://www.cnsc.gov.co/sites/default/files/2025-12/3030_grupo-de-evaluacion-de-desempeno-laboral.pdf"
+    },
+    {
+      "codigo": "3040",
+      "nombre": "Grupo de Psicometría",
+      "dependencia": "3000",
+      "url": "https://www.cnsc.gov.co/sites/default/files/2025-12/3040_grupo-de-psicometria-2-doctora-edna.pdf"
+    },
+    {
+      "codigo": "4010",
+      "nombre": "Grupo de Registro Público de Carrera Administrativa",
+      "dependencia": "4000",
+      "url": "https://www.cnsc.gov.co/sites/default/files/2025-12/4010_grupo-de-registro-publico-de-carrera-administrativa.pdf"
+    },
+    {
+      "codigo": "5010",
+      "nombre": "Grupo de Gestión Financiera",
+      "dependencia": "5000",
+      "url": "https://www.cnsc.gov.co/sites/default/files/2025-12/5100_grupo-gestion-de-financiera.pdf"
+    },
+    {
+      "codigo": "5020",
+      "nombre": "Grupo de Gestión Documental",
+      "dependencia": "5000",
+      "url": "https://www.cnsc.gov.co/sites/default/files/2025-12/5200_grupo-gestion-documental.pdf"
+    }
+  ],
+  "instancia": {
+    "nombre": "Sala Plena de Comisionados",
+    "numeralEstructura": 1,
+    "funcion": "Aprobación inicial del PAA según el art. 3.2 del Acuerdo 75. El formato no le asigna una solicitud propia."
+  },
+  "notas": [
+    "Los códigos de las dependencias corresponden a la Resolución 12688 de 2025. La sigla es una clave abreviada de la aplicación. Los alias históricos solo se usan para leer el formato y no identifican al enlace autorizado.",
+    "El listado de grupos corresponde al corte de las TRD v3 y orienta la agrupación por dependencia. El F-GF-004 no los ofrece como áreas distintas. La etiqueta de la hoja se conserva con sus errores originales de escritura.",
+    "Los códigos 5010 y 5020 corresponden al articulado de la Resolución y al contenido de las dos TRD, pese a la numeración 5100 y 5200 que aparece en los nombres de los PDF."
+  ],
+  "fuentes": [
+    {
+      "fuente": "Acuerdo 75 del 10 de noviembre de 2023, art. 1 y art. 3.2, p. 5",
+      "url": "https://www.cnsc.gov.co/sites/default/files/2023-11/acuerdo-75-por-el-cual-se-establece-la-estructura-y-se-determinan-funciones-areas-cnsc.pdf",
+      "sha256": "3193a46761a71ac4668a2ad0996ff75c96275457c4b4a0da17cd23321b9f6897"
+    },
+    {
+      "fuente": "Acuerdo 22 del 21 de mayo de 2024, arts. 1 y 2, p. 2. Modifica el art. 3.9",
+      "url": "https://www.cnsc.gov.co/sites/default/files/2024-07/acuerdo-ndeg22-por-el-cual-se-modifica-el-acuerdo-no.-75-de-2023-por-el-cual-se-establece-la-estructura_0.pdf",
+      "sha256": "c4c6d36c7fc33948ec37d85bdbd8b049713533c380126dc2ed578f2e0fa46c01"
+    },
+    {
+      "fuente": "Acuerdo 18 del 3 de octubre de 2025, arts. 1 a 4, pp. 2 y 3. Modifica los arts. 14, 16 y 21",
+      "url": "https://www.cnsc.gov.co/sites/default/files/2025-10/acuerdo-18-de-2025.pdf",
+      "sha256": "82de8ac53bd1351fd57c45234f7af345a7e8e34281b29c6414926de17fa53e3b"
+    },
+    {
+      "fuente": "Acuerdo 323 del 26 de octubre de 2026, arts. 1 y 4 a 16. La función indicada en cada área remite al articulado del Acuerdo 75 reproducido en el 323",
+      "url": "https://www.cnsc.gov.co/sites/default/files/2026-11/acuerdo-ndeg-323-del-26-de-octubre-del-2026-1.pdf",
+      "sha256": "f0ebf2191195bdafa05694dfb075ae9585c278cd2824c7e2847853c8037f1b6f"
+    },
+    {
+      "fuente": "Resolución 12688 del 5 de diciembre de 2025, art. 1, p. 2. Códigos de las TRD v3",
+      "url": "https://www.cnsc.gov.co/sites/default/files/2025-12/resolucion-no-12688.pdf",
+      "sha256": "889a2c7e3fd49cfb2bea6f3f326605f312756a66ef64d3b21dc6c477ecc2fc18"
+    },
+    {
+      "fuente": "TRD del Despacho I, p. 4",
+      "url": "https://www.cnsc.gov.co/sites/default/files/2025-12/1000_despacho-del-comisionado-i_firmado-szl.pdf",
+      "sha256": "72e6331ee6c2df8b78b6935169df42494d4a6e0f66c5203ac908d81d0e20a6fc"
+    },
+    {
+      "fuente": "TRD del Despacho II, p. 3",
+      "url": "https://www.cnsc.gov.co/sites/default/files/2025-12/1100_despacho-del-comisionado-ii.pdf",
+      "sha256": "038c25d41493c577fefef3136700ecb544d406c50453bf15558e887331a5e5ac"
+    },
+    {
+      "fuente": "TRD del Despacho III, p. 4",
+      "url": "https://www.cnsc.gov.co/sites/default/files/2025-12/1200_despacho-del-comisionado-iii-firma-earm.pdf",
+      "sha256": "8cec127be9c8bf1fcf27bf2caff773c82896166d9f14cfc3d90db973c6a06f3a"
+    },
+    {
+      "fuente": "CNSC, posesión de Claudia Ortiz en reemplazo de Mauricio Liévano, 10 de diciembre de 2025",
+      "url": "https://www.cnsc.gov.co/claudia-ortiz-cabrera-se-posesiono-como-nueva-comisionada-de-la-cnsc"
+    },
+    {
+      "fuente": "F-GF-004 V4, 29/10/2026, CLASIFICADORES!A2:A13",
+      "sha256": "1ca8e9a1dc698dcbc85dca3674ec41404f231a8f07e7e4c6c037d363a8e4bba1"
+    },
+    {
+      "fuente": "CPS-CNSC 0.9.1, src/lib/plan.ts, areas",
+      "sha256": "390996e31575b9bc22f834ad3263e7f08764ecbc1542a3484dd65cbb3e49cbaf"
+    }
+  ]
+}

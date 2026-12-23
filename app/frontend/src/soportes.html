@@ -1,0 +1,408 @@
+@if(!filas){
+ @if(app.cargando){<p role="status">Consultando expedientes…</p>}
+ @else{<button (click)="listar()">Volver a consultar expedientes</button>}
+}
+@if(filas&&!ficha){
+ <div class="heading">
+  <div><div class="kicker">Contratación directa · {{app.y}}</div>
+   <h2>{{candidato?'Mis contratos':'Expedientes por contrato'}}</h2>
+   @switch(app.yo.rol){
+    @case('CANDIDATO'){<p>Abra su contrato y aporte un PDF por requisito. Revise si debe firmarlo antes de cargarlo.</p>}
+    @case('ENLACE'){<p>Asigne una cuenta individual a cada candidato y prepare los documentos de la dependencia.</p>}
+    @case('TH'){<p>Revise la evaluación de experiencia y documente las verificaciones de SIGEP y de la planta.</p>}
+    @case('SG'){<p>Compruebe los soportes de idoneidad, experiencia y planta antes de preparar el certificado para firma.</p>}
+    @case('JEFEOAJ'){<p>Consulte el avance de los documentos aportados y las revisiones por dependencia.</p>}
+    @default{<p>Revise los documentos de las dependencias a su cargo y registre los controles de Jurídica.</p>}
+   }
+  </div>
+  @if(!candidato){<a [href]="url+'/procedimiento'">P-GC-004 · Versión 7.0</a>}
+ </div>
+ <section class="panel listado">
+  @if(!candidato||filas.length>1){
+   <div class="filters">
+    <label class="buscar"><i class="pi pi-search" aria-hidden="true"></i><input [(ngModel)]="buscar" aria-label="Buscar contratos" [placeholder]="candidato?'Buscar contrato':'Buscar contrato o candidato'"></label>
+    @if(!app.enlace&&!candidato){
+     <select [(ngModel)]="area" aria-label="Filtrar por dependencia">
+      <option value="">Todas las dependencias</option>
+      @for(a of app.areas;track a.codigo){<option [value]="a.codigo">{{a.nombre}}</option>}
+     </select>
+    }
+   </div>
+  }
+  <p-table [value]="visibles" [paginator]="visibles.length>10" [rows]="10" [tableStyle]="{'min-width':candidato?'0':'42rem'}">
+   <ng-template #header>
+    <tr><th>Contrato</th>@if(!candidato){<th>Estudio previo</th><th>Candidato</th><th>Certificado</th>}<th></th></tr>
+   </ng-template>
+   <ng-template #body let-r>
+    <tr>
+     <td><button class="link" [disabled]="app.cargando" (click)="abrir(r)">{{r.contrato}}</button>
+      @if(!candidato){<small>{{app.area(r.area)}}</small>}
+     </td>
+     @if(!candidato){
+      <td>{{estudios[r.estado]||r.estado}}</td>
+      <td>{{r.asignado?r.nombre:'Sin asignar'}}</td>
+      <td><span class="pill" [class.VALIDADO]="r.certificado">{{r.certificado?'PDF firmado':'Pendiente'}}</span></td>
+     }
+     <td><button class="mini" [disabled]="app.cargando" (click)="abrir(r)">Abrir expediente</button></td>
+    </tr>
+   </ng-template>
+   <ng-template #emptymessage><tr><td [attr.colspan]="candidato?2:5"><div class="empty">
+    <i class="pi pi-folder" aria-hidden="true"></i>
+    @if(area||buscar){<h3>No hay coincidencias</h3><p>Pruebe con otros filtros.</p>}
+    @else if(candidato){<h3>Sin contratos asignados para esta vigencia</h3><p>Confirme el año y la cuenta con el enlace de su dependencia.</p>}
+    @else{<h3>Aún no hay expedientes para esta vigencia</h3>
+     @if(app.enlace){<p>Cree primero un estudio previo para el contrato.</p><button class="link" (click)="app.ir('Estudios previos')">Ir a Estudios previos</button>}
+    }
+   </div></td></tr></ng-template>
+  </p-table>
+ </section>
+}
+@if(ficha;as f){
+ @if(app.juridico&&vista!=='controles'){<app-carpeta [app]="app" [ficha]="f"/>}
+ @if(!candidato||filas&&filas.length>1){
+ <div class="heading">
+  <button class="link" [disabled]="app.cargando" (click)="volver()"><i class="pi pi-arrow-left" aria-hidden="true"></i>Volver a contratos</button>
+  @if(!candidato){<a [href]="url+'/procedimiento'">Consultar procedimiento P-GC-004</a>}
+ </div>
+ }
+ <section class="panel" [class.bandeja]="candidato">
+  <div class="heading resumen">
+   <div>
+    <div class="kicker">{{candidato?'Contrato':app.area(f.area)}} · {{app.y}}</div>
+    <h2>{{f.contrato}}</h2>
+    @if(!candidato){<p>{{f.asignado?f.nombre:'Candidato pendiente de asignación'}}</p>}
+   </div>
+   @if(candidato){
+    <div class="instruccion" role="status">
+     @if(observados){<strong>{{observados===1?'Tiene un documento por corregir':'Tiene '+observados+' documentos por corregir'}}</strong>
+      <small>Revise la observación y envíe un PDF actualizado.</small>}
+     @else if(porAportar){<strong>Envíe un PDF por cada documento solicitado</strong><small>Firme antes de cargarlo cuando se lo indiquen.</small>}
+     @else if(cantidad('CARGADO')){<strong>Sus documentos están en revisión</strong><small>Puede volver aquí para consultar el resultado.</small>}
+     @else{<strong>Sin documentos pendientes</strong><small>Consulte el historial de cada archivo.</small>}
+    </div>
+   }
+   @if(!candidato){<span class="pill" [class.VALIDADO]="f.certificado">{{f.certificado?'Certificado firmado':'Certificado pendiente'}}</span>}
+  </div>
+  @if(candidato){
+   <div class="estados" role="group" aria-label="Filtrar mis documentos">
+    @for(g of grupos;track g.estado){
+     <button [class]="g.estado" [attr.aria-pressed]="filtro===g.estado" [disabled]="app.cargando"
+      (click)="filtrar(filtro===g.estado?'':g.estado)">
+      <i [class]="'pi '+g.icono" aria-hidden="true"></i><strong>{{cantidad(g.estado)}}</strong> {{g.titulo}}
+     </button>
+    }
+   </div>
+  }
+  @if(!candidato&&f.objeto){<details><summary>Objeto y perfil del estudio previo</summary><p>{{f.objeto}}</p><small>{{f.perfil}}</small></details>}
+  @if(app.enlace||sg&&f.asignado||vistaControles){
+   <div class="actions">
+    <button [class.primary]="vista==='documentos'" [attr.aria-pressed]="vista==='documentos'" [disabled]="app.cargando" (click)="ir('documentos')">Documentos</button>
+    @if(vistaControles){
+     <button [class.primary]="vista==='controles'" [attr.aria-pressed]="vista==='controles'" [disabled]="app.cargando" (click)="ir('controles')"><i class="pi pi-list-check" aria-hidden="true"></i>Controles previos</button>
+    }
+    @if(app.enlace){
+     <button [class.primary]="vista==='cuenta'" [disabled]="app.cargando" (click)="ir('cuenta')">{{f.asignado?'Cuenta del candidato':'Asignar candidato'}}</button>
+    }
+    @if(sg&&f.asignado){
+     <button [class.primary]="vista==='certificado'" [disabled]="app.cargando" (click)="ir('certificado')">Certificado de idoneidad</button>
+    }
+   </div>
+  }
+ </section>
+ @if(vista==='controles'&&vistaControles&&f.controles){
+  <app-controles [app]="app" [ficha]="f" [control]="f.controles" (cambios)="cambiar($event)"
+   (actualizado)="actualizarControles($event)" (memorando)="ir('documentos','03')"/>
+ }
+ @if(vista==='cuenta'&&app.enlace){
+  <section class="panel">
+   <h2>{{f.asignado?'Cuenta del candidato':'Asignación del candidato'}}</h2>
+   @if(f.asignado){
+    <p><strong>{{f.nombre}}</strong> · {{f.usuario}}</p>
+    @if(f.certificado){<p class="info">El certificado firmado está vigente. La asignación está bloqueada.</p>}
+    @else{<p class="warn">Al cambiar de candidato se abrirá otro expediente y se conservará el anterior. Registre los datos de la nueva persona solo si corresponde un reemplazo.</p>}
+   }
+   @if(!f.certificado){
+    <p>Use una cuenta individual para este contrato. Entregue la contraseña temporal en privado. El candidato la cambiará al ingresar.</p>
+    <fieldset [disabled]="app.cargando" (input)="cambiar()">
+     <div class="grid">
+      <label>Nombre completo<input autocomplete="off" [(ngModel)]="cuenta.nombre"></label>
+      <label>Documento de identidad<input autocomplete="off" inputmode="numeric" [(ngModel)]="cuenta.documento"></label>
+      <label>Usuario<input autocomplete="off" autocapitalize="none" spellcheck="false" [(ngModel)]="cuenta.usuario" placeholder="En minúsculas"></label>
+      <label>Contraseña temporal<input type="password" autocomplete="new-password" minlength="12" [(ngModel)]="cuenta.clave" placeholder="Mínimo 12 caracteres"></label>
+     </div>
+     <div class="actions"><button class="primary" [disabled]="faltaCuenta" (click)="asignar(f)">{{f.asignado?'Reemplazar candidato':'Guardar asignación'}}</button></div>
+    </fieldset>
+   }
+  </section>
+ }
+ @if(vista==='documentos'){
+  @if(vistaControles&&f.controles&&!f.controles.listo){
+   <div class="info"><strong>Controles previos pendientes</strong>
+    <p>{{f.controles.decision==='OBSERVADO'?'Jurídica devolvió los controles con observaciones.':'Revise el PAA, la fuente de precios, el estudio de mercado y la autorización de Sala Plena antes de tramitar el CDP.'}}</p>
+    <button class="link" [disabled]="app.cargando" (click)="ir('controles')">Consultar pendientes</button>
+   </div>
+  }
+  @if(!candidato&&!f.asignado){<p class="info">Aún no se ha asignado la cuenta del candidato para este contrato.</p>}
+  @if(!candidato){
+  <div class="conteo">
+   <span><strong>{{f.items.length}}</strong> requisitos visibles</span>
+   <span><strong>{{recibidos}}</strong> con PDF</span>
+   <span><strong>{{observados}}</strong> con observaciones</span>
+   @if(porAportar){<span><strong>{{porAportar}}</strong> por aportar desde esta cuenta</span>}
+   @if(f.solicitar&&!pidiendo){
+    <button class="primary pedir" [disabled]="app.cargando" (click)="abrirSolicitud()"><i class="pi pi-plus" aria-hidden="true"></i>Solicitar documento</button>
+   }
+  </div>
+  @if(f.retiradas?.length){
+   <details class="panel"><summary>Solicitudes retiradas · {{f.retiradas?.length}}</summary>
+    @for(r of f.retiradas;track $index){<p><strong>{{r.titulo}}</strong> · {{r.instante|date:'dd/MM/yyyy HH:mm':'-0500'}} · {{r.autor}}</p><p class="texto">{{r.nota}}</p>}
+   </details>
+  }
+  }
+  @if(pidiendo&&f.solicitar){
+   <section class="panel">
+    <div class="kicker">{{f.contrato}} · {{f.nombre}}</div>
+    <h2>Solicitar documento al candidato</h2>
+    <p>Aparecerá en Mis documentos. Jurídica deberá validarlo antes de entregar el expediente.</p>
+    <fieldset class="solicitud" [disabled]="app.cargando">
+     <label>Tipo de solicitud<select #tipo (change)="llenarSolicitud(tipo.value)">
+      <option value="">Otro documento</option>
+      @for(m of modelosSolicitud;track m.titulo){<option [value]="m.titulo">{{m.titulo}}</option>}
+     </select></label>
+     <label>Nombre del documento<input [(ngModel)]="solicitud.titulo" maxlength="180" (ngModelChange)="cambiar()" required></label>
+     <label>Qué debe aportar<textarea rows="3" maxlength="2000" [(ngModel)]="solicitud.indicacion" (ngModelChange)="cambiar()" required></textarea></label>
+     <small>Pida solo el soporte necesario para este contrato. Evite solicitar diagnósticos, historias clínicas o resultados de exámenes.</small>
+     <label class="check"><input type="checkbox" [(ngModel)]="solicitud.firmaCandidato" (ngModelChange)="cambiar()">El candidato debe firmar el documento.</label>
+     <div class="actions"><button class="primary" (click)="solicitar(f)" [disabled]="!solicitud.titulo.trim()||!solicitud.indicacion.trim()">Enviar solicitud</button>
+     <button (click)="cancelarSolicitud(f)">Cancelar</button></div>
+    </fieldset>
+   </section>
+  }@else{
+  <div class="expediente" [class.personal]="candidato">
+   <section class="panel indice">
+    @if(candidato){
+     <div class="encabezado-lista"><strong>{{filtro?'Resultados':'Todos los documentos'}}</strong>
+      @if(filtro){<button class="link" (click)="filtrar('')" [disabled]="app.cargando">Ver todos</button>}
+      @else{<small>{{documentos.length}}</small>}
+     </div>
+    }@else{
+    <label>Estado del requisito
+     <select [ngModel]="filtro" [disabled]="app.cargando" (ngModelChange)="filtrar($event)">
+      <option value="">Todos los estados</option>
+      @for(e of estados|keyvalue;track e.key){<option [value]="e.key">{{e.value}}</option>}
+     </select>
+    </label>
+    }
+    <div class="lista">
+     @for(i of documentos;track i.codigo){
+      <button [attr.aria-pressed]="i.codigo===seleccionado?.codigo" [class.actual]="i.codigo===seleccionado?.codigo"
+       [disabled]="app.cargando" (click)="seleccionar(i)">
+       <span>@if(i.adicional){<small>Solicitud adicional</small>}@else if(!candidato){<small>{{i.codigo}}</small>}{{i.titulo}}</span>
+       <span class="pill" [ngClass]="i.estado">{{estadoVisible(i)}}</span>
+      </button>
+     }@empty{<p class="muted">Sin documentos para esta vista.</p>}
+    </div>
+   </section>
+   @for(i of actual;track i.codigo){
+    <section class="panel requisito" id="detalle-soporte" tabindex="-1" aria-labelledby="nombre-soporte">
+     <div class="heading">
+      <div class="kicker">{{i.adicional?'Solicitud adicional':candidato?'Documento':'Requisito '+i.codigo}} @if(i.condicional){ · Si aplica} @if(i.opcional){ · Opcional}</div>
+      <span class="pill" [ngClass]="i.estado">{{estadoVisible(i)}}</span>
+     </div>
+     <h2 id="nombre-soporte">{{i.titulo}}</h2>
+     @if(i.adicional){
+      <small>Solicitado el {{i.solicitada|date:'dd/MM/yyyy HH:mm':'-0500'}}</small>
+      <p class="texto">{{i.indicacion}}</p>
+     }
+     @if(i.retirar){
+      <details class="bloque"><summary>Retirar solicitud</summary>
+       <label>Motivo del retiro<textarea [(ngModel)]="retiro" (ngModelChange)="cambiar(!!$event.trim())" [disabled]="app.cargando||!!modelo" maxlength="4000"></textarea></label>
+       <button (click)="retirar(f,i)" [disabled]="app.cargando||!retiro.trim()||!!modelo">Confirmar retiro</button>
+      </details>
+     }
+     @if(!candidato){<p class="muted">{{app.roles[i.rol]||i.rol}} · {{i.fuente}}</p>}
+     @if(i.estado==='OBSERVADO'){
+      <div class="warn observacion" role="status">
+       @for(c of observaciones(i);track $index){
+        <div class="comentario"><strong><i class="pi pi-exclamation-triangle" aria-hidden="true"></i>{{c.motivo||'Observación recibida'}}</strong>
+        <p class="texto">{{c.nota}}</p></div>
+       }@empty{<strong>Observación recibida</strong><p class="texto">{{i.nota}}</p>}
+       @if(!candidato&&i.rol==='CANDIDATO'){<small>Pendiente de un nuevo PDF del candidato.</small>}
+      </div>
+     }@else if(i.nota){<div class="info"><strong>Nota de revisión</strong><p class="texto">{{i.nota}}</p></div>}
+     @if(i.estado==='CARGADO'&&corregido(i)){
+      <p class="info">{{candidato?'Corrección enviada. Su nueva versión está en revisión.':'Corrección recibida. Revise el nuevo PDF.'}}</p>
+     }
+     @if(respuestaActual(i);as respuestaActualTexto){<p class="texto"><strong>{{candidato?'Su respuesta':'Respuesta del candidato'}}</strong><br>{{respuestaActualTexto}}</p>}
+     @if(i.estudio&&!candidato){
+      @if(i.estudio){<a [href]="url+'/'+f.id+'/estudio'">Descargar estudio previo en Word</a>}
+      @if(app.enlace){<p>El estudio de este contrato se carga y tramita en Estudios previos.</p><button class="link" (click)="app.ir('Estudios previos')">Ir a Estudios previos</button>}
+     }
+     @if(i.codigo==='08'&&f.asignado&&(app.enlace||app.yo.rol==='TH')){
+      <div class="info">
+       <a [href]="url+'/'+f.id+'/evaluacion?revision='+f.revision">Descargar proyecto de evaluación de experiencia · F-GC-007</a>
+       <p>El Word incluye los períodos cotejados disponibles. El área completa la información con los originales, verifica el cómputo y aporta la evaluación firmada en PDF.</p>
+      </div>
+     }
+     @if(i.modelo){<p><a [href]="'/api'+rutaModelo(f,i)">Descargar modelo en blanco</a></p>}
+     @if(i.archivo){
+      <p><a [href]="'/api'+rutaArchivo(f,i)+'?version='+i.version"><i class="pi pi-file-pdf" aria-hidden="true"></i>Descargar PDF · Versión {{numeroVersion(i,i.version)}}</a></p>
+     }
+     @if(i.firmaCandidato){
+      @if(i.archivo){
+       <p class="info">Firma declarada por el candidato · {{firmas[i.tipoFirma||'']||i.tipoFirma||'Tipo por verificar'}}<br>
+       {{i.firmaVerificada?'Firma revisada para esta versión.':'Revisión de la firma pendiente.'}}</p>
+      }@else{
+       <p class="info">{{candidato?'Firme el documento antes de cargarlo.':'Este documento requiere la firma del candidato.'}}</p>
+      }
+      <small>La firma y su revisión se realizan fuera del gestor. La aplicación no valida automáticamente certificados digitales.</small>
+     }
+     @if(app.enlace&&i.configurarFirma&&!i.firmaFija&&!i.archivo){
+      <div class="actions"><button [disabled]="app.cargando||cambios" (click)="firma(f,i)">{{i.firmaCandidato?'Quitar requisito de firma':'Exigir firma del candidato'}}</button></div>
+     }
+     @if(app.enlace&&i.subirModelo){
+      <details class="bloque"><summary>Modelo en blanco para el candidato</summary>
+       <p>Adjunte una plantilla en PDF sin datos personales ni firmas.</p>
+       <label>Modelo en PDF<input #modeloPdf type="file" accept="application/pdf,.pdf" (change)="elegir($event,true)" [disabled]="app.cargando||!!archivo||!!nota.trim()||!!retiro.trim()"></label>
+       <button (click)="cargarModelo(f,i,modeloPdf)" [disabled]="app.cargando||!modelo">Cargar modelo</button>
+      </details>
+     }
+     @if(sg&&f.asignado&&i.codigo===codigoCertificado){
+      <div class="actions"><button [disabled]="app.cargando" (click)="ir('certificado')">Ver certificado de idoneidad</button></div>
+     }
+     @if(app.yo.rol==='TH'&&i.codigo==='TH_SIGEP'){<app-sigep [cambiosSoporte]="cambios" (edicion)="edicionSigep=$event; firmante=false" (desfase)="sigepDesactualizado=$event" [app]="app" [ficha]="f" (verificado)="aplicarVrm($event)"/>}
+     @if(i.subir){
+      <div class="bloque">
+       <h3>{{i.estado==='OBSERVADO'?'Enviar una corrección':i.archivo?'Aportar otra versión':'Aportar documento'}}</h3>
+       @if(i.estado==='OBSERVADO'){
+        <small>Elija el PDF corregido. Podrá consultar la versión anterior en el historial.</small>
+       }
+       @if(i.codigo==='08'){<label>Responsable de área solicitante<input (ngModelChange)="cambiar()" [(ngModel)]="insumos['jefe']"></label><label>Experiencia requerida según la evaluación<input (ngModelChange)="cambiar()" [(ngModel)]="insumos['experienciaRequerida']"></label>}
+       @if(i.codigo==='TH_SIGEP'){
+        <label>Formación acreditada en SIGEP<textarea (ngModelChange)="cambiar()" [(ngModel)]="insumos['formacion']"></textarea></label>
+        <label>Experiencia acreditada<textarea (ngModelChange)="cambiar()" [(ngModel)]="insumos['experienciaAcreditada']"></textarea></label>
+        <label>Si el cálculo quedó pendiente o fue insuficiente, indique cómo resolvió la diferencia y qué folios la sustentan
+         <textarea maxlength="2000" (ngModelChange)="cambiar()" [(ngModel)]="insumos['justificacionVrm']"></textarea></label>}
+       @if(i.codigo==='TH_PLANTA'){<label>Verificación de planta<select (ngModelChange)="cambiar()" [(ngModel)]="insumos['planta']"><option value="">Seleccione…</option><option value="INEXISTENCIA">Inexistencia</option><option value="INSUFICIENCIA">Insuficiencia</option></select></label>}
+       <label>Archivo PDF · Máximo 15 MB
+        <span class="elegir-pdf">
+         <span><i class="pi pi-paperclip" aria-hidden="true"></i> Seleccionar PDF</span>
+         <span aria-live="polite">{{archivo?.name||'Ningún archivo seleccionado'}}</span>
+         <input #pdf type="file" aria-label="Seleccionar archivo PDF" accept="application/pdf,.pdf" (change)="elegir($event)" [disabled]="app.cargando||!!modelo||!!nota.trim()||firmaVerificada">
+        </span>
+       </label>
+       @if(i.estado==='OBSERVADO'&&candidato){
+        <label>Respuesta a la observación (opcional)<textarea rows="2" maxlength="1000" [(ngModel)]="respuesta" (ngModelChange)="cambiar(!!$event.trim()||!!archivo)" [disabled]="app.cargando" placeholder="Indique qué actualizó en el documento."></textarea></label>
+       }
+       @if(i.firmaCandidato){
+        <label>Tipo de firma<select [(ngModel)]="tipoFirma" [disabled]="app.cargando||!archivo">
+         <option value="">Seleccione la firma del PDF…</option>
+         @for(t of firmas|keyvalue;track t.key){<option [value]="t.key">{{t.value}}</option>}
+        </select></label>
+        <label class="check"><input type="checkbox" [(ngModel)]="firmante" [disabled]="app.cargando||!archivo">Confirmo que suscribí este documento antes de cargarlo.</label>
+       }@else if(requiereFirma){
+        <label class="check"><input type="checkbox" [(ngModel)]="firmante" [disabled]="app.cargando||!archivo">{{i.codigo==='TH_SIGEP'?'Cotejé la hoja de vida y los soportes en SIGEP, las inhabilidades e incompatibilidades y la firma de Talento Humano.':i.codigo==='04'?'Confirmo que el estudio corresponde a la versión revisada y está suscrito.':'Confirmo la firma del secretario general en el certificado.'}}</label>
+       }
+       <button class="primary" [disabled]="app.cargando||!archivo||faltaFirma||(i.codigo==='TH_SIGEP'&&sigepDesactualizado)" (click)="cargar(f,i,pdf)"><i class="pi pi-upload" aria-hidden="true"></i>{{i.estado==='OBSERVADO'?'Enviar corrección':'Cargar PDF'}}</button>
+      </div>
+     }
+     @if(i.revisar||i.excluir||i.observar){
+      <fieldset class="bloque" [disabled]="app.cargando||!!archivo||!!modelo">
+       <h3>Control del requisito</h3>
+       @if(i.observar){
+        <label>Motivo de la observación<select [(ngModel)]="motivo" (ngModelChange)="cambiar(!!$event||!!nota.trim()||firmaVerificada)">
+         <option value="">Seleccione si va a observar el PDF</option>
+         @for(m of motivos;track m){<option [value]="m">{{m}}</option>}
+        </select></label>
+       }
+       <label>Nota de revisión<textarea [(ngModel)]="nota" (ngModelChange)="cambiar(!!$event.trim()||firmaVerificada||!!motivo)" maxlength="4000" rows="3" placeholder="Explique qué debe corregir o por qué no aplica el requisito."></textarea></label>
+       @if(i.rol==='CANDIDATO'){<small>El candidato verá esta nota en Mis documentos. Para devolver el PDF debe indicar qué necesita corregir.</small>}
+       @if(i.revisar&&i.firmaCandidato){
+        <label class="check"><input type="checkbox" [(ngModel)]="firmaVerificada" (ngModelChange)="cambiar(!!$event||!!nota.trim()||!!motivo)">Revisé la firma del candidato en esta versión del PDF.</label>
+       }
+       <div class="actions">
+        @if(i.revisar){
+         <button class="primary" [disabled]="!!motivo||i.firmaCandidato&&!firmaVerificada" (click)="control(f,i,'VALIDADO')">Validar documento</button>
+        }
+        @if(i.observar){
+         <button [disabled]="!nota.trim()" (click)="control(f,i,'OBSERVADO')">Registrar observaciones</button>
+        }
+        @if(i.excluir){<button [disabled]="!nota.trim()" (click)="control(f,i,'NO_APLICA')">Marcar como no aplica</button>}
+       </div>
+      </fieldset>
+     }
+     @if(i.historial?.length){
+      <details class="bloque historial"><summary>Historial de versiones y observaciones</summary>
+       @for(h of i.historial;track h.version){
+        <article>
+         <a [href]="'/api'+rutaArchivo(f,i)+'?version='+h.version">PDF · Versión {{$index+1}}</a>
+         <small>{{h.instante|date:'dd/MM/yyyy HH:mm':'-0500'}} @if(!candidato){ · {{h.autor}}}</small>
+         @if(h.respuesta){<p class="texto"><strong>Respuesta</strong> · {{h.respuesta}}</p>}
+         @for(c of h.controles;track $index){
+          <div class="evento"><strong>{{c.accion==='VALIDADO'?'Validado':c.motivo||'Observación'}}</strong>
+           <small>{{c.instante|date:'dd/MM/yyyy HH:mm':'-0500'}} @if(!candidato){ · {{c.autor}}}</small>
+           @if(c.nota){<p class="texto">{{c.nota}}</p>}
+          </div>
+         }
+        </article>
+       }
+      </details>
+     }
+    </section>
+   }
+  </div>
+  }
+ }
+ @if(sg&&f.asignado&&vista==='certificado'){
+  <div class="ficha">
+   <section class="panel">
+    <div class="kicker">Secretaría General · F-GC-009</div>
+    <h2>Idoneidad, experiencia y disponibilidad de personal</h2>
+    <p><strong>{{f.nombre}}</strong> · Documento {{f.documento}}</p>
+    <p>{{app.area(f.area)}} · {{f.contrato}}</p>
+    <p class="texto">{{f.objeto}}</p>
+    <fieldset [disabled]="app.cargando||f.certificado" (input)="cambiar()" (change)="cambiar()">
+     <div class="grid">
+      @if(f.justificacionVrm){
+       <div class="warn full"><strong>El cálculo de experiencia dejó una diferencia</strong>
+        <p>Talento Humano registró el siguiente sustento documental.</p><p class="texto">{{f.justificacionVrm}}</p>
+        <label class="check"><input type="checkbox" [(ngModel)]="datos.diferenciaVrm">Verifiqué los folios y la justificación de la diferencia.</label>
+       </div>
+      }
+      <label>Firmante de Secretaría General<input [(ngModel)]="datos.firmante"></label>
+      <label>Fecha de la certificación<input type="date" [(ngModel)]="datos.fecha"></label>
+      <label class="full">Acto vigente que sustenta la competencia<textarea [(ngModel)]="datos.fundamento" rows="2"></textarea></label>
+      <label>Responsable de área solicitante<input [(ngModel)]="datos.jefe"></label>
+      <label>Situación de la planta<select [(ngModel)]="datos.planta"><option value="">Seleccione…</option><option value="INEXISTENCIA">Inexistencia de personal</option><option value="INSUFICIENCIA">Insuficiencia de personal</option></select></label>
+      <label class="full">Perfil requerido<textarea [(ngModel)]="datos.perfil" rows="2"></textarea></label>
+      <label>Experiencia requerida<textarea [(ngModel)]="datos.experienciaRequerida" rows="3"></textarea></label>
+      <label>Equivalencia · Opcional<textarea [(ngModel)]="datos.equivalencia" rows="3"></textarea></label>
+      <label>Formación acreditada<textarea [(ngModel)]="datos.formacion" rows="3"></textarea></label>
+      <label>Experiencia acreditada<textarea [(ngModel)]="datos.experienciaAcreditada" rows="3"></textarea></label>
+      <label>Elaboró<input [(ngModel)]="datos.elaboro"></label>
+      <label>Revisó<input [(ngModel)]="datos.reviso"></label>
+      <label class="check full"><input type="checkbox" [(ngModel)]="datos.cumple">Verifiqué que la formación y la experiencia acreditadas cumplen el perfil requerido.</label>
+      <label class="check full"><input type="checkbox" [(ngModel)]="datos.cotejo">Cotejé la competencia del firmante y la versión aplicable del formato.</label>
+     </div>
+    </fieldset>
+   </section>
+   <section class="panel side balance">
+    <h2>Preparación para firma</h2>
+    @if(f.certificado){<p class="ok">Certificado firmado y cargado. Se conservan los datos de la versión vigente.</p>}
+    @else{
+     <p class="warn">Firma del secretario general · Resolución CNSC 12315 del 7 de diciembre de 2026, artículo 3, numerales 14 y 15.</p>
+     <button class="primary" [disabled]="app.cargando" (click)="guardarCertificado(f)">Guardar y verificar</button>
+     @if(cambios){<p>Guarde los cambios para actualizar el resultado.</p>}
+     @else if(f.pendientes.length){
+      <details open><summary>Verificaciones pendientes</summary><ul>@for(p of f.pendientes;track $index){<li>{{p}}</li>}</ul></details>
+     }
+    }
+    @if(!cambios&&(f.listo||f.certificado)){
+     <p><a [href]="certificadoUrl">Descargar proyecto en Word</a></p>
+     <small>La descarga genera un proyecto sin firma.</small>
+    }
+    <button [disabled]="app.cargando" (click)="ir('documentos',codigoCertificado)">{{f.certificado?'Consultar PDF firmado':'Ir al requisito 09'}}</button>
+   </section>
+  </div>
+ }
+}

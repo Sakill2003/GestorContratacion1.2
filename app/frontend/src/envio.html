@@ -1,0 +1,16 @@
+<section class="panel">
+ <h2>Enviar documentos</h2>
+ <p class="muted">Prepare y guarde los cuatro documentos, descárguelos, fírmelos, cárguelos aquí y envíelos de una sola vez. Aparecen las necesidades con estudio previo guardado.</p>
+</section>
+@for(f of filas;track f.linea){
+ <section class="panel">
+  <h2>{{f.idNecesidad}} · {{f.contratista}}</h2>
+  <p class="muted">{{f.objeto}}</p>
+  @for(d of docs;track d.id){
+   <p><b>{{d.nombre}}</b> → {{d.destino}} <small>{{situacion(f.documentos[d.id])}}</small>
+    <button type="button" class="link" (click)="abrir(d,f.linea)">Abrir</button></p>
+   @if(pendiente(f.documentos[d.id])){<label>{{d.nombre}} firmado<input type="file" [accept]="d.tipo" (change)="elegir(f.linea,d.id,$event)"></label>}
+  }
+  <div class="actions"><button class="primary" (click)="enviar(f)" [disabled]="!listo(f)||app.cargando">Enviar documentos</button></div>
+ </section>
+} @empty {@if(filas){<section class="panel"><p>Guarde primero el estudio previo de una necesidad.</p></section>}}

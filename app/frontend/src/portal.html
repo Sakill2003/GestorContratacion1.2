@@ -1,0 +1,110 @@
+<main class="content">
+ @if(!ficha){
+  <section class="panel">
+   <h2>Cargar mis documentos de contratación</h2>
+   <p class="muted">Escriba el código que le entregó la dependencia. No necesita crear cuenta ni contraseña.</p>
+   <form (ngSubmit)="entrar()">
+    <label>Código de acceso<input name="codigo" [(ngModel)]="codigo" placeholder="XXXXX-XXXXX" autocomplete="off"></label>
+    <div class="actions"><button class="primary" type="submit" [disabled]="codigo.trim().length<10||app.cargando">Entrar</button>
+     <button type="button" (click)="app.portal=false">Volver</button></div>
+   </form>
+  </section>
+ } @else {
+  <section class="panel">
+   <h2>{{ficha.nombre||'Contratista'}} · necesidad {{ficha.idNecesidad}}</h2>
+   <p class="muted">{{ficha.dependencia}} · {{ficha.vigencia}}</p>
+   <p>{{ficha.objeto}}</p>
+   @if(ficha.cerrado){
+    <div class="revision" style="border-color:#2a7d4f;background:#eef8f2">
+     <b>Proceso radicado y cerrado por la Oficina Asesora Jurídica</b> · Radicado: <b>{{ficha.cierre?.radicado}}</b>
+     @if(ficha.cierre?.instante){<small> · {{ficha.cierre.instante|date:'dd/MM/yyyy HH:mm'}}</small>}
+    </div>
+   }
+   <div style="margin:.8rem 0">
+    <p><b>Progreso general de su contratación: {{etapasListas}} de {{ficha.progreso?.length||5}} etapas completadas</b></p>
+    <progress [max]="ficha.progreso?.length||5" [value]="etapasListas" style="width:100%;height:16px"></progress>
+    <div style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.5rem">
+     @for(p of ficha.progreso||[];track p.etapa){
+      <span style="padding:.25rem .6rem;border-radius:12px;font-size:.82rem;border:1px solid #cbd5e1"
+       [style.background]="p.estado==='LISTO'?'#dcfce7':p.estado==='EN_CURSO'?'#fef9c3':'#f1f5f9'">
+       {{p.estado==='LISTO'?'✓':p.estado==='EN_CURSO'?'●':'○'}} {{p.etapa}}
+      </span>
+     }
+    </div>
+   </div>
+   <p><b>{{listos}} de {{obligatorios.length}} documentos listos</b></p>
+   <progress [max]="obligatorios.length" [value]="listos" style="width:100%"></progress>
+   <div class="actions"><button (click)="salir()">Salir</button></div>
+  </section>
+
+  <section class="panel">
+   <h2>Datos de identificación, formación, experiencia y examen médico</h2>
+   <p class="muted">Diligencie estos campos para facilitar la verificación automática (VRM) y el seguimiento de su expediente.</p>
+   <label>Número de cédula (ID)<input inputmode="numeric" [(ngModel)]="cedula" [disabled]="ficha.cerrado" placeholder="Sin puntos ni espacios"></label>
+
+   <h3>Formación académica (pregrado / posgrado)</h3>
+   @for(e of estudios;track $index;let idx=$index){
+    <div class="grid dos" style="border:1px solid #e2e8f0;padding:.6rem;border-radius:6px;margin-bottom:.5rem">
+     <label>Nivel<select [(ngModel)]="e.nivel" [disabled]="ficha.cerrado"><option>Pregrado</option><option>Especialización</option><option>Maestría</option><option>Doctorado</option><option>Técnico / Tecnólogo</option><option>Otro</option></select></label>
+     <label>Institución<input [(ngModel)]="e.institucion" [disabled]="ficha.cerrado"></label>
+     <label>Título obtenido<input [(ngModel)]="e.titulo" [disabled]="ficha.cerrado"></label>
+     <label>Fecha de finalización<input type="date" [(ngModel)]="e.fechaFin" [disabled]="ficha.cerrado"></label>
+     @if(estudios.length>1&&!ficha.cerrado){<div class="actions ancho"><button type="button" (click)="quitarEstudio(idx)">Quitar estudio</button></div>}
+    </div>
+   }
+   @if(!ficha.cerrado){<button type="button" (click)="agregarEstudio()">+ Agregar estudio</button>}
+
+   <h3 style="margin-top:1rem">Experiencia laboral</h3>
+   @for(x of experiencias;track $index;let idx=$index){
+    <div class="grid dos" style="border:1px solid #e2e8f0;padding:.6rem;border-radius:6px;margin-bottom:.5rem">
+     <label>Entidad o empresa<input [(ngModel)]="x.entidad" [disabled]="ficha.cerrado"></label>
+     <label>Cargo u objeto<input [(ngModel)]="x.cargo" [disabled]="ficha.cerrado"></label>
+     <label>Fecha de inicio<input type="date" [(ngModel)]="x.inicio" [disabled]="ficha.cerrado"></label>
+     <label>Fecha de terminación<input type="date" [(ngModel)]="x.fin" [disabled]="ficha.cerrado"></label>
+     @if(experiencias.length>1&&!ficha.cerrado){<div class="actions ancho"><button type="button" (click)="quitarExperiencia(idx)">Quitar experiencia</button></div>}
+    </div>
+   }
+   @if(!ficha.cerrado){<button type="button" (click)="agregarExperiencia()">+ Agregar experiencia</button>}
+
+   <h3 style="margin-top:1rem">Certificación médica ocupacional</h3>
+   <div class="grid dos">
+    <label>Lugar / IPS<input [(ngModel)]="examenMedico.lugar" [disabled]="ficha.cerrado"></label>
+    <label>NIT<input [(ngModel)]="examenMedico.nit" [disabled]="ficha.cerrado"></label>
+    <label>Clase de examen realizado<input [(ngModel)]="examenMedico.clase" [disabled]="ficha.cerrado" placeholder="Ej. Preocupacional / Ingreso"></label>
+    <label>Fecha del examen<input type="date" [(ngModel)]="examenMedico.fecha" [disabled]="ficha.cerrado"></label>
+   </div>
+   @if(!ficha.cerrado){<div class="actions" style="margin-top:.6rem"><button type="button" (click)="guardarDatos()" [disabled]="app.cargando">Guardar datos</button></div>}
+  </section>
+
+  @for(i of ficha.items;track i.codigo){
+   <section class="panel">
+    <h3>{{['PENDIENTE','DEVUELTO'].includes(i.estado)?'☐':'☑'}} {{i.opcional?'':i.codigo+'. '}}{{i.titulo}}</h3>
+    <p><small>{{estados[i.estado]}}{{i.opcional?' · opcional':''}}{{i.siAplica?' · solo si aplica a su contrato':''}}</small></p>
+    @if(i.estado==='DEVUELTO'){<p class="falta">{{i.nota}}</p>}
+    @if(i.archivo){<p><a [href]="'/api/portal/archivo/'+i.codigo">Ver lo que cargué</a></p>}
+    @if(puedeCargar(i)){
+     <label>{{i.archivo?'Reemplazar PDF':'Seleccionar PDF'}} (máximo 15 MB)<input type="file" accept=".pdf" (change)="elegir(i.codigo,$event)"></label>
+     @if(archivos[i.codigo]){
+      <label><input type="checkbox" style="width:auto" [(ngModel)]="confirmo[i.codigo]"> Confirmo que es el documento correcto, completo, legible y firmado si lo requiere.</label>
+      <div class="actions"><button class="primary" (click)="cargar(i)" [disabled]="!confirmo[i.codigo]||app.cargando">Confirmar y cargar</button></div>
+     }
+    }
+   </section>
+  }
+
+  <section class="panel" style="border:2px solid #b45309;background:#fffbeb">
+   <h2>Declaración bajo juramento y envío final</h2>
+   <p><b>Advertencia importante:</b> Al enviar estos documentos está haciendo un juramento de que todo lo enviado es verídico y que la entidad puede verificarlo (incluida la validación mediante el motor VRM).</p>
+   <label style="display:flex;gap:.5rem;align-items:flex-start;margin:.6rem 0">
+    <input type="checkbox" style="width:auto;margin-top:.2rem" [(ngModel)]="juramento" [disabled]="ficha.cerrado">
+    <span>Declaro bajo la gravedad de juramento que la información y los documentos enviados son auténticos, verídicos y pueden ser verificados por la CNSC.</span>
+   </label>
+   @if(ficha.detalle?.juramentoEnviado){
+    <p style="color:#166534"><b>✓ Documentación enviada bajo juramento</b>@if(ficha.detalle?.juramentoInstante){ · {{ficha.detalle.juramentoInstante|date:'dd/MM/yyyy HH:mm'}}}</p>
+   }
+   @if(!ficha.cerrado){
+    <div class="actions"><button class="primary" (click)="enviarJuramento()" [disabled]="!juramento||app.cargando">Enviar documentos bajo juramento</button></div>
+   }
+  </section>
+ }
+</main>

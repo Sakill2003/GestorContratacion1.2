@@ -1,0 +1,265 @@
+<ng-template #marca><div class="marca"><span class="simbolo" aria-hidden="true"><i></i><i></i><i></i></span><span>CNSC</span></div></ng-template>
+@if(error||msg){<div class="aviso" [class.fallo]="error" role="alert">{{error||msg}}<button aria-label="Cerrar mensaje" (click)="error='';msg=''">×</button></div>}
+@if(!listo){<main class="centro">Preparando el gestor…</main>}
+@else if(portal){<app-portal [app]="this"/>}
+@else if(!yo||cambiando){
+ <div class="acceso">
+  <section class="caratula">
+   <ng-container *ngTemplateOutlet="marca"/>
+   <div><div class="kicker">Comisión Nacional del Servicio Civil</div>
+    <h1>Gestor Integral<br>de Contratación</h1>
+    <p>Etapa precontractual</p>
+    <p class="sub">Registre necesidades, prepare estudios previos y consulte los documentos de cada contrato.</p>
+   </div>
+   <span>Planeación contractual &nbsp; / &nbsp; F-GF-004 &nbsp; · &nbsp; V4</span>
+  </section>
+  <main class="centro">
+   <form class="login" (ngSubmit)="cambiando?cambiar():ingresar()">
+    <div class="emblema"><i aria-hidden="true" class="pi pi-lock"></i></div>
+    <h2>{{cambiando?'Cambiar contraseña':'Ingreso al gestor'}}</h2>
+    <p class="muted">{{cambiando?'Elija una contraseña personal de al menos 12 caracteres.':'Use la cuenta individual asignada por su administrador.'}}</p>
+    @if(!cambiando&&perfiles.length){<label>Entrar como (modo de pruebas)<select name="perfil" (change)="entrarPrueba($any($event.target).value)" [disabled]="cargando">
+     <option value="">Elija un perfil…</option>@for(p of perfiles;track p.usuario){<option [value]="p.usuario">{{p.nombre.replace('Prueba ','')}}</option>}</select></label>}
+    @if(!cambiando){<label>Usuario<input pInputText name="usuario" [(ngModel)]="login" autocomplete="username" required></label>}
+    <label>{{cambiando?'Contraseña actual':'Contraseña'}}<input pInputText type="password" name="clave" [(ngModel)]="clave" autocomplete="current-password" required></label>
+    @if(cambiando){<label>Nueva contraseña<input type="password" name="nueva" [(ngModel)]="nueva" autocomplete="new-password" minlength="12" required></label>
+     <label>Repetir contraseña<input type="password" name="repetir" [(ngModel)]="repetir" autocomplete="new-password" required></label>}
+    <button pButton type="submit" class="primary" [disabled]="cargando">{{cambiando?'Guardar contraseña':'Ingresar'}} <i aria-hidden="true" class="pi pi-arrow-right"></i></button>
+    @if(cambiando){<button type="button" (click)="salir()">Volver al ingreso</button>}
+    @if(!cambiando){<button type="button" (click)="portal=true">Soy contratista: cargar mis documentos</button>}
+    <small>Uso interno · Piloto 0.16.0 · Solo datos de prueba</small>
+   </form>
+  </main>
+ </div>
+}@else if(ctx){
+ <aside [class.open]="menu">
+  <ng-container *ngTemplateOutlet="marca"/>
+  <div class="nombre">Gestor Integral<br>de Contratación</div>
+  <nav aria-label="Menú principal">
+   <div class="kicker">Etapa precontractual</div>
+   @for (p of nav;track p){<button [class.active]="p===pagina" (click)="ir(p)"><i aria-hidden="true" class="pi" [ngClass]="iconos[p]"></i>{{p}}</button>}
+  </nav>
+  <div class="pie">
+    <strong>{{yo.nombre}}</strong><small>{{roles[yo.rol]}} {{yo.area?' · '+yo.area:''}}</small>
+    <button (click)="descartar()&&(cambiando=true)"><i aria-hidden="true" class="pi pi-key"></i> Cambiar contraseña</button>
+    <button (click)="salir()"><i aria-hidden="true" class="pi pi-sign-out"></i> Cerrar sesión</button>
+  </div>
+ </aside>
+ @if(menu){<button class="velo" (click)="menu=false" aria-label="Cerrar menú"></button>}
+ <div class="shell">
+ <header><button class="hamb" (click)="menu=true" aria-label="Abrir menú"><i aria-hidden="true" class="pi pi-bars"></i></button>
+ <span>{{enlace?area(yo.area):'Comisión Nacional del Servicio Civil'}}</span>
+ <label>Vigencia <select aria-label="Vigencia" [ngModel]="y" (ngModelChange)="anio($event)" [disabled]="cargando">
+ @for(n of years;track n){<option [ngValue]="n">{{n}}</option>}</select></label>
+ </header>
+ <main class="content">
+ @if(!documentos&&!juridico&&(!ctx.escenario||proy)){
+  <div class="warn"><i aria-hidden="true" class="pi pi-exclamation-triangle"></i>
+  @if(proy){<b>Proyección con tabla de {{ctx.base}} · {{+(ctx.escenario.incremento*100).toFixed(4)}} %.</b> Falta la tabla de {{y}}. Las cifras de personal son provisionales.}
+  @else{<b>Se requiere la tabla de honorarios de {{y}}.</b> {{admin?'Registre la tabla o configure una proyección.':'Solicite al administrador la tabla o la proyección. Puede guardar borradores.'}}}
+  @if(pagina!=='Honorarios'){<button (click)="ir('Honorarios')">Ver honorarios</button>}</div>
+ }
+ @if(!f){
+ <div class="heading"><div><div class="kicker">Etapa precontractual &nbsp; / &nbsp; {{y}}</div>
+ <h1>{{pagina==='Documentos'&&yo.rol==='CANDIDATO'?'Mis documentos':pagina==='Necesidades'?'Necesidades de bienes y servicios':pagina==='Accesos'?'Accesos por dependencia':pagina==='Por dependencia'?'Avance por dependencia':pagina}}</h1></div>
+ <div class="actions"><button aria-label="Actualizar" title="Actualizar datos" (click)="anio(y)" [disabled]="cargando"><i aria-hidden="true" class="pi pi-refresh"></i></button>
+ @if(pagina==='Necesidades'&&(enlace||ambito)){<button (click)="exportarArea(enlace?yo.area:ambito)" [disabled]="cargando" title="Incluye todas las fichas activas de la dependencia"><i aria-hidden="true" class="pi pi-file-excel"></i>Descargar F-GF-004</button>}
+ @if(enlace&&pagina==='Necesidades'){<button pButton class="primary" (click)="nuevo()"><i aria-hidden="true" class="pi pi-plus"></i>Nueva necesidad</button>}
+ @if(pagina==='Proyecto de PAA'){<button class="primary" (click)="descargar()" [disabled]="!cuenta('PRIORIZADA')"><i aria-hidden="true" class="pi pi-download"></i>Propuesta en JSON</button>}</div></div>
+ @switch(pagina){
+ @case('Honorarios'){@if(admin){@for(k of [actualizacion];track k){<app-salario [app]="this" [vigencia]="ctx.vigencia"/>}}<app-honorarios [ctx]="ctx" (cambios)="changes($event)" (guardar)="tarifas($event)"/>}
+ @case('Plan de necesidades'){@for(id of [actualizacion];track id){<app-necesidades-plan [app]="this"/>}}
+ @case('Evaluación de experiencia'){@for(id of [actualizacion];track id){<app-evaluacion-plan [app]="this"/>}}
+@case('Inicio'){@for(id of [actualizacion];track id){<app-tablero [app]="this"/>}}
+@case('Memorando'){@for(id of [actualizacion];track id){<app-memorando [app]="this"/>}}
+@case('Carpetas de contratistas'){@for(id of [actualizacion];track id){<app-carpetas [app]="this"/>}}
+@case('Enviar documentos'){@for(id of [actualizacion];track id){<app-envio [app]="this"/>}}
+@case('CDP'){@for(id of [actualizacion];track id){<app-solicitud-cdp [app]="this"/>}}
+ @case('Documentos'){@for(id of [actualizacion];track id){<app-soportes [app]="this"/>}}
+ @case('Estudios previos'){@for(id of [actualizacion];track id){<app-estudio-plan [app]="this"/>}}
+ @case('Conciliación'){@for(id of [actualizacion];track id){<app-presupuesto [app]="this"/>}}
+ @case('Normas y cierre'){
+ <section class="panel"><h2>Reporte de {{area(yo.area)}}</h2>
+ @if(cierre?.lista){<p class="ok">Reporte cerrado · {{cierre.cantidad}} necesidades · {{cierre.instante|date:'dd/MM/yyyy HH:mm'}}</p><p>{{cierre.constancia}}</p>}
+ @else{
+ <p>Envíe las fichas de la dependencia. Si no requiere adquisiciones, deje constancia expresa. Los cambios posteriores reabren el reporte para otra revisión.</p>
+ <label>Constancia del enlace · {{cierre?.cantidad}} registros activos<textarea [(ngModel)]="constancia" rows="2"></textarea></label>
+ <div class="actions"><button class="primary" (click)="finalizar()" [disabled]="cargando||constancia.trim().length<5">Cerrar reporte de {{y}}</button></div>}
+ </section><section class="panel"><h2>Presupuesto anual de la CNSC</h2>
+ @for(a of normas;track a.tipo;let i=$index){<div class="importe"><span>{{[a.instrumento==='DECRETO'?'Decreto de presupuesto':'Ley de presupuesto','Decreto de liquidación y anexo','Resolución de adopción','Resolución de desagregación'][i]}} {{a.numero}} · {{a.fecha}}</span>
+ @if(a.verificado){<a [href]="'/api/'+y+'/pdf/'+a.sha256">Descargar PDF</a>}@else{<small>Pendiente de cotejo</small>}</div>}</section>}
+ @case('Accesos'){
+ <div class="panel"><h2>Asignar una cuenta personal</h2>
+ <p class="muted">Solo puede haber un enlace activo por dependencia. Desactive la cuenta anterior para reemplazarlo. La persona deberá cambiar la contraseña al ingresar.</p>
+ <form class="grid tres" (ngSubmit)="crear()">
+  <label>Perfil<select name="rol" [(ngModel)]="alta.rol"><option value="ENLACE">Enlace de dependencia</option><option value="CONSOLIDADOR">Consolidación institucional</option><option value="TH">Talento Humano</option><option value="SG">Secretaría General</option><option value="JEFEOAJ">Jefatura de la OAJ</option><option value="OAJ">Enlace jurídico de la OAJ</option><option value="OAP">OAP · Planeación</option><option value="DAC">DAC · Apoyo Corporativo</option><option value="SUPERVISOR">Supervisor general</option></select></label>
+  @if(alta.rol==='ENLACE'){<label>Dependencia<select name="area" [(ngModel)]="alta.area" required><option [ngValue]="undefined">Seleccione…</option>@for(a of areas;track a.codigo){<option [value]="a.codigo">{{a.codigo}} · {{a.nombre}}</option>}</select></label>}
+  <label>Nombre de la persona<input name="nombre" [(ngModel)]="alta.nombre" required></label>
+  <label>Usuario<input name="usuario" [(ngModel)]="alta.usuario" autocomplete="off" required></label>
+  <label>Contraseña temporal<input name="clave" type="password" [(ngModel)]="alta.clave" autocomplete="new-password" placeholder="Mínimo 12 caracteres" minlength="12" required></label>
+  <div class="actions"><button class="primary" [disabled]="cargando">Crear cuenta</button></div>
+ </form></div>
+ @if(solicitud;as d){
+  <section class="panel" aria-labelledby="recuperacion">
+   <h2 id="recuperacion">{{d.activa?'Restablecer contraseña':'Reactivar cuenta'}} · {{d.nombre}}</h2>
+   <p>Se cerrarán los accesos anteriores de <strong>{{d.usuario}}</strong>. En el siguiente ingreso deberá elegir una contraseña personal. Se conservan los documentos y las actuaciones.</p>
+   <form (ngSubmit)="recuperar()" class="grid dos">
+    <label>Referencia de la solicitud<input id="referencia-acceso" name="ticket" [(ngModel)]="d.referencia" placeholder="Radicado o número de atención" minlength="3" maxlength="100" required></label>
+    <label>Nueva contraseña temporal<input type="password" name="provisional" autocomplete="new-password" [(ngModel)]="d.clave" minlength="12" required></label>
+    <label class="check"><input type="checkbox" name="confirmado" [(ngModel)]="d.confirmado" required>Verifiqué la identidad y el acceso autorizado.</label>
+    <div class="actions"><button type="button" (click)="cancelarAcceso()" [disabled]="cargando">Cancelar</button><button type="submit" class="primary" [disabled]="cargando||!d.confirmado">Confirmar cambio</button></div>
+   </form>
+  </section>
+ }
+ <div class="panel"><h2>Cuentas del gestor</h2>
+ <div class="filters"><label class="buscar">Filtrar cuentas<input type="search" placeholder="Usuario, nombre, perfil o área" [(ngModel)]="buscarCuenta"></label><span>{{filtradas.length}} de {{cuentas.length}}</span></div>
+ <div class="scroll"><table><thead><tr><th>Usuario</th><th>Nombre</th><th>Perfil</th><th>Dependencia</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>
+ @for(u of filtradas;track u.usuario){<tr><td>{{u.usuario}}</td><td>{{u.nombre}}</td><td>{{roles[u.rol]}}</td><td>{{area(u.area)||'Institucional'}}</td><td>{{!u.activa?'Inactiva':u.bloqueada?'Bloqueo temporal':u.temporal?'Cambio de clave':'Activa'}}</td><td>
+ @if(u.recuperable){<button class="link" [disabled]="cargando||!!solicitud" (click)="prepararAcceso(u)">{{u.activa?'Restablecer clave':'Reactivar'}}</button>}
+ @if(u.activa&&u.rol!=='ADMIN'){<button class="mini" [disabled]="cargando||!!solicitud" (click)="baja(u)">Desactivar</button>}</td></tr>}
+ </tbody></table></div></div>}
+ @case('Avance en Excel'){
+ <div class="panel"><h2>Carga excepcional de un avance</h2><p>Use esta opción para recuperar un trabajo ya iniciado en el F-GF-004 V4 del 29/10/2026. </p>
+ <p class="muted">El archivo Excel debe indicar su dependencia en D7 o E7. Se leen hasta 3.000 filas y 5 MB. J, K, L y T se revisan en el servidor. Los importes manuales de bienes y servicios se conservan.</p>
+ <div class="actions"><label>Avance de {{y}}<input type="file" accept=".xlsx" (change)="elegir($event)"></label><button class="primary" (click)="importar()" [disabled]="cargando||!archivo">Revisar archivo</button></div></div>
+ @if(previo){<div class="panel"><h2>{{previo.filas.length-previo.duplicados}} borradores para {{y}}</h2><p>{{previo.dependencia}} · {{previo.fecha||'Sin fecha'}} · {{previo.duplicados}} repetidas</p>
+ <p-table [value]="previo.filas" [paginator]="previo.filas.length>10" [rows]="10" [tableStyle]="{'min-width':'38rem'}">
+ <ng-template #header><tr><th>Fila</th><th>Objeto</th><th>Estimación</th><th>Revisión</th></tr></ng-template>
+ <ng-template #body let-r><tr><td>{{r.fila}}</td><td>{{r.objeto||'Sin objeto'}}</td><td>{{cop(r.total)}}</td><td>{{r.avisos.concat(r.alertas,r.errores).join(' ')||'Lista para cargar'}}</td></tr></ng-template></p-table>
+ <label>Motivo de la carga excepcional<input [(ngModel)]="motivo" placeholder="Indique el origen del avance y el motivo de la carga"></label>
+ <p>Se conservarán las filas como borradores individuales. Las filas ya cargadas se omitirán.</p>
+ <button class="primary" (click)="importar(true)" [disabled]="cargando||motivo.trim().length<6">Confirmar carga de borradores</button></div>}
+ }
+ @case('Por dependencia'){
+ <div class="panel"><h2>Participación de las {{areas.length}} dependencias</h2><p class="muted">Los valores del proyecto incluyen únicamente las necesidades priorizadas.</p>
+ <div class="scroll"><table><thead><tr><th>Dependencia</th><th>Registros</th><th>En revisión</th><th>Devueltos</th><th>Priorizados</th><th class="money">Proyecto · COP</th><th>Formato</th></tr></thead><tbody>
+ @for(a of areas;track a.codigo){<tr><td>{{a.nombre}}</td><td>{{resumen(a.codigo).length}}</td><td>{{resumen(a.codigo,'ENVIADA').length}}</td><td>{{resumen(a.codigo,'DEVUELTA').length}}</td><td>{{resumen(a.codigo,'PRIORIZADA').length}}</td><td class="money">{{cop(total(resumen(a.codigo,'PRIORIZADA'),'total'))}}</td><td><button class="mini" [disabled]="cargando" [attr.aria-label]="'Descargar F-GF-004 de '+a.nombre" (click)="exportarArea(a.codigo)"><i class="pi pi-file-excel" aria-hidden="true"></i>F-GF-004</button></td></tr>}
+ </tbody></table></div></div>}
+ @default{
+ @if(pagina==='Proyecto de PAA'){
+ @for(id of [actualizacion];track id){<app-paa [app]="this"/>}
+ <h2>Necesidades priorizadas de {{y}}</h2><p class="muted">Los filtros se aplican a las fichas actuales. El JSON incluye la propuesta de todas las áreas, antes de excluir los importes marcados como NO APLICA.</p>
+ }
+ @else{<p class="intro">{{enlace?'Registre las necesidades de personal, financieras y tecnológicas de su dependencia.':'Revise los envíos de las dependencias y priorice las necesidades que pasarán al proyecto de PAA.'}}</p>}
+ <section class="metricas">
+  <div><small>Registros visibles</small><strong>{{filas.length}}</strong></div>
+  <div><small>{{pagina==='Proyecto de PAA'?'Vigencia actual':'En revisión'}}</small><strong>{{pagina==='Proyecto de PAA'?cop(total(filas,'actual')):cuenta('ENVIADA')}}</strong></div>
+  <div><small>{{pagina==='Proyecto de PAA'?'Vigencia futura':'Priorizadas'}}</small><strong>{{pagina==='Proyecto de PAA'?cop(total(filas,'futura')):cuenta('PRIORIZADA')}}</strong></div>
+  <div><small>Estimación visible · COP</small><strong>{{cop(suma)}}</strong></div>
+ </section>
+ <section class="panel listado">
+  <div class="filters"><label class="buscar"><i aria-hidden="true" class="pi pi-search"></i><input pInputText [(ngModel)]="q" placeholder="Buscar objeto, rubro o ID" aria-label="Buscar objeto, rubro o ID"></label>
+  @if(coordina){<select aria-label="Dependencia" [(ngModel)]="ambito"><option value="">Todas las áreas</option>@for(a of areas;track a.codigo){<option [value]="a.codigo">{{a.legado}}</option>}</select>}
+  <select aria-label="Tipo" [(ngModel)]="tipo"><option value="">Todos los tipos</option>@for(t of tipos|keyvalue;track t.key){<option [value]="t.key">{{t.value}}</option>}</select>
+  @if(pagina!=='Proyecto de PAA'){<select [(ngModel)]="filtro" aria-label="Estado"><option value="">Estados activos</option>@for(e of estados|keyvalue;track e.key){<option [value]="e.key">{{e.value}}</option>}</select>}</div>
+  <p-table [value]="filas" [paginator]="filas.length>10" [rows]="10" [rowsPerPageOptions]="[10,25,50]" [tableStyle]="{'min-width':'42rem'}">
+   <ng-template #header><tr><th>Orden</th><th>Necesidad</th><th>Tipo</th><th>Estado</th><th class="money">Valor total</th><th></th></tr></ng-template>
+   <ng-template #body let-r><tr><td>{{r.prioridad||'—'}}</td>
+    <td><small>{{r.legado}} &nbsp; / &nbsp; N.º {{r.id}}</small><button class="link objeto" (click)="abrirFila(r)">{{r.objeto||'Completar objeto'}}</button></td>
+    <td>{{tipos[r.tipo]||'Por definir'}}</td><td><span class="pill" [ngClass]="r.estado">{{estados[r.estado]}}</span>@if(r.proyectada){<small>Proyección</small>}</td>
+    <td class="money">{{cop(r.total)}}@if(r.errores?.length){<small class="pendiente">Por revisar</small>}</td>
+    <td><button class="mini" (click)="abrirFila(r,enlace&&['BORRADOR','DEVUELTA'].includes(r.estado))">{{enlace&&['BORRADOR','DEVUELTA'].includes(r.estado)?'Editar':'Abrir'}}</button></td></tr>
+   </ng-template>
+   <ng-template #emptymessage><tr><td colspan="6"><div class="empty"><i aria-hidden="true" class="pi pi-inbox"></i>
+   <h3>{{q||filtro||tipo||ambito?'No hay coincidencias':'Aún no hay registros para esta vista'}}</h3>
+   <p>{{q||filtro||tipo||ambito?'Pruebe con otros filtros.':enlace?'Elija Nueva necesidad para crear el primer borrador.':'Aquí aparecerán las necesidades de las dependencias.'}}</p></div></td></tr></ng-template>
+  </p-table>
+ </section>
+ @if(enlace){<div class="info">{{cierre?.lista?'Reporte cerrado.':'Cuando complete el registro, cierre el reporte de su dependencia.'}} <button class="link" (click)="ir('Normas y cierre')">Normas y cierre</button></div>}
+ @if(ctx.escenario&&!proy){<div class="footnote"><i aria-hidden="true" class="pi pi-check-circle"></i>Honorarios {{y}} · {{ctx.escenario.referencia}}</div>}
+ }
+ }
+ }@else{
+ <button class="link back" (click)="ir(desde)"><i aria-hidden="true" class="pi pi-arrow-left"></i> {{desde}}</button>
+ <div class="heading"><div><div class="kicker">F-GF-004 · V4 &nbsp; / &nbsp; {{area(f.area||yo.area)}}</div>
+ <h1>{{f.id?'Necesidad n.º '+f.id:'Nueva necesidad'}}</h1></div>
+ @if(f.id){<div class="actions"><span class="pill" [ngClass]="f.estado">{{estados[f.estado]}}</span>
+ @if(!edit&&enlace&&['BORRADOR','DEVUELTA'].includes(f.estado)){<button (click)="edit=true;recalcular(false)"><i aria-hidden="true" class="pi pi-pencil"></i>Editar ficha</button>}</div>}</div>
+ @if(f.nota){<div class="warn"><strong>Nota de revisión</strong> {{f.nota}}</div>}
+ @if(f.lote){<details class="info"><summary>Importada del lote {{f.lote}}, fila {{f.fila}} · Ver datos originales</summary>
+ <dl>@for(k of f.original|keyvalue; track k.key){<dt>{{k.key}}</dt><dd>{{k.value}}</dd>}</dl></details>}
+ <div class="ficha">
+ <div>
+ <fieldset [disabled]="!edit||cargando" (input)="recalcular()" (change)="recalcular()">
+  <section class="panel"><h2><b>01</b> Identificación de la necesidad</h2>
+   <div class="grid">
+    <label>Fecha de elaboración<input type="date" [(ngModel)]="f.fecha"></label>
+    <label>Tipo de necesidad<select [ngModel]="f.tipo" (ngModelChange)="reclasificar($event)">
+      <option value="">Seleccione…</option><option value="PERSONAL">Personal · CPS</option><option value="FINANCIERA">Financiera</option><option value="TECNOLOGICA">Tecnológica</option></select></label>
+    <label>Ítem (A)<input type="number" min="1" [(ngModel)]="f.item"></label>
+    <label>Orden de prioridad<input type="number" min="1" [(ngModel)]="f.prioridad"></label>
+    <label class="full">Objeto (E)<textarea rows="3" [(ngModel)]="f.objeto" placeholder="Describa el servicio o bien que requiere la dependencia"></textarea></label>
+    <label>ID PAA actual (C) · opcional<input [(ngModel)]="f.idPaa"></label><label>ID necesidad anterior (D) · opcional<input [(ngModel)]="f.idAnterior"></label>
+   </div>
+  </section>
+  <section class="panel"><h2><b>02</b> Plazo y valor</h2>
+   <div class="grid tres"><label>Mes de inicio (F)<select [(ngModel)]="f.mes">@for(m of meses;track m;let i=$index){<option [ngValue]="i+1">{{m}}</option>}</select></label>
+    <label>Duración (G)<input type="number" min="0" step="any" [(ngModel)]="f.duracion"></label>
+    <label>Intervalo (H)<select [(ngModel)]="f.unidad"><option value="MESES">Meses</option><option value="DIAS">Días</option><option value="ANIOS">Años</option></select></label>
+   </div>
+   @if(perfilado){
+    <label>Perfil de honorarios<select [(ngModel)]="f.perfil" (ngModelChange)="f.mensual=null;recalcular()" [disabled]="!ctx.escenario||!edit">
+    <option value="">Seleccione un perfil…</option>@for(t of ctx.tarifas;track t.codigo){<option [value]="t.codigo">{{t.codigo}} · {{t.perfil}} — {{cop(t.mensual)}}</option>}</select></label>
+    @if(referencia){<div class="info"><strong>{{referencia.formacion}}</strong><br>{{referencia.experiencia}}<br><small>{{referencia.fuente}}</small></div>}
+    <div class="importe"><span>Valor mensual (I)</span><b>{{cop(c.mensual)}}</b></div>
+    <small>Incremento (E8) · {{+((c.incremento||0)*100).toFixed(4)}} % &nbsp; · &nbsp; {{c.fuente||'Sin tabla'}}</small>
+   }@else{
+    <div class="grid"><label>Valor actual (K) · COP<input type="number" min="0" [(ngModel)]="f.actual"></label><label>Valor futuro (L) · COP<input type="number" min="0" [(ngModel)]="f.futura"></label></div>
+   }
+  </section>
+  <section class="panel"><h2><b>03</b> Imputación y distribución</h2>
+    <div class="grid">
+     <label>Clase de gasto<select [(ngModel)]="f.gasto"><option value="">Seleccione…</option><option value="FUNCIONAMIENTO">Funcionamiento</option><option value="INVERSION">Inversión</option></select></label>
+     <label>Rubro (B)<input [(ngModel)]="f.rubro"></label>
+     @if(f.gasto==='INVERSION'||f.proyecto||f.actividad||f.producto){
+      <label class="full">Actividad (M)<input [(ngModel)]="f.actividad" list="actividades"></label>
+      <datalist id="actividades">@for(a of ctx.clasificadores.actividades;track a){<option [value]="a"></option>}</datalist>
+      <label>Producto (N)<input [(ngModel)]="f.producto"></label>
+      <label>Proyecto (O)<input [(ngModel)]="f.proyecto"></label>
+     }
+     <label class="full">Concepto del gasto (P)<input list="conceptos" [(ngModel)]="f.concepto" placeholder="Seleccione o escriba el concepto"></label>
+     <datalist id="conceptos">@for(a of ctx.clasificadores.conceptos;track a){<option [value]="a"></option>}</datalist>
+     <label>Costo directo (R) · COP<input type="number" min="0" [(ngModel)]="f.directo"></label>
+     <label>Costo indirecto (S) · COP<input type="number" min="0" [(ngModel)]="f.indirecto"></label>
+    </div>
+    @if(edit){<div class="actions"><button class="mini" (click)="f.directo=c.actual;f.indirecto=0;recalcular()">Todo a directo</button><button class="mini" (click)="f.indirecto=c.actual;f.directo=0;recalcular()">Todo a indirecto</button></div>}
+    <label>Contratista actual (Q) · si aplica<input [(ngModel)]="f.contratista" autocomplete="off"></label>
+    <label>Observaciones (U)<textarea rows="3" [(ngModel)]="f.observaciones"></textarea></label>
+  </section>
+ </fieldset>
+ @if(f.historia){<details class="panel"><summary>Historial · {{f.historia.length}} movimientos</summary>
+ @for(h of f.historia;track h.revision){<p><b>{{h.accion}}</b> · {{h.usuario}} · {{cop(h.total)}}<br>{{h.instante|date:'dd/MM/yyyy HH:mm'}} · {{h.nota}}</p>}</details>}
+ </div>
+ <div class="side">
+  <section class="panel balance">
+   <div class="kicker">Estimación en pesos</div>
+   <div class="importe"><span>Vigencia {{y}} (K)</span><strong>{{cop(c.actual)}}</strong></div>
+   <div class="importe"><span>Vigencia futura (L)</span><strong>{{cop(c.futura)}}</strong></div>
+   <div class="big"><small>Valor total (J)</small>{{cop(c.total)}}</div>
+   <div class="importe" [class.pendiente]="c.diferencia"><span>Diferencia (T)</span><strong>{{cop(c.diferencia)}}</strong></div>
+   <small>K − costo directo − costo indirecto</small>
+   @if(c.alertas?.length){@for(a of c.alertas;track a){<p class="warn">{{a}}</p>}}
+   @if(c.errores?.length){<details class="errores" [open]="!edit"><summary>{{c.errores.length}} puntos por revisar</summary><ul>@for(err of c.errores;track err){<li>{{err}}</li>}</ul></details>}
+   @else if(c.total){<p class="ok"><i aria-hidden="true" class="pi pi-check-circle"></i> Distribución conciliada</p>}
+   @if(edit){
+    <button class="primary" (click)="guardar()" [disabled]="cargando"><i aria-hidden="true" class="pi pi-save"></i>Guardar borrador</button>
+    <small>El envío se realiza después de guardar.</small>
+   }@else{
+    @if(c.proyectada&&((enlace&&['BORRADOR','DEVUELTA'].includes(f.estado))||(coordina&&f.estado==='ENVIADA'))){<label class="check"><input type="checkbox" [(ngModel)]="proyeccion">Reconozco que el valor es provisional.</label>}
+    @if(enlace&&['BORRADOR','DEVUELTA'].includes(f.estado)){
+     <button class="primary" [disabled]="cargando||c.errores?.length||(c.proyectada&&!proyeccion)" (click)="accion('ENVIAR')">Enviar a revisión</button>
+     <button (click)="accion('ARCHIVAR')">Archivar borrador</button>}
+    @if(enlace&&f.estado==='ARCHIVADA'){<button (click)="accion('RESTAURAR')">Restaurar</button>}
+    @if(coordina&&['ENVIADA','PRIORIZADA'].includes(f.estado)){
+     <label>Nota de revisión<textarea rows="3" placeholder="Obligatoria para devolver" [(ngModel)]="nota"></textarea></label>
+     @if(f.estado==='ENVIADA'){<button class="primary" (click)="accion('PRIORIZAR')" [disabled]="cargando||c.errores?.length||(c.proyectada&&!proyeccion)">Priorizar para el proyecto</button>}
+     <button (click)="accion('DEVOLVER')" [disabled]="!nota.trim()||cargando">Devolver al enlace</button>
+    }
+   }
+  </section>
+ </div>
+ </div>
+ }
+ <footer>Gestor Integral de Contratación · Piloto 0.16.0 &nbsp; / &nbsp; Solo datos de prueba</footer>
+ </main></div>
+}@else{<main class="centro"><button (click)="salir()">Volver al ingreso</button></main>}

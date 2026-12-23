@@ -1,0 +1,19 @@
+# Ejemplo ficticio. Sustituir servidores, puertos, bases y roles en una copia externa.
+# El secreto se administra fuera del paquete mediante PGPASSFILE u otro método de libpq.
+[gestor_origen]
+host=bd-origen.entidad.test
+port=5432
+dbname=gestor_cnsc
+user=lector_respaldo
+sslmode=verify-full
+sslrootcert=/etc/gestor-cnsc/ca-bd.crt
+connect_timeout=15
+
+[gestor_ensayo]
+host=bd-pruebas.entidad.test
+port=5432
+dbname=gestor_ensayo_016
+user=propietario_ensayo
+sslmode=verify-full
+sslrootcert=/etc/gestor-cnsc/ca-bd.crt
+connect_timeout=15

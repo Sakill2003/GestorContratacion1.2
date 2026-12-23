@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="es">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>IA de este equipo · CNSC</title>
+ <link rel="stylesheet" href="consulta.css">
+</head>
+<body>
+ <main>
+  <div class="clave">CNSC · F-GC-003 · Numeral 4</div>
+  <h1>IA de este equipo</h1>
+  <p id="modelo"></p>
+  <p id="estado" role="status" aria-live="polite">Comprobando la consulta…</p>
+  <section id="revision" hidden>
+   <label for="texto">Información que recibirá el modelo</label>
+   <textarea id="texto" readonly rows="10" spellcheck="false"></textarea>
+   <label class="check"><input id="permiso" type="checkbox" autocomplete="off">Revisé el texto. Está libre de datos personales y reservados. Autorizo esta consulta al modelo de mi equipo.</label>
+   <button id="enviar" type="button" disabled>Generar propuesta</button>
+   <button id="cancelar" type="button" hidden>Cancelar</button>
+  </section>
+  <button type="button" id="cerrar">Cerrar</button>
+ </main>
+ <script src="configuracion.js"></script>
+ <script src="consulta.mjs" type="module"></script>
+</body>
+</html>

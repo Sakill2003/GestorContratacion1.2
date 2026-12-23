@@ -1,0 +1,15 @@
+body{width:390px;margin:0;background:#f4f7f9;color:#153850;font:14px/1.45 system-ui,sans-serif}
+main{padding:18px 20px}
+.clave{font-size:12px;font-weight:680;color:#00675d;letter-spacing:.07em}
+h1{margin:4px 0;font-size:21px}
+p{margin:8px 0 14px;overflow-wrap:anywhere}
+#modelo{font-size:13px}
+#estado{padding:10px 12px;background:#deeee9;color:#064f47;border-radius:8px}
+#estado.error{background:#fff0cc;color:#63360d}
+textarea{display:block;width:100%;box-sizing:border-box;padding:10px;margin-top:5px;resize:vertical;border:1px solid #afc5cc;border-radius:6px;font:13px/1.45 system-ui,sans-serif;color:#153850}
+.check{display:flex;gap:8px;margin:10px 0;align-items:start;font-size:13px}
+input{accent-color:#00675d;width:18px;height:18px;flex-shrink:0}
+button{margin-top:5px;padding:9px 14px;border-radius:7px;color:#153850;background:white;border:1px solid #afc5cc;font-weight:600;cursor:pointer}
+button:disabled{opacity:.6;cursor:default}
+#enviar{background:#00675d;color:#fff;border-color:#00675d}
+:focus-visible{outline:3px solid #1568a6;outline-offset:2px}

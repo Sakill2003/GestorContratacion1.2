@@ -1,0 +1,29 @@
+{
+  "manifest_version": 3,
+  "name": "CNSC · Consulta de hoja de vida en SIGEP II",
+  "description": "Asiste al operador de Talento Humano en la consulta individual de la hoja de vida con su sesión institucional.",
+  "version": "0.16.0",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage"
+  ],
+  "action": {
+    "default_title": "Habilitar esta pestaña de Gestionar hoja de vida"
+  },
+  "background": {
+    "service_worker": "operador.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://127.0.0.1/*"
+      ],
+      "js": [
+        "origen.js",
+        "gestor.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

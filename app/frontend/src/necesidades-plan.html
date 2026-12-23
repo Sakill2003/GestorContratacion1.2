@@ -1,0 +1,96 @@
+@if(datos){
+ @if(datos.puedeCargar){
+  <section class="panel">
+   <h2>Cargar o actualizar el plan {{app.y}}</h2>
+   <p class="muted">Excel de Planeación con la hoja Plan_Necesidades. La carga reemplaza las líneas del plan de {{app.y}} y conserva las prioridades y las líneas creadas a mano.</p>
+   <div class="actions">
+    <label>Archivo .xlsx<input type="file" accept=".xlsx" (change)="elegir($event)"></label>
+    <button (click)="cargar(false)" [disabled]="!archivo||app.cargando">Revisar archivo</button>
+   </div>
+   @if(previo){
+    <div class="revision">
+     <p><b>{{previo.filas}} necesidades</b> por {{app.cop(previo.total)}} · {{previo.sinValor}} sin valor.</p>
+     @if(previo.repetidos.length){<p class="falta">ID repetidos (se cargan y quedan con alerta): {{previo.repetidos.join(', ')}}</p>}
+     @if(previo.sinDependencia.length){<p class="falta">Dependencias no reconocidas, corríjalas antes de cargar: {{previo.sinDependencia.join(', ')}}</p>}
+     <button class="primary" (click)="cargar(true)" [disabled]="app.cargando||previo.sinDependencia.length">Cargar al sistema</button>
+    </div>
+   }
+   @if(datos.cargas.length){<small>Última carga: {{datos.cargas[0].archivo}} · {{datos.cargas[0].filas}} líneas · {{datos.cargas[0].autor}} · {{datos.cargas[0].instante|date:'dd/MM/yyyy HH:mm'}}</small>}
+  </section>
+ }
+
+ @if(nueva){
+  <section class="panel">
+   <h2>Crear una necesidad que no está en el plan</h2>
+   <form (ngSubmit)="guardarNueva()" class="grid dos">
+    @if(!app.enlace){<label>Dependencia<select name="area" [(ngModel)]="nueva.area" required><option value="">Seleccione…</option>@for(a of app.areas;track a.codigo){<option [value]="a.codigo">{{a.nombre}}</option>}</select></label>}
+    <label>ID de necesidad (opcional)<input name="idNecesidad" [(ngModel)]="nueva.idNecesidad"></label>
+    <label>ID PAA (opcional)<input name="idPaa" [(ngModel)]="nueva.idPaa"></label>
+    <label class="ancho">Objeto<textarea name="objeto" rows="3" [(ngModel)]="nueva.objeto" required minlength="15"></textarea></label>
+    <label>Valor mensual<input name="mensual" inputmode="numeric" [(ngModel)]="nueva.mensual"></label>
+    <label>Duración en meses<input name="duracion" inputmode="decimal" [(ngModel)]="nueva.duracion"></label>
+    <label>Valor total (vacío = mensual × duración)<input name="total" inputmode="numeric" [(ngModel)]="nueva.total"></label>
+    <label>Modalidad<input name="modalidad" [(ngModel)]="nueva.modalidad"></label>
+    <label>Categoría y nivel<input name="categoria" [(ngModel)]="nueva.categoria" placeholder="Prof B"></label>
+    <label>Cédula del contratista (ID)<input name="cedula" inputmode="numeric" [(ngModel)]="nueva.cedula" (blur)="buscarCedula(nueva.cedula,nueva)" placeholder="Número de cédula"></label>
+    <label>Contratista (se autocompleta por cédula)<input name="contratista" [(ngModel)]="nueva.contratista"></label>
+    <div class="actions"><button type="button" (click)="nueva=null">Cancelar</button><button type="submit" class="primary" [disabled]="app.cargando">Crear necesidad</button></div>
+   </form>
+  </section>
+ }
+
+ <section class="panel">
+  <div class="filters">
+   <label class="buscar">Buscar<input type="search" [(ngModel)]="q" placeholder="ID, objeto, contratista o concepto"></label>
+   @if(!app.enlace){<label>Dependencia<select [(ngModel)]="ambito"><option value="">Todas</option>@for(a of app.areas;track a.codigo){<option [value]="a.codigo">{{a.nombre}}</option>}</select></label>}
+   <label>Prioridad<select [(ngModel)]="prioridad"><option value="">Todas</option><option value="ALTA">Alta</option><option value="MEDIA">Media</option><option value="BAJA">Baja</option><option value="SIN">Sin asignar</option></select></label>
+   <label class="check"><input type="checkbox" [(ngModel)]="soloAlertas">Solo con alertas ({{conAlertas}})</label>
+   @if(datos.puedeEditar){<button (click)="priorizarPredictiva()" [disabled]="app.cargando">Aplicar prioridad predictiva</button> <button (click)="abrirNueva()">No está en el plan: crear</button>}
+  </div>
+  <p><b>{{lineas.length}}</b> necesidades · {{app.cop(suma)}}</p>
+  <p-table [value]="lineas" [paginator]="lineas.length>25" [rows]="25" [tableStyle]="{'min-width':'42rem','width':'100%'}">
+   <ng-template #header><tr><th>ID</th><th>Objeto</th><th class="money">Valor total</th><th>Prioridad</th></tr></ng-template>
+   <ng-template #body let-l>
+    <tr>
+     <td><b>{{l.idNecesidad}}</b><small>PAA {{l.idPaa||'—'}}</small></td>
+     <td>
+      <button class="link" (click)="detalle=detalle===l.id?null:l.id">{{l.objeto||'Sin objeto'}}</button>
+      @if(!app.enlace){<small>{{l.dependencia}}</small>}
+      @for(a of l.alertas;track a){<span class="alerta">{{a}}</span>}
+      @if(detalle===l.id){
+       <dl>
+        <div><dt>Plazo</dt><dd>{{l.duracion||'—'}} {{l.intervalo||''}} · inicia mes {{l.mes||'—'}}</dd></div>
+        <div><dt>Valor mensual</dt><dd>{{l.mensual?app.cop(l.mensual):'—'}}</dd></div>
+        <div><dt>Vigencia actual / futura</dt><dd>{{app.cop(l.actual)}} / {{app.cop(l.futura)}}</dd></div>
+        <div><dt>Saldo por solicitar</dt><dd>{{l.saldo!=null?app.cop(l.saldo):'—'}}</dd></div>
+        <div><dt>Modalidad</dt><dd>{{l.modalidad||'—'}} {{l.codigoModalidad||''}}</dd></div>
+        <div><dt>Categoría</dt><dd>{{l.categoria||'—'}}</dd></div>
+        <div><dt>Contratista actual</dt><dd>{{l.contratista||'—'}}</dd></div>
+        <div><dt>Cédula del contratista</dt><dd>{{l.cedula||'Sin registrar'}}</dd></div>
+        <div><dt>Concepto</dt><dd>{{l.concepto||'—'}}</dd></div>
+        <div><dt>Proyecto</dt><dd>{{l.proyecto||'—'}}</dd></div>
+        <div><dt>Actividad</dt><dd>{{l.actividad||'—'}}</dd></div>
+       </dl>
+       @if(datos.puedeEditar){
+        <div class="grid dos" style="margin:.6rem 0">
+         <label>Cédula (ID del contratista)<input inputmode="numeric" [(ngModel)]="l.cedula" (blur)="buscarCedula(l.cedula,l)" placeholder="Número de cédula"></label>
+         <label>Nombre completo del contratista<input [(ngModel)]="l.contratista"></label>
+         <div class="actions ancho"><button type="button" (click)="guardarContratista(l)" [disabled]="app.cargando">Guardar cédula y contratista</button></div>
+        </div>
+       }
+       @if(app.enlace){<button class="primary" (click)="estudio(l)">Estudio previo</button> <button (click)="cdp(l)">Solicitud de CDP</button> <button (click)="evaluacion(l)">Evaluación de experiencia</button>}
+      }
+     </td>
+     <td class="money">{{app.cop(l.total)}}</td>
+     <td>
+      <select [attr.aria-label]="'Prioridad de '+l.idNecesidad" [ngModel]="l.prioridad||''" (ngModelChange)="priorizar(l,$event)" [disabled]="!datos.puedeEditar||app.cargando">
+       <option value="">Sin asignar</option><option value="ALTA">Alta</option><option value="MEDIA">Media</option><option value="BAJA">Baja</option>
+      </select>
+      @if(!l.prioridad&&l.prioridadSugerida){<small class="muted">Sugerida: {{l.prioridadSugerida}}</small>}
+     </td>
+    </tr>
+   </ng-template>
+   <ng-template #emptymessage><tr><td colspan="4">{{datos.lineas.length?'Ninguna necesidad coincide con los filtros.':'Planeación aún no ha cargado el plan de '+app.y+'.'}}</td></tr></ng-template>
+  </p-table>
+ </section>
+}

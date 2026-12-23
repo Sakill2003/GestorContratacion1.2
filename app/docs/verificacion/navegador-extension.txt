@@ -1,0 +1,17 @@
+✔ MV3 de IA por equipo con página ficticia, autorización real y modelo simulado (4048.682791ms)
+ℹ Chromium 159.0.8154.113
+ℹ Propuesta disponible en el Gestor. Revísela y confirme su procedencia antes de incorporarla.
+✔ Manifest V3 en Chromium con http://127.0.0.1:18763 (4560.904458ms)
+ℹ Versión de Chromium 159.0.8154.113
+✔ Manifest V3 en Chromium con https://gestion.entidad.test (4452.603834ms)
+ℹ Versión de Chromium 159.0.8154.113
+✔ Manifest V3 en Chromium con https://gestion.entidad.test:9443 (4501.20825ms)
+ℹ Versión de Chromium 159.0.8154.113
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 17969.100375

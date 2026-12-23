@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "CNSC · IA de este equipo",
+  "version": "0.16.0",
+  "description": "Propone el numeral 4 de un estudio con un modelo del equipo. Cada consulta requiere revisión y autorización.",
+  "action": {
+    "default_title": "Revisar consulta del estudio",
+    "default_popup": "consulta.html"
+  },
+  "permissions": [],
+  "host_permissions": [],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'none'; connect-src 'none'; base-uri 'none'"
+  }
+}

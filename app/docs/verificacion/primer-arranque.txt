@@ -1,0 +1,13 @@
+PostgreSQL 16 · UTF8 · esquema vacío para primera instalación.
+HTTP 503 · carga inicial en curso. Se repetirá la comprobación.
+HTTP 200 · /api/csrf · servicio local operativo.
+HTTP 200 · /api/csrf · origen HTTPS y atributos de sesión verificados.
+Gestor 0.16.0 · interfaz Angular, SNIES, migraciones y controlador JDBC incluidos.
+Fuentes verificadas · cuatro originales de 2026 y uno de 2027.
+IA sin proveedor automático. Queda disponible el intercambio manual supervisado.
+PostgreSQL 16 · UTF8 · esquema del Gestor existente.
+ migraciones | version | cuentas | necesidades | dependencias | originales | salarios | controles 
+-------------+---------+---------+-------------+--------------+------------+----------+-----------
+          14 |      14 |       1 |           0 |           12 |          5 |        0 |         0
+(1 row)
+

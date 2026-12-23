@@ -1,0 +1,1143 @@
+{
+  "vigencia": 2026,
+  "actos": [
+    {
+      "tipo": "LEY",
+      "numero": "2559",
+      "fecha": "2025-12-22",
+      "archivo": "ley.pdf",
+      "url": "https://sidn.ramajudicial.gov.co/SIDN/NORMATIVA/TEXTOS_COMPLETOS/7_LEYES/LEYES%202025/Ley%202559%20de%202025.pdf",
+      "sha256": "6d58ac6c1ada3e75d55c7af27a6bc33f5fa3ead0780ff79756902fdf2c15da16",
+      "partidas": [
+        {
+          "clase": "INGRESO",
+          "codigo": "31011",
+          "nombre": "Ingresos corrientes",
+          "recurso": "PROPIOS",
+          "valor": 127618365000,
+          "pagina": "3",
+          "padre": ""
+        },
+        {
+          "clase": "INGRESO",
+          "codigo": "31012",
+          "nombre": "Recursos de capital",
+          "recurso": "PROPIOS",
+          "valor": 20424428000,
+          "pagina": "3",
+          "padre": ""
+        },
+        {
+          "clase": "INGRESO",
+          "codigo": "APORTE-NACION",
+          "nombre": "Aporte nacional para funcionamiento según el artículo 2",
+          "recurso": "NACION",
+          "valor": 6826256000,
+          "pagina": "11",
+          "padre": ""
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A",
+          "nombre": "Presupuesto de funcionamiento",
+          "recurso": "NACION",
+          "valor": 6826256000,
+          "pagina": "11",
+          "padre": ""
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A",
+          "nombre": "Presupuesto de funcionamiento",
+          "recurso": "PROPIOS",
+          "valor": 31606418000,
+          "pagina": "11",
+          "padre": ""
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "C-0504-1000",
+          "nombre": "Administración y vigilancia de las carreras administrativas de los servidores públicos · Intersubsectorial Gobierno",
+          "recurso": "PROPIOS",
+          "valor": 103041041369,
+          "pagina": "11",
+          "padre": ""
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "C-0599-1000",
+          "nombre": "Fortalecimiento y apoyo a la gestión institucional del sector empleo · Intersubsectorial Gobierno",
+          "recurso": "PROPIOS",
+          "valor": 13395333631,
+          "pagina": "11",
+          "padre": ""
+        }
+      ]
+    },
+    {
+      "tipo": "DECRETO",
+      "numero": "1477",
+      "fecha": "2025-12-30",
+      "archivo": "decreto.pdf",
+      "url": "https://dapre.presidencia.gov.co/normativa/normativa/DECRETO%201477%20DEL%2030%20DE%20DICIEMBRE%20DE%202025.pdf",
+      "sha256": "879456850639dfe7ba1aae64eb250ef3d455cb994b9638ef616c06250803570d",
+      "partidas": [
+        {
+          "clase": "INGRESO",
+          "codigo": "31011",
+          "nombre": "Ingresos corrientes",
+          "recurso": "PROPIOS",
+          "valor": 127618365000,
+          "pagina": "6",
+          "padre": "31011|PROPIOS"
+        },
+        {
+          "clase": "INGRESO",
+          "codigo": "31012",
+          "nombre": "Recursos de capital",
+          "recurso": "PROPIOS",
+          "valor": 20424428000,
+          "pagina": "6",
+          "padre": "31012|PROPIOS"
+        },
+        {
+          "clase": "INGRESO",
+          "codigo": "APORTE-NACION",
+          "nombre": "Aporte nacional para funcionamiento según el artículo 2",
+          "recurso": "NACION",
+          "valor": 6826256000,
+          "pagina": "42",
+          "padre": "APORTE-NACION|NACION"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-01-01-01",
+          "nombre": "Salario",
+          "recurso": "10",
+          "valor": 6826256000,
+          "pagina": "437",
+          "padre": "A|NACION"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-01-01-01",
+          "nombre": "Salario",
+          "recurso": "20",
+          "valor": 10558905000,
+          "pagina": "437",
+          "padre": "A|PROPIOS"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-01-01-02",
+          "nombre": "Contribuciones inherentes a la nómina",
+          "recurso": "20",
+          "valor": 6192763000,
+          "pagina": "437",
+          "padre": "A|PROPIOS"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-01-01-03",
+          "nombre": "Remuneraciones no constitutivas de factor salarial",
+          "recurso": "20",
+          "valor": 1305595000,
+          "pagina": "437",
+          "padre": "A|PROPIOS"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-01-01-04",
+          "nombre": "Otros gastos de personal, distribución previo concepto DGPPN",
+          "recurso": "20",
+          "valor": 1597522000,
+          "pagina": "437",
+          "padre": "A|PROPIOS"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-02",
+          "nombre": "Adquisición de bienes y servicios",
+          "recurso": "20",
+          "valor": 9322225000,
+          "pagina": "437",
+          "padre": "A|PROPIOS"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-03-03-01-999",
+          "nombre": "Otras transferencias, distribución previo concepto DGPPN",
+          "recurso": "20",
+          "valor": 1978210000,
+          "pagina": "437",
+          "padre": "A|PROPIOS"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-03-04-02-012",
+          "nombre": "Incapacidades y licencias de maternidad y paternidad (no de pensiones)",
+          "recurso": "20",
+          "valor": 44518000,
+          "pagina": "437",
+          "padre": "A|PROPIOS"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-03-10",
+          "nombre": "Sentencias y conciliaciones",
+          "recurso": "20",
+          "valor": 216455000,
+          "pagina": "437",
+          "padre": "A|PROPIOS"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-08-01",
+          "nombre": "Impuestos",
+          "recurso": "20",
+          "valor": 81915000,
+          "pagina": "437",
+          "padre": "A|PROPIOS"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-08-04-01",
+          "nombre": "Cuota de fiscalización y auditaje",
+          "recurso": "20",
+          "valor": 281614000,
+          "pagina": "437",
+          "padre": "A|PROPIOS"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-08-04-04",
+          "nombre": "Contribución de valorización municipal",
+          "recurso": "20",
+          "valor": 26696000,
+          "pagina": "437",
+          "padre": "A|PROPIOS"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "C-0504-1000-6-20306D",
+          "nombre": "Desarrollo integral de la carrera administrativa nacional",
+          "recurso": "20",
+          "valor": 82616613369,
+          "pagina": "438",
+          "padre": "C-0504-1000|PROPIOS"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "C-0504-1000-6-20306D",
+          "nombre": "Desarrollo integral de la carrera administrativa nacional",
+          "recurso": "21",
+          "valor": 20424428000,
+          "pagina": "438",
+          "padre": "C-0504-1000|PROPIOS"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "C-0599-1000-3-53105B",
+          "nombre": "Fortalecimiento de las capacidades institucionales para la mejora de la gestión integral de la CNSC - Comisión Nacional",
+          "recurso": "20",
+          "valor": 13395333631,
+          "pagina": "438",
+          "padre": "C-0599-1000|PROPIOS"
+        }
+      ]
+    },
+    {
+      "tipo": "ADOPCION",
+      "numero": "14499",
+      "fecha": "2025-12-31",
+      "archivo": "adopcion.pdf",
+      "url": "https://www.cnsc.gov.co/sites/default/files/documentos/resolucion_14499-_del_31_de_diciembre_de_2025.pdf",
+      "sha256": "17f7d54c5ed7dad43c4fc612223ca0b44c6292dabdf5214493e594180c995867",
+      "partidas": [
+        {
+          "clase": "INGRESO",
+          "codigo": "31011",
+          "nombre": "Ingresos corrientes",
+          "recurso": "PROPIOS",
+          "valor": 127618365000,
+          "pagina": "2",
+          "padre": "31011|PROPIOS"
+        },
+        {
+          "clase": "INGRESO",
+          "codigo": "31012",
+          "nombre": "Recursos de capital",
+          "recurso": "PROPIOS",
+          "valor": 20424428000,
+          "pagina": "2",
+          "padre": "31012|PROPIOS"
+        },
+        {
+          "clase": "INGRESO",
+          "codigo": "APORTE-NACION",
+          "nombre": "Aportes de la Nación",
+          "recurso": "NACION",
+          "valor": 6826256000,
+          "pagina": "2",
+          "padre": "APORTE-NACION|NACION"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-01-01-01",
+          "nombre": "Salario",
+          "recurso": "10",
+          "valor": 6826256000,
+          "pagina": "2",
+          "padre": "A-01-01-01|10"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-01-01-01",
+          "nombre": "Salario",
+          "recurso": "20",
+          "valor": 10558905000,
+          "pagina": "2",
+          "padre": "A-01-01-01|20"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-01-01-02",
+          "nombre": "Contribuciones inherentes a la nómina",
+          "recurso": "20",
+          "valor": 6192763000,
+          "pagina": "2",
+          "padre": "A-01-01-02|20"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-01-01-03",
+          "nombre": "Remuneraciones no constitutivas de factor salarial",
+          "recurso": "20",
+          "valor": 1305595000,
+          "pagina": "2",
+          "padre": "A-01-01-03|20"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-01-01-04",
+          "nombre": "Otros gastos de personal, distribución previo concepto DGPPN",
+          "recurso": "20",
+          "valor": 1597522000,
+          "pagina": "2",
+          "padre": "A-01-01-04|20"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-02",
+          "nombre": "Adquisición de bienes y servicios",
+          "recurso": "20",
+          "valor": 9322225000,
+          "pagina": "2",
+          "padre": "A-02|20"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-03-03-01-999",
+          "nombre": "Otras transferencias, distribución previo concepto DGPPN",
+          "recurso": "20",
+          "valor": 1978210000,
+          "pagina": "3",
+          "padre": "A-03-03-01-999|20"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-03-04-02-012",
+          "nombre": "Incapacidades y licencias de maternidad (no de pensiones)",
+          "recurso": "20",
+          "valor": 44518000,
+          "pagina": "3",
+          "padre": "A-03-04-02-012|20"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-03-10",
+          "nombre": "Sentencias y conciliaciones",
+          "recurso": "20",
+          "valor": 216455000,
+          "pagina": "3",
+          "padre": "A-03-10|20"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-08-01",
+          "nombre": "Impuestos",
+          "recurso": "20",
+          "valor": 81915000,
+          "pagina": "3",
+          "padre": "A-08-01|20"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-08-04-01",
+          "nombre": "Cuota de fiscalización y auditaje",
+          "recurso": "20",
+          "valor": 281614000,
+          "pagina": "3",
+          "padre": "A-08-04-01|20"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-08-04-04",
+          "nombre": "Contribución de valorización municipal",
+          "recurso": "20",
+          "valor": 26696000,
+          "pagina": "3",
+          "padre": "A-08-04-04|20"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "C-0504-1000-6-20306D",
+          "nombre": "Desarrollo integral de la carrera administrativa nacional",
+          "recurso": "20",
+          "valor": 82616613369,
+          "pagina": "3",
+          "padre": "C-0504-1000-6-20306D|20"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "C-0504-1000-6-20306D",
+          "nombre": "Desarrollo integral de la carrera administrativa nacional",
+          "recurso": "21",
+          "valor": 20424428000,
+          "pagina": "3",
+          "padre": "C-0504-1000-6-20306D|21"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "C-0599-1000-3-53105B",
+          "nombre": "Fortalecimiento de las capacidades institucionales para la mejora de la gestión integral de la CNSC - Comisión Nacional",
+          "recurso": "20",
+          "valor": 13395333631,
+          "pagina": "3",
+          "padre": "C-0599-1000-3-53105B|20"
+        }
+      ]
+    },
+    {
+      "tipo": "DESAGREGACION",
+      "numero": "015",
+      "fecha": "2026-01-02",
+      "archivo": "desagregacion.pdf",
+      "url": "https://www.cnsc.gov.co/sites/default/files/documentos/res-015-del-2ene2026_desagregacionppto_2026.pdf",
+      "sha256": "984b15fec16a43e962779e4f0efb1fae6b6d332abec6be901de92223cfae027b",
+      "partidas": [
+        {
+          "clase": "INGRESO",
+          "codigo": "APORTE-NACION",
+          "nombre": "Aportes recursos Nación",
+          "recurso": "NACION",
+          "valor": 6826256000,
+          "pagina": "2",
+          "padre": "APORTE-NACION|NACION"
+        },
+        {
+          "clase": "INGRESO",
+          "codigo": "3-1-01-1-02-2-78",
+          "nombre": "ACREDITACION PARA PROCESOS DE SELECCIÓN",
+          "recurso": "PROPIOS",
+          "valor": 60009066,
+          "pagina": "2",
+          "padre": "31011|PROPIOS"
+        },
+        {
+          "clase": "INGRESO",
+          "codigo": "3-1-01-1-02-3-01-05",
+          "nombre": "SANCIONES ADMINISTRATIVAS",
+          "recurso": "PROPIOS",
+          "valor": 110000000,
+          "pagina": "2",
+          "padre": "31011|PROPIOS"
+        },
+        {
+          "clase": "INGRESO",
+          "codigo": "3-1-01-1-02-3-02-02",
+          "nombre": "FINANCIEROS",
+          "recurso": "PROPIOS",
+          "valor": 124007693,
+          "pagina": "2",
+          "padre": "31011|PROPIOS"
+        },
+        {
+          "clase": "INGRESO",
+          "codigo": "3-1-01-1-02-5-01-08-5-1",
+          "nombre": "SERVICIOS DE EMPLEO",
+          "recurso": "PROPIOS",
+          "valor": 76721454731,
+          "pagina": "3",
+          "padre": "31011|PROPIOS"
+        },
+        {
+          "clase": "INGRESO",
+          "codigo": "3-1-01-1-02-5-01-09-1-2",
+          "nombre": "SERVICIOS DE ADMINISTRACIÓN PÚBLICA PRESTADOS A LA COMUNIDAD EN GENERAL",
+          "recurso": "PROPIOS",
+          "valor": 50602893510,
+          "pagina": "3",
+          "padre": "31011|PROPIOS"
+        },
+        {
+          "clase": "INGRESO",
+          "codigo": "3-1-01-02-05-1-02-01",
+          "nombre": "INTERESES SOBRE DEPOSITOS EN INSTITUCIONES FINANCIERAS",
+          "recurso": "PROPIOS",
+          "valor": 103000935,
+          "pagina": "3",
+          "padre": "31012|PROPIOS"
+        },
+        {
+          "clase": "INGRESO",
+          "codigo": "3-1-01-2-10",
+          "nombre": "RECURSOS DEL BALANCE",
+          "recurso": "PROPIOS",
+          "valor": 20321427065,
+          "pagina": "3",
+          "padre": "31012|PROPIOS"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-01-01-01-001-001",
+          "nombre": "SUELDO BÁSICO",
+          "recurso": "10",
+          "valor": 6826256000,
+          "pagina": "3",
+          "padre": "A-01-01-01|10"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-01-01-01-001-001",
+          "nombre": "SUELDO BÁSICO",
+          "recurso": "20",
+          "valor": 6057145309,
+          "pagina": "3",
+          "padre": "A-01-01-01|20"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-01-01-01-001-002",
+          "nombre": "GASTOS DE REPRESENTACIÓN",
+          "recurso": "20",
+          "valor": 495079488,
+          "pagina": "3",
+          "padre": "A-01-01-01|20"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-01-01-01-001-003",
+          "nombre": "PRIMA TÉCNICA SALARIAL",
+          "recurso": "20",
+          "valor": 779648631,
+          "pagina": "3",
+          "padre": "A-01-01-01|20"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-01-01-01-001-004",
+          "nombre": "SUBSIDIO DE ALIMENTACIÓN",
+          "recurso": "20",
+          "valor": 11539260,
+          "pagina": "3",
+          "padre": "A-01-01-01|20"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-01-01-01-001-005",
+          "nombre": "AUXILIO DE TRANSPORTE",
+          "recurso": "20",
+          "valor": 26902260,
+          "pagina": "3",
+          "padre": "A-01-01-01|20"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-01-01-01-001-006",
+          "nombre": "PRIMA DE SERVICIO",
+          "recurso": "20",
+          "valor": 826677570,
+          "pagina": "3",
+          "padre": "A-01-01-01|20"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-01-01-01-001-007",
+          "nombre": "BONIFICACIÓN POR SERVICIOS PRESTADOS",
+          "recurso": "20",
+          "valor": 532121923,
+          "pagina": "3",
+          "padre": "A-01-01-01|20"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-01-01-01-001-008",
+          "nombre": "HORAS EXTRAS, DOMINICALES, FESTIVOS Y RECARGOS",
+          "recurso": "20",
+          "valor": 55226661,
+          "pagina": "3",
+          "padre": "A-01-01-01|20"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-01-01-01-001-009",
+          "nombre": "PRIMA DE NAVIDAD",
+          "recurso": "20",
+          "valor": 699062595,
+          "pagina": "3",
+          "padre": "A-01-01-01|20"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-01-01-01-001-010",
+          "nombre": "PRIMA DE VACACIONES",
+          "recurso": "20",
+          "valor": 1072062200,
+          "pagina": "3",
+          "padre": "A-01-01-01|20"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-01-01-01-001-012",
+          "nombre": "AUXILIO DE CONECTIVIDAD DIGITAL",
+          "recurso": "20",
+          "valor": 3439103,
+          "pagina": "3",
+          "padre": "A-01-01-01|20"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-01-01-02-001",
+          "nombre": "APORTES A LA SEGURIDAD SOCIAL EN PENSIONES",
+          "recurso": "20",
+          "valor": 1768535431,
+          "pagina": "3",
+          "padre": "A-01-01-02|20"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-01-01-02-002",
+          "nombre": "APORTES A LA SEGURIDAD SOCIAL EN SALUD",
+          "recurso": "20",
+          "valor": 1244994213,
+          "pagina": "3",
+          "padre": "A-01-01-02|20"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-01-01-02-003",
+          "nombre": "AUXILIO DE CESANTÍAS",
+          "recurso": "20",
+          "valor": 1319189096,
+          "pagina": "4",
+          "padre": "A-01-01-02|20"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-01-01-02-004",
+          "nombre": "APORTES A CAJAS DE COMPENSACIÓN FAMILIAR",
+          "recurso": "20",
+          "valor": 792230269,
+          "pagina": "4",
+          "padre": "A-01-01-02|20"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-01-01-02-005",
+          "nombre": "APORTES GENERALES AL SISTEMA DE RIESGOS LABORALES",
+          "recurso": "20",
+          "valor": 77526130,
+          "pagina": "4",
+          "padre": "A-01-01-02|20"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-01-01-02-006",
+          "nombre": "APORTES AL ICBF",
+          "recurso": "20",
+          "valor": 594172719,
+          "pagina": "4",
+          "padre": "A-01-01-02|20"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-01-01-02-007",
+          "nombre": "APORTES AL SENA",
+          "recurso": "20",
+          "valor": 396115142,
+          "pagina": "4",
+          "padre": "A-01-01-02|20"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-01-01-03-001-001",
+          "nombre": "VACACIONES",
+          "recurso": "20",
+          "valor": 299964960,
+          "pagina": "4",
+          "padre": "A-01-01-03|20"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-01-01-03-001-002",
+          "nombre": "INDEMNIZACIÓN POR VACACIONES",
+          "recurso": "20",
+          "valor": 556686817,
+          "pagina": "4",
+          "padre": "A-01-01-03|20"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-01-01-03-001-003",
+          "nombre": "BONIFICACIÓN ESPECIAL DE RECREACIÓN",
+          "recurso": "20",
+          "valor": 90615675,
+          "pagina": "4",
+          "padre": "A-01-01-03|20"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-01-01-03-007",
+          "nombre": "PRIMA DE DIRECCIÓN",
+          "recurso": "20",
+          "valor": 2785948,
+          "pagina": "4",
+          "padre": "A-01-01-03|20"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-01-01-03-016",
+          "nombre": "PRIMA DE COORDINACIÓN",
+          "recurso": "20",
+          "valor": 140106110,
+          "pagina": "4",
+          "padre": "A-01-01-03|20"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-01-01-03-030",
+          "nombre": "BONIFICACIÓN DE DIRECCIÓN",
+          "recurso": "20",
+          "valor": 215435490,
+          "pagina": "4",
+          "padre": "A-01-01-03|20"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-01-01-04-001",
+          "nombre": "OTROS GASTOS DE PERSONAL",
+          "recurso": "20",
+          "valor": 1597522000,
+          "pagina": "4",
+          "padre": "A-01-01-04|20"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-02-01-01-003-008",
+          "nombre": "MUEBLES, INSTRUMENTOS MUSICALES, ARTÍCULOS DE DEPORTE Y ANTIGÜEDADES",
+          "recurso": "20",
+          "valor": 27196320,
+          "pagina": "4",
+          "padre": "A-02|20"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-02-01-01-004-005",
+          "nombre": "MAQUINARIA DE OFICINA, CONTABILIDAD E INFORMÁTICA",
+          "recurso": "20",
+          "valor": 20000000,
+          "pagina": "4",
+          "padre": "A-02|20"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-02-01-01-004-009",
+          "nombre": "EQUIPO DE TRANSPORTE",
+          "recurso": "20",
+          "valor": 467009707,
+          "pagina": "4",
+          "padre": "A-02|20"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-02-02-01-002-007",
+          "nombre": "ARTÍCULOS TEXTILES (EXCEPTO PRENDAS DE VESTIR)",
+          "recurso": "20",
+          "valor": 2920000,
+          "pagina": "4",
+          "padre": "A-02|20"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-02-02-01-002-008",
+          "nombre": "DOTACIÓN (PRENDAS DE VESTIR Y CALZADO)",
+          "recurso": "20",
+          "valor": 17500500,
+          "pagina": "4",
+          "padre": "A-02|20"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-02-02-01-003-002",
+          "nombre": "PASTA O PULPA, PAPEL Y PRODUCTOS DE PAPEL; IMPRESOS Y ARTÍCULOS SIMILARES",
+          "recurso": "20",
+          "valor": 41553000,
+          "pagina": "4",
+          "padre": "A-02|20"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-02-02-01-003-003",
+          "nombre": "PRODUCTOS DE HORNOS DE COQUE; PRODUCTOS DE REFINACIÓN DE PETRÓLEO Y COMBUSTIBLE NUCLEAR",
+          "recurso": "20",
+          "valor": 37296000,
+          "pagina": "5",
+          "padre": "A-02|20"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-02-02-01-004-007",
+          "nombre": "EQUIPO Y APARATOS DE RADIO, TELEVISIÓN Y COMUNICACIONES",
+          "recurso": "20",
+          "valor": 1361014900,
+          "pagina": "5",
+          "padre": "A-02|20"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-02-02-02-005-004",
+          "nombre": "SERVICIOS DE CONSTRUCCIÓN",
+          "recurso": "20",
+          "valor": 30000000,
+          "pagina": "5",
+          "padre": "A-02|20"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-02-02-02-006-003",
+          "nombre": "ALOJAMIENTO; SERVICIOS DE SUMINISTROS DE COMIDAS Y BEBIDAS",
+          "recurso": "20",
+          "valor": 64859831,
+          "pagina": "5",
+          "padre": "A-02|20"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-02-02-02-006-004",
+          "nombre": "SERVICIOS DE TRANSPORTE DE PASAJEROS",
+          "recurso": "20",
+          "valor": 81900000,
+          "pagina": "5",
+          "padre": "A-02|20"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-02-02-02-006-005",
+          "nombre": "SERVICIOS DE TRANSPORTE DE CARGA",
+          "recurso": "20",
+          "valor": 5000000,
+          "pagina": "5",
+          "padre": "A-02|20"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-02-02-02-006-008",
+          "nombre": "SERVICIOS POSTALES Y DE MENSAJERÍA",
+          "recurso": "20",
+          "valor": 289900904,
+          "pagina": "5",
+          "padre": "A-02|20"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-02-02-02-006-009",
+          "nombre": "SERVICIOS DE DISTRIBUCIÓN DE ELECTRICIDAD, GAS Y AGUA (POR CUENTA PROPIA)",
+          "recurso": "20",
+          "valor": 210000000,
+          "pagina": "5",
+          "padre": "A-02|20"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-02-02-02-007-001",
+          "nombre": "SERVICIOS FINANCIEROS Y SERVICIOS CONEXOS",
+          "recurso": "20",
+          "valor": 400167300,
+          "pagina": "5",
+          "padre": "A-02|20"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-02-02-02-007-002",
+          "nombre": "SERVICIOS INMOBILIARIOS",
+          "recurso": "20",
+          "valor": 2388579162,
+          "pagina": "5",
+          "padre": "A-02|20"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-02-02-02-007-003",
+          "nombre": "SERVICIOS DE ARRENDAMIENTO O ALQUILER SIN OPERARIO",
+          "recurso": "20",
+          "valor": 20000000,
+          "pagina": "5",
+          "padre": "A-02|20"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-02-02-02-008-002",
+          "nombre": "SERVICIOS JURÍDICOS Y CONTABLES",
+          "recurso": "20",
+          "valor": 7500000,
+          "pagina": "5",
+          "padre": "A-02|20"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-02-02-02-008-003",
+          "nombre": "OTROS SERVICIOS PROFESIONALES, CIENTÍFICOS Y TÉCNICOS",
+          "recurso": "20",
+          "valor": 1179902454,
+          "pagina": "5",
+          "padre": "A-02|20"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-02-02-02-008-004",
+          "nombre": "SERVICIOS DE TELECOMUNICACIONES, TRANSMISIÓN Y SUMINISTRO DE INFORMACIÓN",
+          "recurso": "20",
+          "valor": 348612295,
+          "pagina": "5",
+          "padre": "A-02|20"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-02-02-02-008-005",
+          "nombre": "SERVICIOS DE SOPORTE",
+          "recurso": "20",
+          "valor": 872143518,
+          "pagina": "5",
+          "padre": "A-02|20"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-02-02-02-008-007",
+          "nombre": "SERVICIOS DE MANTENIMIENTO, REPARACIÓN E INSTALACIÓN (EXCEPTO SERVICIOS DE CONSTRUCCIÓN)",
+          "recurso": "20",
+          "valor": 489448629,
+          "pagina": "5",
+          "padre": "A-02|20"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-02-02-02-009-002",
+          "nombre": "SERVICIOS DE EDUCACIÓN",
+          "recurso": "20",
+          "valor": 229370090,
+          "pagina": "5",
+          "padre": "A-02|20"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-02-02-02-009-003",
+          "nombre": "SERVICIOS PARA EL CUIDADO DE LA SALUD HUMANA Y SERVICIOS SOCIALES",
+          "recurso": "20",
+          "valor": 30066900,
+          "pagina": "5",
+          "padre": "A-02|20"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-02-02-02-009-004",
+          "nombre": "SERVICIOS DE ALCANTARILLADO, RECOLECCIÓN, TRATAMIENTO Y DISPOSICIÓN DE DESECHOS Y OTROS SERVICIOS DE SANEAMIENTO AMBIENTAL",
+          "recurso": "20",
+          "valor": 12432000,
+          "pagina": "6",
+          "padre": "A-02|20"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-02-02-02-009-006",
+          "nombre": "SERVICIOS RECREATIVOS, CULTURALES Y DEPORTIVOS",
+          "recurso": "20",
+          "valor": 490000000,
+          "pagina": "6",
+          "padre": "A-02|20"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-02-02-02-010",
+          "nombre": "VIÁTICOS DE LOS FUNCIONARIOS EN COMISIÓN",
+          "recurso": "20",
+          "valor": 197851490,
+          "pagina": "6",
+          "padre": "A-02|20"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-03-03-01-999",
+          "nombre": "OTRAS TRANSFERENCIAS - PREVIO CONCEPTO DGPPN",
+          "recurso": "20",
+          "valor": 1978210000,
+          "pagina": "6",
+          "padre": "A-03-03-01-999|20"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-03-04-02-012-001",
+          "nombre": "INCAPACIDADES (NO DE PENSIONES)",
+          "recurso": "20",
+          "valor": 22518000,
+          "pagina": "6",
+          "padre": "A-03-04-02-012|20"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-03-04-02-012-002",
+          "nombre": "LICENCIAS DE MATERNIDAD Y PATERNIDAD (NO DE PENSIONES)",
+          "recurso": "20",
+          "valor": 22000000,
+          "pagina": "6",
+          "padre": "A-03-04-02-012|20"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-03-10-01-001",
+          "nombre": "SENTENCIAS",
+          "recurso": "20",
+          "valor": 216455000,
+          "pagina": "6",
+          "padre": "A-03-10|20"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-08-01-02-001",
+          "nombre": "IMPUESTO PREDIAL Y SOBRETASA AMBIENTAL",
+          "recurso": "20",
+          "valor": 81562000,
+          "pagina": "6",
+          "padre": "A-08-01|20"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-08-01-02-006",
+          "nombre": "IMPUESTO SOBRE VEHÍCULOS AUTOMOTORES",
+          "recurso": "20",
+          "valor": 353000,
+          "pagina": "6",
+          "padre": "A-08-01|20"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-08-04-01",
+          "nombre": "CUOTA DE FISCALIZACIÓN Y AUDITAJE",
+          "recurso": "20",
+          "valor": 281614000,
+          "pagina": "6",
+          "padre": "A-08-04-01|20"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A-08-04-04",
+          "nombre": "CONTRIBUCION DE VALORIZACION MUNICIPAL",
+          "recurso": "20",
+          "valor": 26696000,
+          "pagina": "6",
+          "padre": "A-08-04-04|20"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "C-0504-1000-6-20306D-0504004-02",
+          "nombre": "ADQUIS. DE BYS - SERVICIO DE REGISTRO PÚBLICO DE CARRERA ADMINISTRATIVA - DESARROLLO INTEGRAL DE LA CARRERA ADMINISTRATIVA NACIONAL",
+          "recurso": "20",
+          "valor": 1040658132,
+          "pagina": "7",
+          "padre": "C-0504-1000-6-20306D|20"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "C-0504-1000-6-20306D-0504009-02",
+          "nombre": "ADQUIS. DE BYS - SERVICIO DE VIGILANCIA - DESARROLLO INTEGRAL DE LA CARRERA ADMINISTRATIVA NACIONAL",
+          "recurso": "20",
+          "valor": 771852256,
+          "pagina": "7",
+          "padre": "C-0504-1000-6-20306D|20"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "C-0504-1000-6-20306D-0504010-02",
+          "nombre": "ADQUIS. DE BYS - SERVICIO DE SELECCIÓN DE CANDIDATOS PARA LA PROVISIÓN DE CARGOS DE CARRERA - DESARROLLO INTEGRAL DE LA CARRERA ADMINISTRATIVA NACIONAL",
+          "recurso": "20",
+          "valor": 80510730156,
+          "pagina": "7",
+          "padre": "C-0504-1000-6-20306D|20"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "C-0504-1000-6-20306D-0504010-02",
+          "nombre": "ADQUIS. DE BYS - SERVICIO DE SELECCIÓN DE CANDIDATOS PARA LA PROVISIÓN DE CARGOS DE CARRERA - DESARROLLO INTEGRAL DE LA CARRERA ADMINISTRATIVA NACIONAL",
+          "recurso": "21",
+          "valor": 20424428000,
+          "pagina": "7",
+          "padre": "C-0504-1000-6-20306D|21"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "C-0504-1000-6-20306D-0504011-02",
+          "nombre": "ADQUIS. DE BYS - SERVICIO DE EVALUACIÓN DE DESEMPEÑO LABORAL - DESARROLLO INTEGRAL DE LA CARRERA ADMINISTRATIVA NACIONAL",
+          "recurso": "20",
+          "valor": 293372825,
+          "pagina": "7",
+          "padre": "C-0504-1000-6-20306D|20"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "C-0599-1000-3-53105B-0599016-02",
+          "nombre": "ADQUIS. DE BYS - SEDES MANTENIDAS - FORTALECIMIENTO DE LAS CAPACIDADES INSTITUCIONALES PARA LA MEJORA DE LA GESTIÓN INTEGRAL DE LA CNSC - COMISIÓN NACIONAL",
+          "recurso": "20",
+          "valor": 121550436,
+          "pagina": "7",
+          "padre": "C-0599-1000-3-53105B|20"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "C-0599-1000-3-53105B-0599066-02",
+          "nombre": "ADQUIS. DE BYS - SERVICIOS DE INFORMACIÓN ACTUALIZADOS - FORTALECIMIENTO DE LAS CAPACIDADES INSTITUCIONALES PARA LA MEJORA DE LA GESTIÓN INTEGRAL DE LA CNSC - COMISIÓN NACIONAL",
+          "recurso": "20",
+          "valor": 3220153827,
+          "pagina": "7",
+          "padre": "C-0599-1000-3-53105B|20"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "C-0599-1000-3-53105B-0599069-02",
+          "nombre": "ADQUIS. DE BYS - SERVICIOS TECNOLÓGICOS - FORTALECIMIENTO DE LAS CAPACIDADES INSTITUCIONALES PARA LA MEJORA DE LA GESTIÓN INTEGRAL DE LA CNSC - COMISIÓN NACIONAL",
+          "recurso": "20",
+          "valor": 7584710389,
+          "pagina": "8",
+          "padre": "C-0599-1000-3-53105B|20"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "C-0599-1000-3-53105B-0599074-02",
+          "nombre": "ADQUIS. DE BYS - SERVICIO DE ASISTENCIA TÉCNICA - FORTALECIMIENTO DE LAS CAPACIDADES INSTITUCIONALES PARA LA MEJORA DE LA GESTIÓN INTEGRAL DE LA CNSC - COMISIÓN NACIONAL",
+          "recurso": "20",
+          "valor": 760157354,
+          "pagina": "8",
+          "padre": "C-0599-1000-3-53105B|20"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "C-0599-1000-3-53105B-0599075-02",
+          "nombre": "ADQUIS. DE BYS - SERVICIO DE GESTIÓN DOCUMENTAL ACTUALIZADO - FORTALECIMIENTO DE LAS CAPACIDADES INSTITUCIONALES PARA LA MEJORA DE LA GESTIÓN INTEGRAL DE LA CNSC - COMISIÓN NACIONAL",
+          "recurso": "20",
+          "valor": 1708761625,
+          "pagina": "8",
+          "padre": "C-0599-1000-3-53105B|20"
+        }
+      ]
+    }
+  ]
+}

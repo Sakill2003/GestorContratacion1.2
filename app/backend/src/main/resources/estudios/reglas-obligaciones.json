@@ -1,0 +1,74 @@
+[
+ {
+  "nivel": "BLOQUEA",
+  "patron": "\\bhorarios?\\b|jornada (laboral|de trabajo)|tiempo completo|dedicacion exclusiva|\\bturnos?\\b|horas (diarias|semanales)|disponibilidad (permanente|total|inmediata|24)",
+  "motivo": "Impone horario o disponibilidad: es indicio de relación laboral (Sentencia SUJ-025-CE-S2-2021 del Consejo de Estado).",
+  "sugerencia": "Describa el producto y el plazo de entrega, sin horas ni disponibilidad."
+ },
+ {
+  "nivel": "BLOQUEA",
+  "patron": "(cumplir|acatar|obedecer|seguir|atender) (con )?(las )?(ordenes|instrucciones)|bajo (la )?(direccion|ordenes|subordinacion|mando|instrucciones)|a ordenes de|segun (las )?(ordenes|instrucciones)",
+  "motivo": "Somete al contratista a órdenes: es subordinación. La Resolución 12983 de 2026 (art. 5) exige autonomía técnica y administrativa.",
+  "sugerencia": "Use «coordinar con el supervisor las actividades necesarias para ejecutar el objeto»."
+ },
+ {
+  "nivel": "BLOQUEA",
+  "patron": "jefe inmediato|superior (inmediato|jerarquico)",
+  "motivo": "Crea una línea jerárquica propia de un empleo.",
+  "sugerencia": "Refiérase al supervisor del contrato y solo para coordinar y recibir productos."
+ },
+ {
+  "nivel": "BLOQUEA",
+  "patron": "(permanecer|presentarse|laborar|trabajar|asistir)[^.]{0,40}(instalaciones|oficina|sede|puesto de trabajo)",
+  "motivo": "Exige presencia en un puesto de trabajo.",
+  "sugerencia": "El lugar de ejecución ya está en el numeral 4.4; no lo convierta en obligación."
+ },
+ {
+  "nivel": "BLOQUEA",
+  "patron": "reemplaz|suplir (vacancias?|ausencias?|al? funcionario)|ejercer (las )?funciones|funciones (del|de un) (cargo|empleo|servidor|funcionario)|vacaciones|permisos para|llamados? de atencion|reglamento interno de trabajo",
+  "motivo": "Asimila al contratista a un servidor público o a un empleado.",
+  "sugerencia": "Redacte un apoyo específico y temporal, con su producto."
+ },
+ {
+  "nivel": "BLOQUEA",
+  "patron": "(demas|otras) (funciones|tareas)|(demas|otras) (actividades|obligaciones)[^.]{0,60}(asigne|asignen|encomiende|encomienden|ordene|ordenen|imparta)|cualquier (otra )?(actividad|tarea|funcion)",
+  "motivo": "Obligación abierta: deja al arbitrio de la entidad lo que se hará (poder de dirección).",
+  "sugerencia": "Limítela: «Las demás actividades inherentes al objeto que permitan su cabal ejecución»."
+ },
+ {
+  "nivel": "REVISE",
+  "patron": "(demas|otras) (actividades|obligaciones)",
+  "motivo": "Las obligaciones abiertas se leen como poder de dirección.",
+  "sugerencia": "Átela expresamente al objeto contractual o elimínela."
+ },
+ {
+  "nivel": "REVISE",
+  "patron": "^(dirigir|coordinar|liderar|administrar|supervisar|representar|firmar|aprobar|autorizar|ordenar)\\b",
+  "motivo": "El verbo sugiere dirección, autoridad o función permanente de la planta.",
+  "sugerencia": "Prefiera «apoyar», «elaborar», «revisar», «proyectar» o «proponer»."
+ },
+ {
+  "nivel": "REVISE",
+  "patron": "asistir a[^.]{0,60}(reuniones|capacitacion|comites|jornadas)",
+  "motivo": "La asistencia obligatoria se interpreta como control de presencia.",
+  "sugerencia": "«Participar en las mesas de coordinación que se requieran para ejecutar el objeto»."
+ },
+ {
+  "nivel": "REVISE",
+  "patron": "\\b(permanentemente|diariamente|diario|diaria|siempre que se (le )?ordene)\\b",
+  "motivo": "La periodicidad diaria o permanente puede leerse como función continua.",
+  "sugerencia": "Indique el producto y la frecuencia que el servicio exige por su naturaleza."
+ },
+ {
+  "nivel": "REVISE",
+  "patron": "^(?!\\S+(ar|er|ir)(se)?\\b)",
+  "motivo": "No inicia con un verbo en infinitivo (instrucción del formato).",
+  "sugerencia": "Empiece con «Elaborar», «Apoyar», «Proyectar»…"
+ },
+ {
+  "nivel": "REVISE",
+  "patron": "^.{0,39}$",
+  "motivo": "Muy corta: no describe actividad ni producto verificable.",
+  "sugerencia": "Diga qué se hace, sobre qué y qué se entrega."
+ }
+]

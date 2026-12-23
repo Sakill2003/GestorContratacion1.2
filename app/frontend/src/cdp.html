@@ -1,0 +1,276 @@
+@if(bandeja;as b){
+ @if(!detalle){
+  <div class="heading">
+   <div><div class="kicker">F-GF-001 · Versión 11</div>
+    <h2>Solicitud de disponibilidad presupuestal</h2>
+    <p class="muted">Consulte la distribución y los controles de la solicitud por contrato.</p>
+   </div>
+   <span class="pill" [class.listo]="b.habilitado" [class.revisar]="!b.habilitado">{{b.estado}}</span>
+  </div>
+  @if(!b.habilitado){
+   <section class="panel">
+    <h2>Expediente presupuestal de {{app.y}}</h2>
+    <p>Verifique los cuatro actos de la vigencia, las dos conformidades de OAP y DAC y el registro de aprobación del PAA vigente.</p>
+    <div class="documentos">
+     <div><strong>01 · Presupuesto nacional</strong><small>{{app.y===2027?'Decreto 1599 de 2026':'Ley o acto anual de presupuesto'}}</small></div>
+     <div><strong>02 · Liquidación nacional</strong><small>Decreto de liquidación y anexo de la sección 3801</small></div>
+     <div><strong>03 · Adopción de la CNSC</strong><small>Resolución de adopción del presupuesto</small></div>
+     <div><strong>04 · Desagregación de la CNSC</strong><small>Resolución con las partidas por rubro y recurso</small></div>
+    </div>
+    <p class="info">Una vez aprobado el PAA, cada contrato requiere la inclusión de la necesidad en el plan y la validación de los controles previos en Documentos.</p>
+    <div class="actions">
+     @if(app.enlace){<button (click)="app.ir('Normas y cierre')">Consultar normas y cierre</button>}
+     @if(app.enlace||app.yo.rol==='OAJ'){<button (click)="app.ir('Documentos')">Ir a Documentos</button>}
+     @if(app.yo.rol==='OAP'||app.yo.rol==='DAC'){
+      <button (click)="app.ir('Conciliación')">Abrir conciliación</button>
+      <button (click)="app.ir('Proyecto de PAA')">Ver aprobación del PAA</button>
+     }
+    </div>
+   </section>
+  }
+  @if(b.alertas.length){
+   <details class="warn" open>
+    <summary>Asuntos pendientes · {{b.alertas.length}}</summary>
+    <ul>@for(a of b.alertas;track $index){<li>{{a}}</li>}</ul>
+   </details>
+  }
+  @if(b.habilitado||b.filas.length){
+   <section class="panel listado">
+    <div class="filters">
+     <label class="buscar"><i aria-hidden="true" class="pi pi-search"></i><input aria-label="Buscar contrato, necesidad u objeto" placeholder="Buscar contrato, necesidad u objeto" [(ngModel)]="buscar"></label>
+     @if(!app.enlace){
+      <select aria-label="Dependencia" [(ngModel)]="area"><option value="">Todas las dependencias</option>
+       @for(a of app.areas;track a.codigo){<option [value]="a.codigo">{{a.nombre}}</option>}
+      </select>
+     }
+     <select aria-label="Tipo de gasto" [(ngModel)]="gasto">
+      <option value="">Todos los gastos</option><option value="FUNCIONAMIENTO">Funcionamiento</option><option value="INVERSION">Inversión</option>
+     </select>
+     <select aria-label="Estado de solicitud" [(ngModel)]="estado">
+      <option value="">Todos los estados</option>@for(e of estados|keyvalue;track e.key){<option [value]="e.key">{{e.value}}</option>}
+     </select>
+    </div>
+    <p-table [value]="filas" [paginator]="filas.length>10" [rows]="10" [tableStyle]="{'min-width':'48rem'}">
+     <ng-template #header><tr><th>Contrato y necesidad</th><th>Objeto</th><th class="money">Valor</th><th>Estado</th><th></th></tr></ng-template>
+     <ng-template #body let-r>
+      <tr>
+       <td><button class="link" (click)="abrir(r)" [disabled]="app.cargando">{{r.contrato}}</button>
+        <small>Necesidad {{r.necesidad}}</small>@if(!app.enlace){<small>{{r.dependencia}}</small>}
+       </td>
+       <td><span class="objeto">{{r.objeto}}</span></td>
+       <td class="money">{{app.cop(r.valor)}}<small>{{r.gasto==='INVERSION'?'Inversión':'Funcionamiento'}}</small></td>
+       <td><span class="pill" [class.listo]="r.estado==='EXPEDIDA'" [class.revisar]="r.estado==='DEVUELTA'">{{estados[r.estado]||r.estado}}</span>
+        @if(r.controlesPendientes?.length){
+         <details class="pendiente"><summary>Controles previos · {{r.controlesPendientes.length}}</summary>
+          <ul>@for(p of r.controlesPendientes;track $index){<li>{{p}}</li>}</ul>
+         </details>
+        }
+        @if(r.desactualizado){<small class="pendiente">Cambió la información de origen</small>}
+       </td>
+       <td><button class="mini" (click)="abrir(r)" [disabled]="app.cargando">{{r.puedeEditar&&r.estado==='SIN_SOLICITUD'?'Preparar':'Abrir'}}</button></td>
+      </tr>
+     </ng-template>
+     <ng-template #emptymessage><tr><td colspan="5"><div class="empty">
+      <i aria-hidden="true" class="pi pi-file-excel"></i>
+      @if(buscar||estado||area||gasto){<h3>No hay coincidencias</h3><p>Pruebe con otros filtros.</p>}
+      @else{<h3>Aún no hay contratos en esta bandeja</h3><p>Consulte el estado del estudio y las partidas asignadas a la necesidad.</p>}
+     </div></td></tr></ng-template>
+    </p-table>
+   </section>
+  }
+ }
+ @if(detalle;as d){
+  <div class="heading">
+   <button class="link" (click)="volver()" [disabled]="app.cargando"><i aria-hidden="true" class="pi pi-arrow-left"></i>Volver a solicitudes</button>
+   <div class="actions">
+    <span class="pill" [class.listo]="d.estado==='EXPEDIDA'" [class.revisar]="d.estado==='DEVUELTA'">{{estados[d.estado]||d.estado}}</span>
+    @if(d.revision){<small>Versión {{d.revision}}</small>}
+   </div>
+  </div>
+  @if(d.controlesPendientes?.length){
+   <section class="warn">
+    <strong>Controles previos pendientes</strong>
+    <ul>@for(p of d.controlesPendientes;track $index){<li>{{p}}</li>}</ul>
+    @if(app.enlace||app.yo.rol==='OAJ'){
+     <p>Abra {{d.contrato}} en Documentos y seleccione Controles previos.</p>
+     <button (click)="app.ir('Documentos')" [disabled]="app.cargando">Ir a Documentos</button>
+    }
+   </section>
+  }
+  @if(d.desactualizado){
+   <p class="warn">Cambió la información de origen. Revise el estudio y la distribución frente a la conciliación vigente.</p>
+  }
+  @if(d.estado==='DEVUELTA'&&retorno){
+   <div class="warn"><strong>Solicitud devuelta</strong><p class="texto">{{retorno}}</p></div>
+  }
+  <div class="ficha">
+   <div>
+    <fieldset [disabled]="app.cargando||!d.puedeEditar" (input)="cambiar(true)" (change)="cambiar(true)">
+     <section class="panel">
+      <div class="kicker">{{d.contrato}} · Necesidad {{d.necesidad}} · Estudio v{{d.revisionEstudio}}</div>
+      <h2><b>01</b> Datos del solicitante</h2>
+      <p><strong>{{d.dependencia}}</strong></p>
+      <div class="grid">
+       <label>Fecha de solicitud<input type="date" [min]="app.y+'-01-01'" [max]="app.y+'-12-31'" [(ngModel)]="d.fecha"></label>
+       <label>Solicitante<input [(ngModel)]="d.solicitante"></label>
+       <label class="full">Cargo del solicitante<input [(ngModel)]="d.cargo"></label>
+      </div>
+     </section>
+     <section class="panel">
+      <h2><b>02</b> Imputación del gasto</h2>
+      <p>{{inversion?'Inversión':'Funcionamiento'}} · Adquisición de servicios</p>
+      <p class="muted">Indique el uso según el objeto del gasto y distribuya el valor del contrato en pesos enteros. Deje en cero las partidas que no utilizará.</p>
+      @for(p of d.distribucion;track $index;let n=$index){
+       <div class="bloque">
+        <h3>Línea del PAA {{p.linea}} · Partida {{n+1}}</h3>
+        <p>Rubro {{p.rubro.split('|')[0]}} · Recurso {{p.rubro.split('|')[1]||'Por verificar'}}</p>
+        <div class="importe"><span>Disponible para esta solicitud</span><strong>{{app.cop(p.disponible)}}</strong></div>
+        <div class="grid">
+         <label class="full">Uso del gasto
+          <select [(ngModel)]="p.uso">
+           <option value="">Seleccione el uso…</option>
+           @for(u of p.rubro.startsWith('C-')?usoInversion:usoFuncionamiento;track u.codigo){
+            <option [value]="u.codigo">{{u.codigo}} · {{u.nombre}}</option>
+           }
+          </select>
+         </label>
+         <label>Vigencia {{app.y}} · COP<input type="number" min="0" step="1" [(ngModel)]="p.valor"></label>
+         <label>Vigencia futura · COP · Disponible {{app.cop(p.cupoFuturo)}}<input type="number" min="0" step="1" [(ngModel)]="p.futura"></label>
+         @if(p.futura>0){
+          <label>Recurso futuro<select [(ngModel)]="p.recursoFuturo">
+           <option value="">Sin especificar</option><option value="20">20</option>
+           @if(inversion){<option value="21">21</option>}
+          </select></label>
+          <label>Soporte de autorización<input [(ngModel)]="p.soporteVF"></label>
+         }
+        </div>
+        @if(p.futura>p.cupoFuturo){<p class="warn">La vigencia futura supera la cuota conciliada de la partida.</p>}
+        @if(p.valor>p.disponible){<p class="warn">El valor supera el disponible de la partida en {{app.cop(p.valor-p.disponible)}}.</p>}
+        @if((p.valor||p.futura)&&!p.uso){<small class="pendiente">Seleccione el uso para esta partida.</small>}
+       </div>
+      }@empty{<p class="warn">No hay partidas para esta necesidad. Revise la conciliación.</p>}
+      <label>Objetivo estratégico<textarea [(ngModel)]="d.objetivo" rows="2"></textarea></label>
+      @if(inversion){
+       <label>Proyecto de inversión<textarea [(ngModel)]="d.proyecto" rows="2"></textarea></label>
+       <label>Producto del proyecto<textarea [(ngModel)]="d.producto" rows="2"></textarea></label>
+       <label>Convocatoria, proceso misional o despacho, si aplica<input [(ngModel)]="d.convocatoria"></label>
+      }
+     </section>
+     <section class="panel">
+      <h2><b>03</b> Objeto del gasto</h2>
+      <p class="texto">{{d.objeto}}</p>
+      <label>Documentos anexos<textarea rows="3" [(ngModel)]="d.anexos"></textarea></label>
+     </section>
+     <section class="panel">
+      <h2><b>04</b> Observaciones</h2>
+      <div class="grid">
+       <label>Plazo de ejecución<input [(ngModel)]="d.plazo"></label>
+       <label>Honorarios mensuales<input [(ngModel)]="d.honorarios"></label>
+       <label class="full">Observaciones<textarea [(ngModel)]="d.observaciones" rows="3" placeholder="Si hay varias fuentes o convocatorias, indique el porcentaje imputado a cada una."></textarea></label>
+      </div>
+     </section>
+     <section class="panel">
+      <h2><b>05</b> Puntos de control</h2>
+      <p class="muted">Registre los responsables que deben figurar en el formato. La solicitud se firma fuera del gestor.</p>
+      <label>Profesional especializado de Gestión Contractual<input [(ngModel)]="d.profesional"></label>
+      @if(inversion){
+       <label>Responsable de la Oficina Asesora de Planeación<input [(ngModel)]="d.responsableOap"></label>
+       <label>Número de viabilidad técnica<input [(ngModel)]="d.viabilidad"></label>
+      }@else{
+       <label>Director de Apoyo Corporativo<input [(ngModel)]="d.responsableDac"></label>
+      }
+      <label>Ordenador del gasto según cuantía<input [(ngModel)]="d.ordenador"></label>
+     </section>
+    </fieldset>
+    @if(d.historial.length){
+     <details class="panel"><summary>Historial de la solicitud</summary>
+      @for(h of d.historial;track $index){
+       <div class="bloque"><strong>Versión {{h.revision}} · {{eventos[h.accion]||h.accion}}</strong>
+        <small>{{h.autor}} · {{h.instante|date:'dd/MM/yyyy HH:mm'}}</small>
+        @if(h.nota){<p class="texto">{{h.nota}}</p>}
+       </div>
+      }
+     </details>
+    }
+   </div>
+   <div class="side">
+    <section class="panel balance">
+     <div class="kicker">Solicitud de CDP · {{app.y}}</div>
+     <h2>{{d.contrato}}</h2>
+     <div class="importe"><span>Vigencia actual</span><strong>{{app.cop(corriente)}}</strong></div>
+     <div class="importe"><span>Vigencias futuras</span><strong>{{app.cop(futura)}}</strong></div>
+     @if(d.disponibleFutura||futura){<small [class.pendiente]="futura>d.disponibleFutura">Disponible futuro de la necesidad · {{app.cop(d.disponibleFutura)}}</small>}
+     <div class="big"><small>Total de la solicitud</small>{{app.cop(corriente+futura)}}</div>
+     <div class="importe"><span>Valor contractual</span><strong>{{app.cop(d.total)}}</strong></div>
+     <div class="importe" [class.pendiente]="diferencia!==0"><span>Diferencia</span><strong>{{app.cop(diferencia)}}</strong></div>
+     @if(diferencia||excesos||futura>d.disponibleFutura){<p class="warn">Revise la suma de la solicitud y el disponible por partida.</p>}
+     @if(d.puedeEditar){
+      <button class="primary" (click)="guardar(d)" [disabled]="app.cargando"><i aria-hidden="true" class="pi pi-save"></i>Guardar solicitud</button>
+      @if(editada){<small>Guarde antes de descargar o enviar.</small>}
+     }
+     @if(d.puedeDescargar&&!editada){
+      <a [href]="url+'/xlsx'"><i aria-hidden="true" class="pi pi-file-excel"></i>Descargar solicitud en Excel</a>
+     }
+     @if(d.solicitudFirmada&&!d.desactualizado){<div><a [href]="url+'/archivo/SOLICITUD'">Descargar solicitud firmada</a></div>}
+     @if(d.cdpExpedido){
+      <div class="bloque"><h3>CDP {{d.numeroCdp}}</h3>
+       <small>Expedido el {{d.fechaCdp|date:'dd/MM/yyyy'}}</small>
+       @if(!d.desactualizado){<a [href]="url+'/archivo/CDP'">Descargar CDP expedido</a>}
+      </div>
+     }
+     @if(permite('ENVIAR')){
+      <button [disabled]="editada||app.cargando" (click)="accion(d,'ENVIAR')">Enviar a Jurídica</button>
+     }
+     @if(permite('REVISAR')||permite('AVALAR')||permite('DEVOLVER')){
+      <div class="bloque">
+       <h3>{{permite('REVISAR')?'Revisión jurídica':permite('AVALAR')?control:'Devolver al área'}}</h3>
+       @if(permite('REVISAR')){<p>Documente la revisión del abogado asignado y la intervención de la coordinación de Gestión Contractual.</p>}
+       @if(permite('AVALAR')){<p>Verifique la inclusión en el PAA y el disponible de la partida. @if(inversion){Coteje la viabilidad técnica del proyecto y su estructura de costos.}</p>}
+       <label>Nota y soporte del control<textarea rows="4" [(ngModel)]="nota" [disabled]="app.cargando||!!archivo" (ngModelChange)="cambiar()"></textarea></label>
+       @if(permite('REVISAR')){
+        <button class="primary" [disabled]="app.cargando||!nota.trim()" (click)="accion(d,'REVISAR')">Registrar revisión jurídica</button>
+       }
+       @if(permite('AVALAR')){
+        <button class="primary" [disabled]="app.cargando||!nota.trim()" (click)="accion(d,'AVALAR')">Registrar control de {{inversion?'OAP':'DAC'}}</button>
+       }
+       @if(permite('DEVOLVER')){<button [disabled]="app.cargando||!!archivo||!nota.trim()" (click)="accion(d,'DEVOLVER')">Devolver al área</button>}
+      </div>
+     }
+     @if(tipoArchivo;as tipo){
+      <fieldset class="bloque" [disabled]="app.cargando">
+       @if(tipo==='CDP'){
+        <h3>Registro del CDP expedido</h3>
+        <p>Adjunte el certificado emitido por Gestión Financiera.</p>
+        <label>Número de CDP<input maxlength="80" [(ngModel)]="numeroCdp" (ngModelChange)="firmado=false;cambiar()"></label>
+        <label>Fecha de expedición<input type="date" [min]="d.fecha||app.y+'-01-01'" [max]="app.y+'-12-31'" [(ngModel)]="fechaCdp" (ngModelChange)="firmado=false;cambiar()"></label>
+       }@else{
+        <h3>Radicación de la solicitud</h3>
+        <p>Verifique las firmas de control y la del ordenador del gasto antes de registrar la solicitud.</p>
+       }
+       <label>{{tipo==='CDP'?'CDP expedido':'Solicitud firmada'}} · PDF de hasta 15 MB
+        <input #pdf type="file" accept="application/pdf,.pdf" (change)="elegir($event)" [disabled]="!!nota.trim()">
+       </label>
+       <label class="check"><input type="checkbox" [(ngModel)]="firmado" [disabled]="!archivo" (ngModelChange)="cambiar()">{{tipo==='CDP'?'Cotejé el número, la fecha, el contrato, las partidas, el valor y la firma del certificado.':'Verifiqué el contrato, los importes, las partidas y las firmas requeridas en esta solicitud.'}}</label>
+       <button class="primary" [disabled]="!archivo||!firmado||(tipo==='CDP'&&(!numeroCdp.trim()||!fechaCdp))" (click)="incorporar(d,tipo,pdf)">{{tipo==='CDP'?'Registrar CDP expedido':'Registrar solicitud firmada'}}</button>
+      </fieldset>
+     }
+    </section>
+    <details class="panel" open>
+     <summary>Recorrido de la solicitud</summary>
+     <ol class="firmas">
+      <li>Área solicitante</li>
+      <li>Abogado asignado y coordinación de Gestión Contractual</li>
+      <li>{{inversion?'Viabilidad técnica de la OAP':'Visto bueno de la DAC'}}</li>
+      <li>Firma del ordenador del gasto según cuantía</li>
+      <li>Expedición por Gestión Financiera</li>
+     </ol>
+     <small>P-GC-004 V7 · Páginas 1, 2 y 11. Los controles registrados en la aplicación no sustituyen las firmas.</small>
+    </details>
+   </div>
+  </div>
+ }
+} @else if(app.cargando){
+ <p role="status">Consultando disponibilidad presupuestal…</p>
+} @else{
+ <button (click)="listar()">Volver a consultar solicitudes</button>
+}

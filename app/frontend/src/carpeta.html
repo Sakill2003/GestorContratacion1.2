@@ -1,0 +1,106 @@
+@if(ficha&&app&&(app.yo?.rol==='OAJ'||app.yo?.rol==='JEFEOAJ')){
+ <ng-template #indiceArchivos let-documentos>
+  <ul class="indice">
+   @for(d of documentos;track d.codigo){
+    @if(d.archivo||d.estado==='NO_APLICA'){
+     <li>
+      <strong>{{d.codigo}} · {{d.titulo}}</strong>
+      @if(d.archivo){
+       <small>{{d.estado==='VALIDADO'?'Validado':d.estado==='OBSERVADO'?'Con observaciones':'Pendiente de revisión'}} · Versión {{d.version}} · {{d.autor}}</small>
+       @if(d.firmaVerificada){<small>Firma verificada · {{d.tipoFirma}}</small>}
+       <small class="sello">SHA-256 · {{d.sha256}}</small>
+      }@else{
+       <small>No aplica · {{d.autor}}</small>
+       <span class="texto">{{d.nota}}</span>
+      }
+     </li>
+    }
+   }
+  </ul>
+ </ng-template>
+ <details class="panel">
+  <summary>Carpeta para Gestión Contractual
+   @if(vista;as v){<span class="pill" [class.listo]="v.lista">{{v.lista?'Completa':v.pendientes.length+' pendientes'}}</span>}
+  </summary>
+  @if(cargando){<p role="status">Verificando los documentos del contrato…</p>}
+  @else if(error){<p class="aviso-local" role="alert">{{error}}</p><button class="mini" (click)="consultar()">Volver a consultar</button>}
+  @else if(vista;as v){
+   <div class="estado">
+    <p><strong>{{ficha.contrato}}</strong> · Estudio versión {{v.revisionEstudio}}</p>
+    <button class="mini" (click)="consultar()" [disabled]="guardando">Actualizar estado</button>
+   </div>
+   <div class="sello">Versión de la carpeta · {{v.sello}}</div>
+   <details class="detalle">
+    <summary>{{v.cantidad}} {{v.lista?'PDF validados':'PDF en el índice'}} · {{v.noAplican}} puntos que no aplican</summary>
+    <ng-container *ngTemplateOutlet="indiceArchivos; context: {$implicit:v.documentos}"></ng-container>
+   </details>
+   @if(v.pendientes.length){
+    <ul>@for(p of v.pendientes;track $index){<li>{{p}}</li>}</ul>
+   }
+   @if(v.lista){
+    <p class="warn">La carpeta interna contiene datos personales. No publique el ZIP completo. Revise cada archivo antes de trasladarlo a SECOP II.</p>
+    <a class="descarga" [href]="descarga" download (click)="confirmar($event)"><i class="pi pi-download" aria-hidden="true"></i>Descargar carpeta interna</a>
+   }
+   <div class="linea">
+    <h3>Proceso en SECOP II</h3>
+    @if(v.proceso){
+     <p>
+      @if(v.url&&oficial(v.url)){<a [href]="v.url" target="_blank" rel="noopener noreferrer">{{v.proceso}} · Ver proceso</a>}
+      @else{<strong>{{v.proceso}}</strong>}
+     </p>
+     <small>{{v.autor}} · {{v.instante|date:'dd/MM/yyyy HH:mm'}}</small>
+     @if(!v.actual){<p class="warn">La referencia corresponde a una versión anterior de la carpeta. Coteje el proceso con los documentos vigentes.</p>}
+    }@else{<p class="muted">Aún no se ha registrado un número de proceso.</p>}
+    <p>Gestión Contractual crea el proceso directamente en SECOP II. El gestor conserva la referencia para consulta y no envía documentos a esa plataforma.</p>
+    @if(v.lista&&app.yo.rol==='OAJ'){
+     <button [disabled]="app.cargando||guardando" (click)="abrir(registro,v)">{{v.proceso?'Actualizar referencia':'Registrar proceso de SECOP II'}}</button>
+    }
+   </div>
+   <details class="linea">
+    <summary>Historial de entregas y referencias · {{v.historial.length}}</summary>
+    <small>Se registra la solicitud de descarga al autorizar el ZIP. El navegador no confirma aquí su recepción.</small>
+    <ol class="eventos">
+     @for(r of v.historial;track r.id){
+      <li>
+       <strong>{{r.accion==='DESCARGA'?'Solicitud de descarga':'Registro manual en el Gestor'}} · #{{r.id}}</strong>
+       <small>{{r.autor}} · {{r.instante|date:'dd/MM/yyyy HH:mm:ss'}} · {{r.sello===v.sello&&v.lista?'Carpeta vigente':'Carpeta anterior'}}</small>
+       @if(r.accion==='SECOP'){
+        @if(r.url&&oficial(r.url)){<a [href]="r.url" target="_blank" rel="noopener noreferrer">{{r.proceso}}</a>}
+        @else{<strong>{{r.proceso}}</strong>}
+        @if(r.id===v.registro&&v.actual){<span class="pill listo">Referencia vigente</span>}
+        @if(r.motivo){<p class="texto">{{r.motivo}}</p>}
+       }
+       <small class="sello">Versión · {{r.sello}}</small>
+       <button class="mini consulta" [attr.aria-expanded]="seleccionado===r.id" (click)="consultarIndice(r)">{{seleccionado===r.id?'Ocultar índice':'Consultar índice'}}</button>
+       @if(seleccionado===r.id){
+        @if(errorIndice){<p role="alert" class="aviso-local">{{errorIndice}}</p>}
+        @else if(indice;as i){
+         <div class="detalle">
+          <strong>Estudio versión {{i.revisionEstudio}}</strong>
+          <ng-container *ngTemplateOutlet="indiceArchivos; context: {$implicit:i.documentos}"></ng-container>
+         </div>
+        }@else{<p role="status">Consultando índice…</p>}
+       }
+      </li>
+     }@empty{<li>Aún no hay solicitudes de descarga ni referencias registradas.</li>}
+    </ol>
+   </details>
+  }
+ </details>
+ <dialog #registro aria-labelledby="titulo-secop" (cancel)="$event.preventDefault();cancelar()">
+  <div class="kicker">{{ficha.contrato}} · Gestión Contractual</div>
+  <h2 id="titulo-secop">Referencia de SECOP II</h2>
+  <p>Copie el número del proceso creado en SECOP II. Puede agregar el enlace cuando esté disponible.</p>
+  <label>Número de proceso<input autofocus maxlength="180" [disabled]="guardando" [(ngModel)]="proceso" autocomplete="off"></label>
+  <label>Enlace oficial · Opcional<input type="url" maxlength="2048" [disabled]="guardando" [(ngModel)]="url" placeholder="https://community.secop.gov.co/…"></label>
+  <small>Dominios admitidos · community.secop.gov.co, www.secop.gov.co y operaciones.colombiacompra.gov.co</small>
+  <label>Nota para el historial · Opcional<textarea rows="3" maxlength="2000" [(ngModel)]="motivo" [disabled]="guardando" placeholder="Indique el motivo de una corrección o actualización."></textarea></label>
+  @if(vista?.actual&&mismaReferencia){<small>La referencia ya coincide con la registrada en esta versión.</small>}
+  @if(errorEdicion){<p class="aviso-local" role="alert">{{errorEdicion}}</p>}
+  @if(registro.open&&desactualizada){<p class="warn">La versión de la carpeta cambió. Coteje los soportes antes de volver a abrir este registro.</p>}
+  <div class="actions">
+   <button [disabled]="guardando" (click)="cancelar()">Cancelar</button>
+   <button class="primary" [disabled]="guardando||!proceso.trim()||desactualizada||(!!vista?.actual&&mismaReferencia)" (click)="registrar()">{{guardando?'Guardando…':'Guardar referencia'}}</button>
+  </div>
+ </dialog>
+}

@@ -1,0 +1,87 @@
+{
+ "dependencias": {
+  "1000": {
+   "centro": "1000",
+   "responsable": "Sixta Dilia Zúñiga Lindao",
+   "cargo": "Comisionada",
+   "nombre": "Despacho Comisionada Sixta Dilia Zúñiga Lindao"
+  },
+  "1100": {
+   "centro": "2000",
+   "responsable": "Edwin Arturo Ruiz Moreno",
+   "cargo": "Comisionado",
+   "nombre": "Despacho Comisionado Edwin Arturo Ruiz Moreno"
+  },
+  "1200": {
+   "centro": "3000",
+   "responsable": "Claudia Lucía Ortiz Cabrera",
+   "cargo": "Comisionada",
+   "nombre": "Despacho Comisionada Claudia Lucía Ortiz Cabrera"
+  },
+  "2000": {
+   "centro": "9000",
+   "responsable": "Eder Rentería Moreno",
+   "cargo": "",
+   "nombre": "Presidencia"
+  },
+  "2100": {
+   "centro": "9010",
+   "responsable": "Rafael Ricardo Acosta Rodríguez",
+   "cargo": "Secretario General",
+   "nombre": "Secretaría General"
+  },
+  "2200": {
+   "centro": "9040",
+   "responsable": "Jhonatan Daniel Alejandro Sánchez Murcia",
+   "cargo": "Jefe de la Oficina Asesora Jurídica",
+   "nombre": "Oficina Asesora Jurídica"
+  },
+  "2300": {
+   "centro": "9060",
+   "responsable": "Iván Ernesto Rojas Guzmán",
+   "cargo": "Jefe de la Oficina de Control Interno",
+   "nombre": "Oficina de Control Interno"
+  },
+  "2400": {
+   "centro": "9030",
+   "responsable": "Gineth Paola Sáenz Pinzón",
+   "cargo": "Jefe de la Oficina Asesora de Planeación",
+   "nombre": "Oficina Asesora de Planeación"
+  },
+  "3000": {
+   "centro": "4000",
+   "responsable": "Edna Patricia Ortega Cordero",
+   "cargo": "Director(a) de Administración de Carrera Administrativa",
+   "nombre": "Dirección de Administración de Carrera Administrativa"
+  },
+  "4000": {
+   "centro": "5000",
+   "responsable": "Humberto Luis García",
+   "cargo": "Director de Vigilancia y Registro Público de Carrera Administrativa",
+   "nombre": "Dirección de Vigilancia y Registro Público de Carrera Administrativa"
+  },
+  "5000": {
+   "centro": "9020",
+   "responsable": "Ober Gabriel Molano Rico",
+   "cargo": "Director de Apoyo Corporativo",
+   "nombre": "Dirección de Apoyo Corporativo"
+  },
+  "6000": {
+   "centro": "9050",
+   "responsable": "Gustavo Adolfo Grisales",
+   "cargo": "Director de Tecnologías de la Información y las Comunicaciones",
+   "nombre": "Dirección de Tecnologías de la Información y las Comunicaciones"
+  }
+ },
+ "rubros": {
+  "servicio de seleccion de candidatos": "C-0504-1000-6-20306D-0504010-02",
+  "servicio de evaluacion de desempeno laboral": "C-0504-1000-6-20306D-0504011-02",
+  "servicio de vigilancia": "C-0504-1000-6-20306D-0504009-02",
+  "servicio de registro publico": "C-0504-1000-6-20306D-0504004-02",
+  "servicios tecnologicos": "C-0599-1000-3-53105B-0599069-02",
+  "servicios de informacion actualizados": "C-0599-1000-3-53105B-0599066-02",
+  "servicio de gestion documental": "C-0599-1000-3-53105B-0599075-02",
+  "servicio de asistencia tecnica": "C-0599-1000-3-53105B-0599074-02",
+  "sedes mantenidas": "C-0599-1000-3-53105B-0599016-02"
+ }
+}

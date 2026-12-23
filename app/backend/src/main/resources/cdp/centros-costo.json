@@ -1,0 +1,252 @@
+{
+  "1000": {
+    "nombre": "DESPACHO COMISIONADA SIXTA DILIA ZUÑIGA LINDAO",
+    "responsable": "DESPACHO SIXTA DILIA ZUÑIGA LINDAO",
+    "tipo": "INDIRECTO"
+  },
+  "1090": {
+    "nombre": "ALCALDÍA MUNICIPAL DE NEIVA",
+    "responsable": "DESPACHO SIXTA DILIA ZUÑIGA LINDAO",
+    "tipo": "DIRECTO"
+  },
+  "1091": {
+    "nombre": "TERRRITORIAL 11",
+    "responsable": "DESPACHO SIXTA DILIA ZUÑIGA LINDAO",
+    "tipo": "DIRECTO"
+  },
+  "2000": {
+    "nombre": "DESPACHO EDWIN ARTURO RUIZ MORENO",
+    "responsable": "DESPACHO EDWIN ARTURO RUIZ MORENO",
+    "tipo": "INDIRECTO"
+  },
+  "2077": {
+    "nombre": "MUNICIPIOS DE 5 Y 6 CATEGORIA",
+    "responsable": "DESPACHO EDWIN ARTURO RUIZ MORENO",
+    "tipo": "DIRECTO"
+  },
+  "2087": {
+    "nombre": "NACIÓN 6",
+    "responsable": "DESPACHO EDWIN ARTURO RUIZ MORENO",
+    "tipo": "DIRECTO"
+  },
+  "2092": {
+    "nombre": "PLANEACIÓN PROCESO SELECCIÓN DOCENTES 2025",
+    "responsable": "DESPACHO EDWIN ARTURO RUIZ MORENO",
+    "tipo": "DIRECTO"
+  },
+  "2090": {
+    "nombre": "2623-2634 TERRITORIAL 10 (VALLE DEL CAUCA, SANTANDER, NARIÑO y BOYACÁ)",
+    "responsable": "DESPACHO EDWIN ARTURO RUIZ MORENO",
+    "tipo": "DIRECTO"
+  },
+  "3000": {
+    "nombre": "DESPACHO COMISIONADA CLAUDIA LUCIA ORTIZ",
+    "responsable": "DESPACHO CLAUDIA LUCIA ORTIZ CABRERA",
+    "tipo": "INDIRECTO"
+  },
+  "3075": {
+    "nombre": "1358 - 1417 CONTRALORIAS TERRITORIALES 2020",
+    "responsable": "DESPACHO CLAUDIA LUCIA ORTIZ CABRERA",
+    "tipo": "DIRECTO"
+  },
+  "3087": {
+    "nombre": "1497 DE 2020 - FUERZA AÉREA COLOMBIANA",
+    "responsable": "DESPACHO CLAUDIA LUCIA ORTIZ CABRERA",
+    "tipo": "DIRECTO"
+  },
+  "3088": {
+    "nombre": "CONVOCATORIA PROCURADURÍA",
+    "responsable": "DESPACHO CLAUDIA LUCIA ORTIZ CABRERA",
+    "tipo": "DIRECTO"
+  },
+  "3089": {
+    "nombre": "PLANEACIÓN - MUNICIPIOS PRIORIZADOS PDET 2",
+    "responsable": "DESPACHO CLAUDIA LUCIA ORTIZ CABRERA",
+    "tipo": "DIRECTO"
+  },
+  "3090": {
+    "nombre": "ANTIOQUIA 3",
+    "responsable": "DESPACHO CLAUDIA LUCIA ORTIZ CABRERA",
+    "tipo": "DIRECTO"
+  },
+  "3091": {
+    "nombre": "CUERPO OFICIAL DE BOMBEROS",
+    "responsable": "DESPACHO CLAUDIA LUCIA ORTIZ CABRERA",
+    "tipo": "DIRECTO"
+  },
+  "3094": {
+    "nombre": "DISTRITO CAPITAL 6",
+    "responsable": "DESPACHO CLAUDIA LUCIA ORTIZ CABRERA",
+    "tipo": "DIRECTO"
+  },
+  "3098": {
+    "nombre": "2502 al 2508 - SUPERINTENDENCIAS DE LA ADMINISTRACIÓN PÚBLICA NACIONAL",
+    "responsable": "DESPACHO CLAUDIA LUCIA ORTIZ CABRERA",
+    "tipo": "DIRECTO"
+  },
+  "3099": {
+    "nombre": "PROCESO DE SELECCIÓN 2669 SENA 4",
+    "responsable": "DESPACHO CLAUDIA LUCIA ORTIZ CABRERA",
+    "tipo": "DIRECTO"
+  },
+  "3104": {
+    "nombre": "PROCESO DE SELECCIÓN INPEC 11",
+    "responsable": "DESPACHO CLAUDIA LUCIA ORTIZ CABRERA",
+    "tipo": "DIRECTO"
+  },
+  "3102": {
+    "nombre": "PLANEACIÓN - DEFENSA 3",
+    "responsable": "DESPACHO CLAUDIA LUCIA ORTIZ CABRERA",
+    "tipo": "DIRECTO"
+  },
+  "3103": {
+    "nombre": "CNSC",
+    "responsable": "DESPACHO CLAUDIA LUCIA ORTIZ CABRERA",
+    "tipo": "DIRECTO"
+  },
+  "2618": {
+    "nombre": "PROCESO DE SELECCIÓN NO. 2618 MINISTERIO DEL TRABAJO",
+    "responsable": "DESPACHO CLAUDIA LUCIA ORTIZ CABRERA",
+    "tipo": "DIRECTO"
+  },
+  "3105": {
+    "nombre": "PLANEACIÓN GRUPO DE ENTIDADES DEL ORDEN NACIONAL 2026",
+    "responsable": "DESPACHO CLAUDIA LUCIA ORTIZ CABRERA",
+    "tipo": "DIRECTO"
+  },
+  "3109": {
+    "nombre": "ENTIDADES DEL ORDEN NACIONAL 2026",
+    "responsable": "DESPACHO CLAUDIA LUCIA ORTIZ CABRERA",
+    "tipo": "DIRECTO"
+  },
+  "3110": {
+    "nombre": "PLANEACIÓN PROCESO DE SELECCIÓN DISTRITO CAPITAL 7 - TERRITORIAL 14",
+    "responsable": "DESPACHO CLAUDIA LUCIA ORTIZ CABRERA",
+    "tipo": "DIRECTO"
+  },
+  "3111": {
+    "nombre": "PROCESO DE SELECCIÓN DISTRITO CAPITAL 7 - TERRITORIAL 14",
+    "responsable": "DESPACHO CLAUDIA LUCIA ORTIZ CABRERA",
+    "tipo": "DIRECTO"
+  },
+  "3107": {
+    "nombre": "PLANEACIÓN EMPRESAS SOCIALES DEL ESTADO 2026",
+    "responsable": "DESPACHO CLAUDIA LUCIA ORTIZ CABRERA",
+    "tipo": "DIRECTO"
+  },
+  "4000": {
+    "nombre": "DIRECCION DE ADMINISTRACION DE CARRERA ADMINISTRATIVA",
+    "responsable": "DIRECCION DE ADMINISTRACION DE CARRERA ADMINISTRATIVA",
+    "tipo": "INDIRECTO"
+  },
+  "4001": {
+    "nombre": "DACA - PROVISIÓN DE EMPLEO",
+    "responsable": "DIRECCION DE ADMINISTRACION DE CARRERA ADMINISTRATIVA",
+    "tipo": "INDIRECTO"
+  },
+  "4002": {
+    "nombre": "DACA - EVALUACION DE DESEMPEÑO",
+    "responsable": "DIRECCION DE ADMINISTRACION DE CARRERA ADMINISTRATIVA",
+    "tipo": "INDIRECTO"
+  },
+  "5000": {
+    "nombre": "DIRECCIÓN DE VIGILANCIA Y REGISTRO PUBLICO DE CARRERA",
+    "responsable": "DIRECCIÓN DE VIGILANCIA Y REGISTRO PUBLICO DE CARRERA",
+    "tipo": "INDIRECTO"
+  },
+  "9000": {
+    "nombre": "DESPACHO DE LA PRESIDENCIA",
+    "responsable": "DESPACHO DE LA PRESIDENCIA",
+    "tipo": "INDIRECTO"
+  },
+  "9001": {
+    "nombre": "DP - COMUNICACIONES CORPORATIVAS",
+    "responsable": "DESPACHO DE LA PRESIDENCIA",
+    "tipo": "INDIRECTO"
+  },
+  "9010": {
+    "nombre": "SECRETARIA GENERAL",
+    "responsable": "SECRETARIA GENERAL",
+    "tipo": "INDIRECTO"
+  },
+  "9013": {
+    "nombre": "SG - ACREDITACIÓN UNIVERSIDADES",
+    "responsable": "SECRETARIA GENERAL",
+    "tipo": "INDIRECTO"
+  },
+  "9020": {
+    "nombre": "DIRECCCION DE APOYO CORPORATIVO",
+    "responsable": "DIRECCIÓN DE APOYO CORPORATIVO",
+    "tipo": "INDIRECTO"
+  },
+  "9021": {
+    "nombre": "DAC - GESTION DOCUMENTAL",
+    "responsable": "DIRECCIÓN DE APOYO CORPORATIVO",
+    "tipo": "INDIRECTO"
+  },
+  "9030": {
+    "nombre": "OFICINA ASESORA DE PLANEACION",
+    "responsable": "OFICINA ASESORA DE PLANEACIÓN",
+    "tipo": "INDIRECTO"
+  },
+  "9040": {
+    "nombre": "OFICINA ASESORA JURIDICA_x000D_",
+    "responsable": "OFICINA ASESORA JURIDICA_x000D_",
+    "tipo": "INDIRECTO"
+  },
+  "9050": {
+    "nombre": "DIRECCIÓN DE TECNOLOGÍAS DE LA INFORMACIÓN Y LAS COMUNICACIONES",
+    "responsable": "DIRECCIÓN DE TECNOLOGÍAS DE LA INFORMACIÓN Y LAS COMUNICACIONES",
+    "tipo": "INDIRECTO"
+  },
+  "9060": {
+    "nombre": "OFICINA DE CONTROL INTERNO",
+    "responsable": "OFICINA DE CONTROL INTERNO",
+    "tipo": "INDIRECTO"
+  },
+  "2096": {
+    "nombre": "PLANEACIÓN ORDEN NACIONAL Y DISTRITO 2026",
+    "responsable": "DESPACHO EDWIN ARTURO RUIZ MORENO",
+    "tipo": "DIRECTO"
+  },
+  "2095": {
+    "nombre": "ENTIDADES DEL ORDEN TERRITORIAL Y LA UNIDAD DE ALIMENTOS PARA APRENDER ( UAPA)",
+    "responsable": "DESPACHO EDWIN ARTURO RUIZ MORENO",
+    "tipo": "DIRECTO"
+  },
+  "1095": {
+    "nombre": "DIAN 2676",
+    "responsable": "DESPACHO SIXTA DILIA ZUÑIGA LINDAO",
+    "tipo": "DIRECTO"
+  },
+  "1098": {
+    "nombre": "TERRITORIAL 12",
+    "responsable": "DESPACHO SIXTA DILIA ZUÑIGA LINDAO",
+    "tipo": "DIRECTO"
+  },
+  "1099": {
+    "nombre": "PLANEACIÓN TERRITORIAL 12",
+    "responsable": "DESPACHO SIXTA DILIA ZUÑIGA LINDAO",
+    "tipo": "DIRECTO"
+  },
+  "1100": {
+    "nombre": "PLANEACIÓN CORPORACIONES AUTONOMAS REGIONALES",
+    "responsable": "DESPACHO SIXTA DILIA ZUÑIGA LINDAO",
+    "tipo": "DIRECTO"
+  },
+  "1097": {
+    "nombre": "ORDEN NACIONAL - CORPOMOJANA 2025",
+    "responsable": "DESPACHO SIXTA DILIA ZUÑIGA LINDAO",
+    "tipo": "DIRECTO"
+  },
+  "1101": {
+    "nombre": "DIAN 2667",
+    "responsable": "DESPACHO SIXTA DILIA ZUÑIGA LINDAO",
+    "tipo": "DIRECTO"
+  },
+  "1102": {
+    "nombre": "PLANEACIÓN SUBREDES",
+    "responsable": "DESPACHO CLAUDIA LUCIA ORTIZ CABRERA",
+    "tipo": "DIRECTO"
+  }
+}

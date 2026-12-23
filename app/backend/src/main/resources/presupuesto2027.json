@@ -1,0 +1,72 @@
+{
+  "vigencia": 2027,
+  "actos": [
+    {
+      "tipo": "LEY",
+      "instrumento": "DECRETO",
+      "fecha": "2026-10-22",
+      "numero": "1599",
+      "archivo": "Decreto1599.pdf",
+      "sha256": "43d1937ebbb2843fbd34ba829c90c7ee8afaf18ee771b2f0921c9ef677c21d7a",
+      "url": "https://www.minhacienda.gov.co/documents/1122143/3621988/DECRETO%2BNo.%2B1599%2BDEL%2B22%2BDE%2BOCTUBRE%2BDE%2B2026.pdf/02d53966-8401-2516-d1b5-66261d94441c?download=true&t=1792769936527&version=1.0",
+      "partidas": [
+        {
+          "clase": "INGRESO",
+          "codigo": "31011",
+          "nombre": "Ingresos corrientes",
+          "recurso": "PROPIOS",
+          "valor": 121583619377,
+          "pagina": "8"
+        },
+        {
+          "clase": "INGRESO",
+          "codigo": "31012",
+          "nombre": "Recursos de capital",
+          "recurso": "PROPIOS",
+          "valor": 50512605389,
+          "pagina": "8"
+        },
+        {
+          "clase": "INGRESO",
+          "codigo": "APORTE-NACION",
+          "nombre": "Aporte nacional identificado en el cuadro de gastos",
+          "recurso": "NACION",
+          "valor": 7372848000,
+          "pagina": "48"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A",
+          "nombre": "Funcionamiento",
+          "recurso": "NACION",
+          "valor": 7372848000,
+          "pagina": "48"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "A",
+          "nombre": "Funcionamiento",
+          "recurso": "PROPIOS",
+          "valor": 33476732000,
+          "pagina": "48"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "C-0504-1000",
+          "nombre": "Administración y vigilancia de las carreras administrativas de los servidores públicos",
+          "recurso": "PROPIOS",
+          "valor": 125687723766,
+          "pagina": "48"
+        },
+        {
+          "clase": "GASTO",
+          "codigo": "C-0599-1000",
+          "nombre": "Fortalecimiento y apoyo a la gestión institucional del sector Empleo",
+          "recurso": "PROPIOS",
+          "valor": 12931769000,
+          "pagina": "48"
+        }
+      ]
+    }
+  ]
+}
