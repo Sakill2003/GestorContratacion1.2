@@ -8,7 +8,7 @@ export class CarpetasContratistas implements OnInit {
  @Input() app:any;
  filas:any[]|null=null;ficha:any=null;linea=0;codigo='';q='';nota:Record<string,string>={};radicadoCierre='';notaCierre='';estados=ESTADOS;
  nombres:Record<string,string>={'01_Estudio_previo':'1. Estudio previo','02_Solicitud_CDP':'2. Solicitud de CDP','03_Evaluacion_experiencia':'3. Evaluación de experiencia',
-  '04_Memorando':'4. Memorando','05_CDP_y_RP':'5. CDP y RP','06_Soportes_Contratista':'6. Soportes del contratista'};
+  '04_Memorando':'4. Memorando','05_CDP_y_RP':'5. CDP y RP','06_Soportes_Contratista':'6. Soportes del candidato'};
  get base(){return '/'+this.app.y+'/carpetas'}
  get visibles(){const q=this.q.trim().toLowerCase();return (this.filas||[]).filter(f=>!q||[f.nombre,f.idNecesidad,f.dependencia].join(' ').toLowerCase().includes(q))}
  ngOnInit(){this.app.ejecutar(async()=>{this.filas=await this.app.api(this.base)})}
@@ -25,6 +25,12 @@ export class CarpetasContratistas implements OnInit {
    this.ficha=await this.app.api(this.base+'/'+this.linea+'/cerrar',{radicado:this.radicadoCierre.trim(),nota:this.notaCierre.trim()});
    this.radicadoCierre='';this.notaCierre='';
    this.app.aviso('Proceso radicado y cerrado por la OAJ.')
+  })
+ }
+ recalcularVrm(){
+  this.app.ejecutar(async()=>{
+   this.ficha.vrm=await this.app.api(this.base+'/'+this.linea+'/vrm',{});
+   this.app.aviso('Análisis VRM actualizado.')
   })
  }
 }

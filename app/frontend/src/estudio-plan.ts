@@ -6,7 +6,8 @@ import {FormsModule} from '@angular/forms';
  templateUrl:'./estudio-plan.html',styleUrls:['./necesidades-plan.css','./estudio-plan.css']})
 export class EstudioPlan implements OnInit {
  @Input() app:any;
- bandeja:any;ficha:any=null;d:any={};nota='';firmado:File|null=null;firmadoArea:File|null=null;cambios=false;
+ banda=0;bandeja:any;ficha:any=null;d:any={};nota='';firmado:File|null=null;firmadoArea:File|null=null;existente:File|null=null;cambios=false;
+ sniesQ='';sniesRes:any[]=[];
  estados:Record<string,string>={BORRADOR:'Borrador',ENVIADO:'En revisión de Jurídica',DEVUELTO:'Devuelto al área',APROBADO:'Firmado'};
  get base(){return '/'+this.app.y+'/estudio-plan'}
  get linea(){return this.base+'/linea/'+this.ficha.linea}
@@ -45,6 +46,26 @@ export class EstudioPlan implements OnInit {
  }
  get bloqueadas(){return this.obligaciones.filter(o=>this.analizar(o).some(a=>a.nivel==='BLOQUEA')).length}
  elegirArea(e:Event){this.firmadoArea=(e.target as HTMLInputElement).files?.[0]||null}
+ elegirExistente(e:Event){this.existente=(e.target as HTMLInputElement).files?.[0]||null}
+ cargarExistente(){
+  if(!this.existente)return;
+  const f=new FormData();f.set('archivo',this.existente);
+  this.app.ejecutar(async()=>{
+   this.mostrar(await this.app.api(this.linea+'/cargar-existente',f));
+   this.existente=null;
+   this.app.aviso('Documento analizado. Revise las alertas y edite lo necesario antes de guardar o enviar.')
+  })
+ }
+ buscarSnies(q:string){
+  this.sniesQ=q;
+  if(q.trim().length<2){this.sniesRes=[];return}
+  this.app.api('/snies?q='+encodeURIComponent(q.trim())).then((r:any)=>this.sniesRes=r||[]).catch(()=>this.sniesRes=[]);
+ }
+ elegirSnies(p:any){
+  this.d.estudios=p.nivel+': '+p.nombre+' (SNIES '+p.codigo+')';
+  this.d.nbc=p.nbc;
+  this.sniesRes=[];this.sniesQ='';this.cambios=true;
+ }
  enviarFirmado(){
   const f=new FormData();f.set('revision',String(this.ficha.revision));f.set('archivo',this.firmadoArea!);
   this.app.ejecutar(async()=>{

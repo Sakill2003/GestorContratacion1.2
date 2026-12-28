@@ -42,7 +42,14 @@ class PlanNecesidades {
         String sql = """
             select l.id, l.id_necesidad, l.ocurrencia, l.area, a.nombre dependencia, l.origen, l.prioridad,
               l.datos::text datos,
-              count(*) over (partition by l.id_necesidad) repetidas
+              count(*) over (partition by l.id_necesidad) repetidas,
+              (select v.estado from estudio_plan ep join estudio_plan_version v on v.estudio = ep.id
+               where ep.linea = l.id order by v.revision desc limit 1) estudio_estado,
+              (select v.estado from solicitud_cdp sc join solicitud_cdp_version v on v.solicitud = sc.id
+               where sc.linea = l.id order by v.revision desc limit 1) cdp_estado,
+              (select v.estado from evaluacion_plan ev join evaluacion_plan_version v on v.evaluacion = ev.id
+               where ev.linea = l.id order by v.revision desc limit 1) evaluacion_estado,
+              exists (select 1 from cierre_proceso cp where cp.linea = l.id) cerrado_oaj
             from linea_plan l join area a on a.codigo = l.area
             where l.vigencia = ? and l.activa
             """;
@@ -81,22 +88,51 @@ class PlanNecesidades {
         if (l.containsKey("sinVigencia")) alertas.add("Vigencia en blanco o en cero en el Excel");
         if ("MANUAL".equals(f.get("origen"))) alertas.add("Creada a mano: falta en el plan cargado");
         l.put("alertas", alertas);
-        l.put("prioridadSugerida", sugerirPrioridad((String) l.get("objeto"), (String) l.get("dependencia")));
+        l.put("prioridadSugerida", sugerirPrioridad((String) l.get("objeto"), (String) l.get("dependencia"),
+                Objects.toString(l.get("categoria"), ""), Objects.toString(l.get("plazo"), "")));
+        l.put("estudioEstado", f.get("estudio_estado"));
+        l.put("cdpEstado", f.get("cdp_estado"));
+        l.put("evaluacionEstado", f.get("evaluacion_estado"));
+        l.put("cerradoOaj", Boolean.TRUE.equals(f.get("cerrado_oaj")));
         return l;
     }
 
     /**
-     * Prioridad predictiva: primero temas jurídicos (tutelas, atención al ciudadano, contratación).
+     * Prioridad predictiva combinando reglas del usuario y patrones de FASE INCORPORACIÓN 2026
+     * (Despacho Sixta Zúñiga Lindao):
+     * - ALTA (Fase 1 · 13–16 ene): tutelas, atención al ciudadano/PQRSF, jurídico, contratación/gestión contractual,
+     *   psicometría/ejes temáticos, PAA/Plan Anual de Acción, gestión financiera y categoría alta (4A–4I o 3G–3I >= 10 meses).
+     * - MEDIA (Fase 2 · a partir del 19 ene): relacionamiento interinstitucional, gestión documental, atención al usuario,
+     *   sistemas de información/tecnología, conceptos técnicos puntuales, pruebas escritas y seguimiento operativo.
+     * - BAJA: resto de líneas sin indicadores de Fase 1 o Fase 2.
      */
     static String sugerirPrioridad(String objeto, String dependencia) {
+        return sugerirPrioridad(objeto, dependencia, "", "");
+    }
+
+    static String sugerirPrioridad(String objeto, String dependencia, String categoria, String plazo) {
         String t = LibroNecesidades.normalizar((objeto == null ? "" : objeto) + " " + (dependencia == null ? "" : dependencia));
+        String cat = categoria == null ? "" : categoria.toUpperCase(Locale.ROOT).replaceAll("[^A-Z0-9]", "");
+        boolean catEspecializada = cat.matches(".*4[A-I].*");
+        boolean catAltaLarga = cat.matches(".*3[G-I].*") && plazo != null && plazo.matches(".*\\b(10|11|12)\\b.*");
         if (t.contains("TUTELA") || t.contains("ATENCION AL CIUDADANO") || t.contains("SERVICIO AL CIUDADANO")
-                || t.contains("PQRS") || t.contains("CONTRATACION") || t.contains("JURIDIC")
-                || t.contains("DEFENSA JUDICIAL") || t.contains("DERECHO DE PETICION")) {
+                || t.contains("PQRS") || t.contains("CONTRATACION") || t.contains("GESTION CONTRACTUAL")
+                || t.contains("FINALIZACION CONTRACTUAL") || t.contains("JURIDIC")
+                || t.contains("DEFENSA JUDICIAL") || t.contains("DERECHO DE PETICION")
+                || t.contains("ACCION CONSTITUCIONAL") || t.contains("PSICOMETR")
+                || t.contains("EJES TEMATICOS") || t.contains("PLAN ANUAL DE ADQUISICIONES")
+                || t.contains("PLAN ANUAL DE ACCION") || t.contains("PAA")
+                || t.contains("GESTION FINANCIERA") || catEspecializada || catAltaLarga) {
             return "ALTA";
         }
         if (t.contains("APOYO CORPORATIVO") || t.contains("TECNOLOG") || t.contains("PLANEACION")
-                || t.contains("FINANCIER") || t.contains("SISTEMA")) {
+                || t.contains("FINANCIER") || t.contains("SISTEMA")
+                || t.contains("RELACIONAMIENTO INTERINSTITUCIONAL") || t.contains("GESTION DOCUMENTAL")
+                || t.contains("ATENCION AL USUARIO") || t.contains("PRUEBA ESCRITA")
+                || t.contains("SEGUIMIENTO ADMINISTRATIVO") || t.contains("CONCEPTO TECNICO")
+                || t.contains("ADUANER") || t.contains("CAMBIARI") || t.contains("TRIBUTARI")
+                || t.contains("HACIENDA PUBLICA") || t.contains("TERRITORIAL")
+                || t.contains("CORPOMOJANA") || t.contains("DIAN") || t.contains("CORPORACIONES AUTONOMAS")) {
             return "MEDIA";
         }
         return "BAJA";
@@ -233,14 +269,16 @@ class PlanNecesidades {
         var u = auth.actor(p);
         permiso(u.enlace() || u.rol().equals("OAP"));
         var filas = db.queryForList("""
-            select l.id, l.area, a.nombre dependencia, l.datos->>'objeto' objeto
+            select l.id, l.area, a.nombre dependencia, l.datos->>'objeto' objeto,
+              l.datos->>'categoria' categoria, l.datos->>'plazo' plazo
             from linea_plan l join area a on a.codigo = l.area
             where l.vigencia = ? and l.activa and (l.prioridad is null or l.prioridad = '')
               and (l.area = ? or ?)
             """, y, u.area(), !u.enlace());
         int actualizadas = 0;
         for (var f : filas) {
-            String pri = sugerirPrioridad((String) f.get("objeto"), (String) f.get("dependencia"));
+            String pri = sugerirPrioridad((String) f.get("objeto"), (String) f.get("dependencia"),
+                    Objects.toString(f.get("categoria"), ""), Objects.toString(f.get("plazo"), ""));
             actualizadas += db.update("update linea_plan set prioridad = ?, actualizado = clock_timestamp() where id = ?",
                     pri, ((Number) f.get("id")).longValue());
         }

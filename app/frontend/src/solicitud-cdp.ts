@@ -17,6 +17,10 @@ export class SolicitudCdp implements OnInit {
  get base(){return '/'+this.app.y+'/solicitud-cdp'}
  get linea(){return this.base+'/linea/'+this.ficha.linea}
  get total(){return (this.d.distribucion||[]).reduce((s:number,f:any)=>s+Number(f.valor||0)+Number(f.futura||0),0)}
+ get totalActual(){return (this.d.distribucion||[]).reduce((s:number,f:any)=>s+Number(f.valor||0),0)}
+ get diferenciaDirecto(){return this.totalActual-Number(this.d.directo||0)-Number(this.d.indirecto||0)}
+ todoDirecto(){this.d.directo=String(this.totalActual);this.d.indirecto='0';this.cambios=true}
+ todoIndirecto(){this.d.indirecto=String(this.totalActual);this.d.directo='0';this.cambios=true}
  get pendientes():any[]{return (this.bandeja?.filas||[]).filter((f:any)=>f.leToca)}
  get otras():any[]{return (this.bandeja?.filas||[]).filter((f:any)=>!f.leToca)}
  estado(e:string,gasto:string){return e==='FIRMA_CONTROL'?(gasto==='INVERSION'?'Firma 3 · Oficina de Planeación':'Firma 3 · Apoyo Corporativo'):this.estados[e]}
@@ -30,8 +34,30 @@ export class SolicitudCdp implements OnInit {
  }
  get codigosCentro():string[]{return Object.keys(this.centros)}
  get ultimoFirmado():any{return (this.ficha?.historial||[]).find((h:any)=>h.archivo)||null}
+ get variosRubros():boolean{return (this.d?.distribucion?.length||0)>1}
+ get sumaPorcentajes():number{return (this.d?.distribucion||[]).reduce((s:number,f:any)=>s+Number(f.porcentaje||0),0)}
+ certRubros:File|null=null;
+ calcularPorcentajes(){
+  const t=this.total;
+  if(!t)return;
+  for(const f of this.d.distribucion||[]){
+   const v=Number(f.valor||0)+Number(f.futura||0);
+   f.porcentaje=Math.round((v*10000)/t)/100;
+  }
+  this.cambios=true;
+ }
+ elegirCertRubros(e:Event){this.certRubros=(e.target as HTMLInputElement).files?.[0]||null}
+ subirCertRubros(){
+  if(!this.certRubros)return;
+  const fd=new FormData();fd.set('archivo',this.certRubros);
+  this.app.ejecutar(async()=>{
+   this.mostrar(await this.app.api(this.linea+'/certificacion-rubros',fd));
+   this.certRubros=null;
+   this.app.aviso('Certificación de porcentajes por rubro cargada.')
+  })
+ }
  centroInfo(codigo:string){const c=this.centros[String(codigo||'').trim()];return c?c.nombre+(c.tipo?' ('+c.tipo+')':''):''}
- mostrar(f:any){this.ficha=f;this.d=structuredClone(f.datos);this.cambios=false;this.nota=this.viabilidad=this.numeroCdp=this.fechaCdp='';this.archivo=null}
+ mostrar(f:any){this.ficha=f;this.d=structuredClone(f.datos);this.cambios=false;this.nota=this.numeroCdp=this.fechaCdp='';this.viabilidad=f.estado==='FIRMA_CONTROL'?(f.datos?.viabilidad||f.viabilidadSugerida||''):'';this.archivo=null}
  abrir(id:number){this.app.ejecutar(async()=>this.mostrar(await this.app.api(this.base+'/linea/'+id)))}
  cerrar(){this.ficha=null;this.app.ejecutar(async()=>{this.bandeja=await this.app.api(this.base)})}
  agregar(){

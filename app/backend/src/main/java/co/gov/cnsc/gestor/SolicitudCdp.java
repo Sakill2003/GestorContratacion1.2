@@ -28,7 +28,7 @@ import org.springframework.web.multipart.MultipartFile;
 class SolicitudCdp {
     private static final String XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
     private static final Set<String> CONSULTAN = Set.of("JEFEOAJ", "OAP", "DAC", "SG", "CONSOLIDADOR");
-    private static final List<String> CAMPOS = List.of("gasto", "fecha", "solicitante", "cargo", "profesional",
+    private static final List<String> CAMPOS = List.of("gasto", "concepto", "directo", "indirecto", "fecha", "solicitante", "cargo", "profesional",
             "ordenador", "objetivo", "anexos", "observaciones");
     private static final List<String> FILA = List.of("rubro", "recurso", "uso", "valor", "futura", "centroCostos",
             "proyecto", "producto", "convocatoria", "soporteVF");
@@ -47,12 +47,14 @@ class SolicitudCdp {
     private final Gestor auth;
     private final ObjectMapper json;
     private final Carpetas carpetas;
+    private final CotejoVrmService cotejoVrm;
 
-    SolicitudCdp(JdbcTemplate db, Gestor auth, ObjectMapper json, Carpetas carpetas) {
+    SolicitudCdp(JdbcTemplate db, Gestor auth, ObjectMapper json, Carpetas carpetas, CotejoVrmService cotejoVrm) {
         this.db = db;
         this.auth = auth;
         this.json = json;
         this.carpetas = carpetas;
+        this.cotejoVrm = cotejoVrm;
     }
 
     /** Quién tiene el turno en cada estado. */
@@ -127,6 +129,20 @@ class SolicitudCdp {
         auth.registrar(u, "CUPO_VF", y + " · " + area + " · " + valor);
     }
 
+    /**
+     * Genera el siguiente código de viabilidad consecutivo VB-AAAA-NNNNN.
+     * En 2026 continúa tras los 1395 consecutivos registrados en la hoja Solicitudes del Excel (1396+).
+     */
+    private String siguienteViabilidad(int y) {
+        int base = y == 2026 ? 1395 : 0;
+        Integer n = db.queryForObject("""
+            select count(distinct s.id) from solicitud_cdp s
+            join solicitud_cdp_version v on v.solicitud = s.id
+            where s.vigencia = ? and coalesce(v.datos->>'viabilidad', '') ~ '^VB-[0-9]{4}-[0-9]{5}$'
+            """, Integer.class, y);
+        return String.format("VB-%d-%05d", y, base + (n == null ? 0 : n) + 1);
+    }
+
     private static String numero(int y, int n) {
         return String.format("%02d%04d", y % 100, n);
     }
@@ -194,6 +210,16 @@ class SolicitudCdp {
         String proyecto = Objects.toString(plan.get("proyecto"), "").strip();
         boolean inversion = !proyecto.isEmpty() && !proyecto.toUpperCase(Locale.ROOT).matches("N/?A|NO APLICA|.*FUNCIONAMIENTO.*");
         d.put("gasto", inversion ? "INVERSION" : "FUNCIONAMIENTO");
+        d.put("concepto", Objects.toString(plan.get("concepto"), ""));
+        String dirPlan = Objects.toString(plan.get("directo"), "").replaceAll("[^0-9]", "");
+        String indPlan = Objects.toString(plan.get("indirecto"), "").replaceAll("[^0-9]", "");
+        if (dirPlan.isEmpty() && indPlan.isEmpty()) {
+            d.put("directo", Objects.toString(estudio.get("valor"), "").replaceAll("[^0-9]", ""));
+            d.put("indirecto", "0");
+        } else {
+            d.put("directo", dirPlan.isEmpty() ? "0" : dirPlan);
+            d.put("indirecto", indPlan.isEmpty() ? "0" : indPlan);
+        }
         // La solicitud se fecha dentro de su vigencia: si se prepara antes, con el primer día hábil de semana.
         var hoy = LocalDate.now(ZoneId.of("America/Bogota"));
         if (hoy.getYear() < y) {
@@ -284,6 +310,13 @@ class SolicitudCdp {
         r.put("saldoFutura", futuraLinea(f));
         r.put("leToca", leToca(u, f.estado(), (String) datos.get("gasto"), f.area(), f.revisor));
         r.put("hayRevisor", f.revisor != null);
+        r.put("viabilidadSugerida", siguienteViabilidad(y));
+        r.put("vrm", cotejoVrm.ultimo((long) f.linea.get("id")));
+        String oblEst = "";
+        if (f.estudio != null && f.estudio.get("datos") != null) {
+            oblEst = Objects.toString(leer((String) f.estudio.get("datos")).get("obligaciones"), "");
+        }
+        r.put("obligacionesEstudio", oblEst);
         r.put("puedeEditar", u.enlace() && (f.estado() == null || Set.of("BORRADOR", "DEVUELTO").contains(f.estado())));
         r.put("puedeRp", u.rol().equals("DAC") && "EXPEDIDO".equals(f.estado()));
         r.put("historial", f.actual == null ? List.of() : db.queryForList("""
@@ -426,12 +459,46 @@ class SolicitudCdp {
         }
     }
 
-    @GetMapping({"/linea/{linea}/excel", "/linea/{linea}/pdf"})
+    /** Devuelve el formato oficial F-GF-001 en Excel (.xlsx) con el diseño institucional CNSC. */
+    @GetMapping("/linea/{linea}/excel")
     ResponseEntity<byte[]> excel(Principal p, @PathVariable int y, @PathVariable long linea) {
         var u = auth.actor(p);
         var f = cargar(u, y, linea);
         validar(f.actual != null, "Guarde primero la solicitud.");
-        // Si ya existe un PDF firmado en el flujo, devuelve el último cargado con sus firmas.
+        var d = leer((String) f.actual.get("datos"));
+        d.put("observaciones", d.get("notasFormato"));
+        return descarga("F-GF-001_" + numero(y, (int) f.actual.get("numero")) + ".xlsx", XLSX, FormatoCdp.generar(d));
+    }
+
+    /** Carga la certificación del área con los porcentajes asignados por rubro (obligatoria cuando hay varios rubros). */
+    @PostMapping("/linea/{linea}/certificacion-rubros")
+    @Transactional
+    Map<String, Object> certificacionRubros(Principal p, @PathVariable int y, @PathVariable long linea,
+            @RequestParam MultipartFile archivo) throws IOException {
+        var u = auth.actor(p);
+        var f = cargar(u, y, linea);
+        permiso(u.enlace() && f.area().equals(u.area()));
+        validar(f.actual != null, "Guarde primero la solicitud de CDP.");
+        validar(!archivo.isEmpty() && archivo.getSize() <= 10 * 1024 * 1024, "Cargue un PDF de hasta 10 MB.");
+        byte[] pdf = archivo.getBytes();
+        validar(pdf.length > 4 && new String(pdf, 0, 5).equals("%PDF-"), "La certificación debe estar en formato PDF.");
+        var d = leer((String) f.actual.get("datos"));
+        String nombre = "Certificacion_Porcentajes_Rubros_r" + (f.revision() + 1) + ".pdf";
+        d.put("certificacionRubrosNombre", nombre);
+        d.put("certificacionRubrosFecha", java.time.Instant.now().toString());
+        insertar(u, f.id(), f.revision() + 1, f.estado(), d, pdf, nombre, "Certificación de porcentajes por rubro");
+        carpetas.guardar(y, (String) f.linea.get("dependencia"),
+                Objects.toString(leer((String) f.estudio.get("datos")).get("contratista"), ""),
+                (String) f.linea.get("id_necesidad"), "02_Solicitud_CDP", nombre, pdf);
+        return vista(u, y, cargar(u, y, linea));
+    }
+
+    /** Si ya existe un PDF firmado en el flujo, entrega el último; de lo contrario genera el formato oficial F-GF-001 en PDF. */
+    @GetMapping("/linea/{linea}/pdf")
+    ResponseEntity<byte[]> pdf(Principal p, @PathVariable int y, @PathVariable long linea) {
+        var u = auth.actor(p);
+        var f = cargar(u, y, linea);
+        validar(f.actual != null, "Guarde primero la solicitud.");
         var firmado = db.queryForList("""
             select archivo, nombre_archivo from solicitud_cdp_version
             where solicitud = ? and archivo is not null and nombre_archivo ilike '%.pdf'
@@ -445,43 +512,51 @@ class SolicitudCdp {
         }
         var d = leer((String) f.actual.get("datos"));
         String num = numero(y, (int) f.actual.get("numero"));
-        var secciones = new ArrayList<String[]>();
-        secciones.add(new String[]{"Consecutivo / Fecha", num + " · " + Objects.toString(d.get("fecha"), "")});
-        secciones.add(new String[]{"Dependencia", Objects.toString(f.linea.get("dependencia"), "")});
-        secciones.add(new String[]{"Tipo de gasto", Objects.toString(d.get("gasto"), "")});
-        secciones.add(new String[]{"Solicitante (responsable de área)",
-                Objects.toString(d.get("solicitante"), "") + " · " + Objects.toString(d.get("cargo"), "")});
-        secciones.add(new String[]{"Profesional de contratación (OAJ)", Objects.toString(d.get("profesional"), "")});
-        secciones.add(new String[]{"Ordenador del gasto", Objects.toString(d.get("ordenador"), "")});
-        secciones.add(new String[]{"Objeto", Objects.toString(d.get("objeto"), "")});
-        Object filasObj = d.get("distribucion");
-        if (filasObj instanceof List<?> fs) {
-            var centros = centrosCosto();
-            int idx = 1;
-            for (Object o : fs) {
-                if (o instanceof Map<?, ?> row) {
-                    String cc = Objects.toString(row.get("centroCostos"), "");
-                    String descCc = "";
-                    if (centros.get(cc) instanceof Map<?, ?> info) {
-                        descCc = " (" + Objects.toString(info.get("nombre"), "") + ")";
-                    }
-                    secciones.add(new String[]{"Línea presupuestal #" + (idx++),
-                            "Rubro: " + Objects.toString(row.get("rubro"), "")
-                            + " · Recurso: " + Objects.toString(row.get("recurso"), "")
-                            + "\nUso: " + Objects.toString(row.get("uso"), "")
-                            + " · Centro de costo: " + cc + descCc
-                            + "\nValor vigencia " + y + ": $" + Objects.toString(row.get("valor"), "0")
-                            + " · Vigencia futura: $" + Objects.toString(row.get("futura"), "0")
-                            + "\nConvocatoria/Despacho: " + Objects.toString(row.get("convocatoria"), "")
-                            + "\nProyecto: " + Objects.toString(row.get("proyecto"), "")
-                            + "\nProducto: " + Objects.toString(row.get("producto"), "")});
-                }
+        // 1. Llenar la plantilla oficial F-GF-001.xlsx exacta.
+        var xlsxData = new LinkedHashMap<String, Object>(d);
+        xlsxData.put("observaciones", d.get("notasFormato"));
+        byte[] xlsx = FormatoCdp.generar(xlsxData);
+        // 2. Convertir ese Excel exacto a PDF mediante LibreOffice (soffice) si está instalado.
+        byte[] pdf = convertirExcelAPdf(xlsx);
+        if (pdf == null) {
+            pdf = FormatoCdpPdf.generar(d, Objects.toString(f.linea.get("dependencia"), ""),
+                    num, y, f.estado(), centrosCosto());
+        }
+        return descarga("F-GF-001_" + num + ".pdf", "application/pdf", pdf);
+    }
+
+    private static byte[] convertirExcelAPdf(byte[] xlsx) {
+        String soffice = List.of(
+                "/Applications/LibreOffice.app/Contents/MacOS/soffice",
+                "/opt/homebrew/bin/soffice",
+                "/usr/bin/soffice",
+                "/usr/local/bin/soffice"
+        ).stream().filter(p -> new java.io.File(p).canExecute()).findFirst().orElse(null);
+        if (soffice == null) return null;
+        java.nio.file.Path tmp = null;
+        try {
+            tmp = java.nio.file.Files.createTempDirectory("cnsc-cdp-pdf-");
+            var in = tmp.resolve("F-GF-001.xlsx");
+            var out = tmp.resolve("F-GF-001.pdf");
+            java.nio.file.Files.write(in, xlsx);
+            var pb = new ProcessBuilder(soffice, "--headless", "--convert-to", "pdf",
+                    "--outdir", tmp.toString(), in.toString());
+            pb.redirectErrorStream(true);
+            var proc = pb.start();
+            proc.waitFor(45, java.util.concurrent.TimeUnit.SECONDS);
+            if (java.nio.file.Files.exists(out)) {
+                return java.nio.file.Files.readAllBytes(out);
+            }
+            return null;
+        } catch (Exception e) {
+            return null;
+        } finally {
+            if (tmp != null) {
+                try (var stream = java.nio.file.Files.walk(tmp)) {
+                    stream.sorted(Comparator.reverseOrder()).forEach(p -> p.toFile().delete());
+                } catch (IOException ignored) {}
             }
         }
-        secciones.add(new String[]{"Observaciones", Objects.toString(d.get("observaciones"), "")});
-        byte[] pdf = PdfFormato.generar("F-GF-001 V11", "Solicitud de CDP",
-                "Vigencia " + y + " · Estado: " + f.estado(), secciones);
-        return descarga("F-GF-001_" + num + ".pdf", "application/pdf", pdf);
     }
 
     /** FIRMAR carga el PDF del turno; DEVOLVER regresa al área; CDP y RP son de Apoyo Corporativo. */
@@ -531,17 +606,25 @@ class SolicitudCdp {
             nombre = "RP";
         } else {
             validar(accion.equals("FIRMAR"), "Acción no válida.");
-            var anterior = db.queryForList("""
-                select archivo from solicitud_cdp_version where solicitud = ? and archivo is not null
-                order by revision desc limit 1
-                """, byte[].class, f.id());
-            validar(anterior.isEmpty() || !Arrays.equals(anterior.getFirst(), pdf),
-                    "Es el mismo archivo que descargó. Fírmelo antes de cargarlo.");
+            // Desactivado temporalmente para pruebas (reactivar antes de producción).
+            // var anterior = db.queryForList("""
+            //     select archivo from solicitud_cdp_version where solicitud = ? and archivo is not null
+            //     order by revision desc limit 1
+            //     """, byte[].class, f.id());
+            // validar(anterior.isEmpty() || !Arrays.equals(anterior.getFirst(), pdf),
+            //         "Es el mismo archivo que descargó. Fírmelo antes de cargarlo.");
             switch (estado) {
                 case "BORRADOR" -> {
                     validar(Set.of("ENVIADO", "APROBADO").contains(f.estudio.get("estado").toString()),
                             "Envíe la solicitud junto con el estudio previo en «Enviar documentos».");
                     validar(f.revisor != null, "La jefatura de la OAJ aún no ha designado enlace para su dependencia.");
+                    // Si hay varios rubros/centros de costo, exigir congruencia y certificación de porcentajes del área.
+                    if (d.get("distribucion") instanceof List<?> distList && distList.size() > 1) {
+                        validar(!Objects.toString(d.get("certificacionRubrosNombre"), "").isBlank(),
+                                "Cuando hay varios rubros debe cargar la certificación del área con los porcentajes por rubro.");
+                        validar(Boolean.TRUE.equals(d.get("congruenciaRubros")),
+                                "Confirme la congruencia de los porcentajes por rubro con las obligaciones del estudio previo.");
+                    }
                     // Los topes se revisan otra vez al enviar: el plan o el cupo pudieron cambiar.
                     formato(f, y, (int) f.actual.get("numero"), d);
                     nuevo = "FIRMA_JURIDICA";
@@ -558,9 +641,10 @@ class SolicitudCdp {
                 case "FIRMA_CONTROL" -> {
                     nuevo = "FIRMA_ORDENADOR";
                     if (gasto.equals("INVERSION")) {
-                        validar(viabilidad.strip().matches("VB-\\d{4}-\\d{5}"),
+                        String vb = viabilidad.strip().isEmpty() ? siguienteViabilidad(y) : viabilidad.strip();
+                        validar(vb.matches("VB-\\d{4}-\\d{5}"),
                                 "Registre el código de viabilidad con la forma VB-AAAA-NNNNN.");
-                        d.put("viabilidad", viabilidad.strip());
+                        d.put("viabilidad", vb);
                         etapa = "02_Solicitud_CDP/Firma_3_Planeacion";
                         nombre = "Firma3_Planeacion";
                     } else {

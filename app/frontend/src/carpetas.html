@@ -1,7 +1,7 @@
 @if(ficha){
  <section class="panel">
   <div class="actions"><button (click)="cerrar()">← Todas las carpetas</button></div>
-  <h2>{{ficha.nombre||'Sin contratista'}} · {{ficha.idNecesidad}}</h2>
+  <h2>{{ficha.nombre||'Sin candidato'}} · {{ficha.idNecesidad}}</h2>
   <p class="muted">{{ficha.dependencia}}</p>
   <p>{{ficha.objeto}}</p>
   @if(ficha.cerrado){
@@ -14,7 +14,7 @@
   @if(ficha.puedeCerrar&&!ficha.cerrado){
    <div class="revision">
     <h3>Radicar y cerrar proceso (OAJ)</h3>
-    <p class="muted">Una vez todos los documentos estén radicados, registre el número de radicado para cerrar el proceso y reflejarlo en la barra de progreso del contratista.</p>
+    <p class="muted">Una vez todos los documentos estén radicados, registre el número de radicado para cerrar el proceso y reflejarlo en la barra de progreso del candidato.</p>
     <div class="grid dos">
      <label>Número de radicado<input [(ngModel)]="radicadoCierre" placeholder="Ej. 2026ER001234"></label>
      <label>Observación de cierre (opcional)<input [(ngModel)]="notaCierre"></label>
@@ -23,8 +23,8 @@
    </div>
   }
   @if(ficha.puedeDarAcceso){
-   <div class="actions"><button class="primary" (click)="darAcceso()" [disabled]="app.cargando">Dar acceso al contratista</button></div>
-   @if(codigo){<div class="revision"><p>Entregue este código al contratista. En la pantalla de ingreso elige «Soy contratista».</p>
+   <div class="actions"><button class="primary" (click)="darAcceso()" [disabled]="app.cargando">Dar acceso al candidato</button></div>
+   @if(codigo){<div class="revision"><p>Entregue este código al candidato. En la pantalla de ingreso elige «Soy candidato».</p>
     <p><b style="font-size:1.6rem;letter-spacing:.1em">{{codigo}}</b></p><p><small>Se muestra una sola vez. Si genera otro, este deja de servir.</small></p></div>}
   }
  </section>
@@ -35,8 +35,59 @@
    @for(a of de(e);track a){<p><a [href]="enlace(a)">{{a.slice(e.length+1)}}</a></p>} @empty {<p class="muted">Sin archivos todavía.</p>}
   }
  </section>
+ @if(ficha.vrm){
+  <section class="panel" [style.borderLeft]="'4px solid '+(ficha.vrm.estado==='CUMPLE'?'#2a7d4f':ficha.vrm.estado==='CON_ALERTAS'?'#d97706':'#14385c')">
+   <h2>Verificación automática VRM (VRM-CPS/1.2) ·
+    @if(ficha.vrm.estado==='CUMPLE'){<span style="color:#166534">CUMPLE</span>}
+    @else if(ficha.vrm.estado==='CON_ALERTAS'){<span style="color:#b45309">CON ALERTAS</span>}
+    @else if(ficha.vrm.estado==='PENDIENTE_CANDIDATO'){<span>PENDIENTE DE CANDIDATO</span>}
+    @else{<span>PENDIENTE DE ESTUDIO APROBADO</span>}
+   </h2>
+   <p><b>{{ficha.vrm.resumen}}</b></p>
+   <p class="muted">
+    @if(ficha.vrm.revisionEstudio){Estudio previo aprobado: <b>v{{ficha.vrm.revisionEstudio}}</b> · }
+    @if(ficha.vrm.disparador){Disparador: <b>{{ficha.vrm.disparador}}</b> · }
+    Tiempo sin traslapes: <b>{{ficha.vrm.tiempoFormateado}}</b> ({{ficha.vrm.dias}} días) ·
+    Períodos: <b>{{ficha.vrm.periodos}}</b> ·
+    PDFs cargados: <b>{{ficha.vrm.soportesSubidos}}</b> ·
+    Juramento: <b>{{ficha.vrm.juramentoEnviado?'Sí, aceptado':'Pendiente'}}</b>
+   </p>
+   @if(ficha.vrm.formacion){<p><b>Formación detectada:</b> {{ficha.vrm.formacion}}</p>}
+   @if(ficha.vrm.experiencia){<p><b>Experiencia:</b> {{ficha.vrm.experiencia}}</p>}
+   @if(ficha.vrm.coincidencias?.length){
+    <p><b>Coincidencias con obligaciones del estudio previo:</b></p>
+    <ul style="margin:.2rem 0 .4rem 1.2rem">@for(c of ficha.vrm.coincidencias;track c.experiencia){<li>{{c.experiencia}} ↔ <b>{{c.obligacion}}</b> ({{c.puntaje}})</li>}</ul>
+   }
+   <div class="actions"><button type="button" (click)="recalcularVrm()" [disabled]="app.cargando">Recalcular VRM</button></div>
+   @if(ficha.vrm.alertas?.length){
+    <div class="revision" style="background:#fffbeb;border-color:#d97706">
+     <b>Alertas VRM ({{ficha.vrm.alertas.length}}):</b>
+     <ul style="margin:.3rem 0 0 1.2rem">@for(a of ficha.vrm.alertas;track a){<li>{{a}}</li>}</ul>
+    </div>
+   }
+  </section>
+ }
+ @if(ficha.detalle){
+  <section class="panel">
+   <h2>Declaraciones del candidato</h2>
+   <p>
+    <b>Tratamiento de datos personales:</b> {{ficha.detalle.datosPersonalesAceptados?'Aceptado':'Pendiente'}}
+    @if(ficha.detalle.datosPersonalesInstante){<small> · {{ficha.detalle.datosPersonalesInstante|date:'dd/MM/yyyy HH:mm'}}</small>}
+   </p>
+   <p>
+    <b>¿Persona con discapacidad?:</b>
+    {{ficha.detalle.personaDiscapacidad==='SI'?'Sí':ficha.detalle.personaDiscapacidad==='NO'?'No':ficha.detalle.personaDiscapacidad==='PREFIERE_NO_RESPONDER'?'Prefiero no responder':'Sin registrar'}}
+    @if(ficha.detalle.personaDiscapacidad==='SI'&&ficha.detalle.discapacidadDetalle){ · {{ficha.detalle.discapacidadDetalle}}}
+   </p>
+   <p [style.color]="ficha.detalle.tieneInhabilidad==='SI'?'#b91c1c':''">
+    <b>¿Tiene alguna inhabilidad o incompatibilidad?:</b>
+    {{ficha.detalle.tieneInhabilidad==='SI'?'Sí':ficha.detalle.tieneInhabilidad==='NO'?'No':'Sin registrar'}}
+    @if(ficha.detalle.tieneInhabilidad==='SI'&&ficha.detalle.inhabilidadDetalle){ · {{ficha.detalle.inhabilidadDetalle}}}
+   </p>
+  </section>
+ }
  <section class="panel">
-  <h2>Lista de chequeo del contratista</h2>
+  <h2>Lista de chequeo del candidato</h2>
   @for(i of ficha.items;track i.codigo){
    <p><b>{{['PENDIENTE','DEVUELTO'].includes(i.estado)?'☐':'☑'}} {{i.opcional?'':i.codigo+'. '}}{{i.titulo}}</b> <small>{{estados[i.estado]}}{{i.nota?' · '+i.nota:''}}</small></p>
    @if(ficha.puedeRevisar&&(i.estado==='CARGADO'||(i.siAplica&&i.estado==='PENDIENTE'))){
@@ -50,11 +101,11 @@
  </section>
 } @else if(filas) {
  <section class="panel">
-  <h2>Carpetas de contratistas</h2>
-  <p class="muted">Una carpeta por contratista, con sus documentos y su lista de chequeo.</p>
+  <h2>Carpetas de candidatos</h2>
+  <p class="muted">Una carpeta por candidato, con sus documentos y su lista de chequeo.</p>
   <label>Buscar<input [(ngModel)]="q" placeholder="Nombre, necesidad o dependencia"></label>
   @for(f of visibles;track f.linea){
-   <p><button class="link" (click)="abrir(f.linea)">📁 {{f.nombre||'Sin contratista'}} · {{f.idNecesidad}}</button>
+   <p><button class="link" (click)="abrir(f.linea)">📁 {{f.nombre||'Sin candidato'}} · {{f.idNecesidad}}</button>
     <small>{{f.dependencia}} · {{f.listos}} de {{f.total}} documentos{{f.porRevisar?' · '+f.porRevisar+' por revisar':''}}{{f.cerrado?' · CERRADO ('+f.radicado+')':''}}</small></p>
   } @empty {<p>No hay carpetas.</p>}
  </section>

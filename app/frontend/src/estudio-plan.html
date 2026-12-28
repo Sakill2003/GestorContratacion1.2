@@ -4,9 +4,34 @@
   <h2>Estudio previo · necesidad {{ficha.idNecesidad}}</h2>
   <p class="muted">{{ficha.dependencia}} · {{ficha.estado?estados[ficha.estado]:'Sin guardar'}}@if(ficha.revision){ · versión {{ficha.revision}}}</p>
   @if(ficha.estado==='DEVUELTO'){<div class="revision"><b>Devuelto por Jurídica:</b> {{ficha.nota}}</div>}
+  @if(ficha.vrm?.estado){
+   <div class="revision" [style.borderColor]="ficha.vrm.estado==='CUMPLE'?'#2a7d4f':'#d97706'" [style.background]="ficha.vrm.estado==='CUMPLE'?'#eef8f2':'#fffbeb'">
+    <b>Cotejo automático VRM (antes del CDP):</b>
+    @if(ficha.vrm.estado==='CUMPLE'){<span>✓ CUMPLE requisitos preliminares</span>}
+    @else if(ficha.vrm.estado==='CON_ALERTAS'){<span>⚠ Revisar alertas antes de iniciar CDP</span>}
+    @else if(ficha.vrm.estado==='PENDIENTE_CANDIDATO'){<span>Esperando datos del candidato en el portal</span>}
+    @else{<span>Esperando aprobación del estudio previo por la OAJ</span>}
+    <p style="margin:.3rem 0 0"><small>{{ficha.vrm.resumen}}@if(ficha.vrm.disparador){ · {{ficha.vrm.disparador}}}</small></p>
+    @if(ficha.vrm.coincidencias?.length){
+     <p style="margin:.3rem 0 0"><small><b>Coincidencias con obligaciones:</b> @for(c of ficha.vrm.coincidencias;track c.experiencia){{{c.obligacion}} ({{c.puntaje}}) · }</small></p>
+    }
+    @if(ficha.vrm.alertas?.length&&ficha.vrm.estado==='CON_ALERTAS'){
+     <ul style="margin:.3rem 0 0 1.2rem;font-size:.82rem">@for(a of ficha.vrm.alertas;track a){<li>{{a}}</li>}</ul>
+    }
+   </div>
+  }
   @if(!ficha.hayRevisor){<p class="falta">La jefatura de la OAJ aún no ha designado enlace para esta dependencia; puede guardar pero no enviar.</p>}
 
-  <p class="muted">Se ve como el formato: cambie solo las casillas. <span class="ej-muestra">Naranja</span> = texto de ejemplo o repetido del último estudio; revíselo.</p>
+   <p class="muted">Se ve como el formato: cambie solo las casillas. <span class="ej-muestra">Naranja</span> = texto de ejemplo o repetido del último estudio; revíselo.</p>
+   @if(ficha.puedeEditar){
+    <div class="revision" style="margin:.6rem 0">
+     <b>¿Ya tiene el estudio previo elaborado?</b> Puede cargarlo directamente sin diligenciar todo el formulario:
+     <div class="actions" style="margin-top:.4rem">
+      <label>Archivo PDF o Word (.docx)<input type="file" accept=".pdf,.docx" (change)="elegirExistente($event)"></label>
+      <button type="button" class="primary" (click)="cargarExistente()" [disabled]="!existente||app.cargando">Cargar estudio existente</button>
+     </div>
+    </div>
+   }
   <form (ngSubmit)="guardar()" (input)="cambios=true" (change)="cambios=true">
   <fieldset class="limpio" [disabled]="!ficha.puedeEditar||app.cargando">
   <div class="hoja">
@@ -31,8 +56,8 @@
   <h4>3.2 Análisis del mercado, oferta y demanda.</h4>
   <p>Frente a la determinación del marco económico de la presente modalidad contractual, la CNSC estandarizó una tabla de honorarios, teniendo en cuenta que el contrato de prestación de servicios es un contrato “intuito personae”; atendiendo las necesidades comunes en esta materia.</p>
   <p>Para ello, la Entidad ha definido cuatro categorías así: asistencial, técnico, profesional y profesional experto, estas categorías se encuentran clasificadas en niveles ascendentes, de acuerdo a dos factores determinantes, con sus respectivas equivalencias, estudio y experiencia.</p>
-  <p>En atención a lo informado por la Secretaría de Sesiones de la COMISIÓN mediante memorando No. <input class="c ancha" [class.ej]="esEjemplo('tablaMemorando')" name="tablaMemorando" [(ngModel)]="d.tablaMemorando"  title="tablaMemorando">, la Sala de Comisionados aprobó la tabla de honorarios en sesión de Comisión del <input class="c " [class.ej]="esEjemplo('tablaSesion')" name="tablaSesion" [(ngModel)]="d.tablaSesion"  title="tablaSesion">, según consta en acta No. <input class="c " [class.ej]="esEjemplo('tablaActa')" name="tablaActa" [(ngModel)]="d.tablaActa"  title="tablaActa">, así:</p>
-  <ol><li>Categoría: <input class="c " [class.ej]="esEjemplo('categoria')" name="categoria" [(ngModel)]="d.categoria"  title="categoria"></li><li>Nivel: <input class="c " [class.ej]="esEjemplo('nivel')" name="nivel" [(ngModel)]="d.nivel"  title="nivel"></li><li>Estudios: <input class="c larga" [class.ej]="esEjemplo('estudios')" name="estudios" [(ngModel)]="d.estudios"  title="estudios"></li><li>Experiencia: <input class="c larga" [class.ej]="esEjemplo('experiencia')" name="experiencia" [(ngModel)]="d.experiencia"  title="experiencia"></li></ol>
+  <p>En atención a lo informado por la Secretaría de Sesiones de la CNSC mediante memorando No. 2026RI004695 del 17 de diciembre de 2026, la Sala de Comisionados aprobó la tabla de honorarios en sesión de la CNSC del 17 de diciembre de 2026, según consta en acta No. 102, así:</p>
+  <ol><li>Categoría: <input class="c " [class.ej]="esEjemplo('categoria')" name="categoria" [(ngModel)]="d.categoria"  title="categoria"></li><li>Nivel: <input class="c " [class.ej]="esEjemplo('nivel')" name="nivel" [(ngModel)]="d.nivel"  title="nivel"></li><li>Estudios (SNIES): <input class="c larga" [class.ej]="esEjemplo('estudios')" name="estudios" [(ngModel)]="d.estudios" (ngModelChange)="buscarSnies($event)" title="estudios" placeholder="Busque por código o programa SNIES…">@if(sniesRes.length){<div style="border:1px solid #cbd5e1;background:#fff;max-height:160px;overflow:auto;border-radius:4px;margin-top:2px">@for(p of sniesRes;track p.codigo){<button type="button" class="link" style="display:block;width:100%;text-align:left;padding:.25rem .5rem" (click)="elegirSnies(p)"><b>{{p.codigo}}</b> · {{p.nombre}} <small>({{p.nivel}} · {{p.nbc}})</small></button>}</div>}</li><li>Experiencia: <input class="c larga" [class.ej]="esEjemplo('experiencia')" name="experiencia" [(ngModel)]="d.experiencia"  title="experiencia"></li></ol>
   <p>La CNSC, requiere de una persona natural, con formación en disciplinas pertenecientes a los NBC de <input class="c larga" [class.ej]="esEjemplo('nbc')" name="nbc" [(ngModel)]="d.nbc"  title="nbc">, para satisfacer la necesidad expresada en el numeral 1 de los presentes estudios previos y de sector, en cumplimiento de esos cometidos se requiere contratar los servicios de <i>(lo escrito en «requiere la contratación de»)</i> con el propósito de adelantar los trámites administrativos relacionados con los servicios indispensables para</p><textarea class="c" [class.ej]="esEjemplo('proposito')" name="proposito" [(ngModel)]="d.proposito"></textarea>  <p>Teniendo en cuenta que las funciones encomendadas a la CNSC, se deben prestar en condiciones de eficiencia, eficacia y calidad, se hace necesaria la celebración de diferentes contratos de prestación de servicios profesionales y de apoyo a la gestión, en virtud de lo dispuesto por el literal h del numeral 4° del artículo 2 de la Ley 1150 de 2007 y el artículo 2.2.1.2.1.4.9 del Decreto 1082 de 2015, con el fin de garantizar la continua y eficiente prestación de los servicios a cargo de la entidad.</p>
   <p>En virtud a que la CNSC desarrolla un servicio público único y sui generis, en razón a que es la única entidad del Estado con la obligación constitucional y legal de salvaguardar el mérito y la integralidad de la carrera administrativa, en cumplimiento de los fines del Estado, no desarrolla ninguna actividad comercial, por lo tanto para definir el justiprecio de la prestación de estos servicios, la entidad históricamente ha establecido la respectiva tabla de honorarios, que opera para cada año, dependiendo claro está, de los aspectos relacionados con la experiencia y el nivel académico.</p>
   <h3>4 Descripción del Objeto a Contratar con sus Especificaciones Técnicas.</h3>
@@ -107,7 +132,7 @@
       @if(bloqueadas){<small class="falta">Hay {{bloqueadas}} obligación(es) con riesgo de subordinación.</small>}
      }
     }
-    @if(ficha.revision){<a [href]="'/api'+linea+'/word'">Descargar PDF</a>}
+    @if(ficha.revision){<a [href]="'/api'+linea+'/word'">Descargar Word (F-GC-003 V14)</a> <a [href]="'/api'+linea+'/pdf'"><small>(PDF)</small></a>}
    </div>
   </form>
  </section>

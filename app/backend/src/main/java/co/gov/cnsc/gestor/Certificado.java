@@ -34,8 +34,10 @@ final class Certificado {
 
     private static String campo(Map<String,Object> d, String clave, String etiqueta) {
         String s=Objects.toString(d.get(clave),"").replaceAll("[\\s\\p{Z}]+"," ").strip();
+        if (s.matches("(?i)x{2,}|\\[por completar\\]"))
+            throw new IllegalArgumentException("El campo «" + etiqueta + "» tiene un marcador provisional («" + s + "»). Escriba el nombre real.");
         if ((s.isEmpty() && !clave.equals("equivalencia")) || s.length()>32767
-            || s.matches("(?i)x{2,}|\\[por completar\\]") || !s.codePoints().allMatch(c ->
+            || !s.codePoints().allMatch(c ->
                 c>=32 && (c<0xd800 || c>0xdfff) && c!=0xfffe && c!=0xffff))
             throw new IllegalArgumentException("Revise el campo «" + etiqueta + "» del certificado.");
         return s;

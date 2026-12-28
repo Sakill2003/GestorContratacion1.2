@@ -40,12 +40,14 @@ class EstudioPlan {
     private final Gestor auth;
     private final ObjectMapper json;
     private final Carpetas carpetas;
+    private final CotejoVrmService cotejoVrm;
 
-    EstudioPlan(JdbcTemplate db, Gestor auth, ObjectMapper json, Carpetas carpetas) {
+    EstudioPlan(JdbcTemplate db, Gestor auth, ObjectMapper json, Carpetas carpetas, CotejoVrmService cotejoVrm) {
         this.db = db;
         this.auth = auth;
         this.json = json;
         this.carpetas = carpetas;
+        this.cotejoVrm = cotejoVrm;
     }
 
     private static final String ACTUAL = """
@@ -169,10 +171,12 @@ class EstudioPlan {
         return s;
     }
 
-    /** «Prof H», «Exp B», «Tecn A» o «Asist A» del plan al código de la tabla de honorarios. */
+    /** «Prof H», «Exp B», «Tecn A», «Asist A» o código directo «3F» al código de la tabla de honorarios. */
     private static String codigoTarifa(Object categoria) {
+        String raw = Objects.toString(categoria, "").strip().toUpperCase(Locale.ROOT);
+        if (raw.matches("[1-4][A-I]")) return raw;
         var m = java.util.regex.Pattern.compile("(?i)^\\s*(asis|tec|t\u00e9c|prof|exp)\\p{L}*\\.?\\s*([A-I])\\s*$")
-                .matcher(Objects.toString(categoria, ""));
+                .matcher(raw);
         if (!m.matches()) return "";
         String tipo = m.group(1).toLowerCase(Locale.ROOT);
         String numero = tipo.equals("asis") ? "1" : tipo.startsWith("t") ? "2" : tipo.equals("prof") ? "3" : "4";
@@ -268,6 +272,7 @@ class EstudioPlan {
         r.put("hayRevisor", f.revisor != null);
         r.put("puedeEditar", u.enlace() && !"ENVIADO".equals(f.estado()) && !"APROBADO".equals(f.estado()));
         r.put("puedeRevisar", u.rol().equals("OAJ") && "ENVIADO".equals(f.estado()));
+        r.put("vrm", cotejoVrm.ultimo((long) f.linea.get("id")));
         r.put("historial", f.actual == null ? List.of() : db.queryForList("""
             select v.revision, v.estado, v.nota, v.instante, c.nombre autor, v.nombre_archivo archivo
             from estudio_plan_version v join cuenta c on c.usuario = v.autor
@@ -408,8 +413,19 @@ class EstudioPlan {
                 (String) f.linea.get("id_necesidad"), ETAPA, archivo, contenido);
     }
 
-    @GetMapping({"/linea/{linea}/word", "/linea/{linea}/pdf"})
+    /** Descarga el formato oficial Word F-GC-003 V14 (26/11/2025) diligenciado con los datos del estudio. */
+    @GetMapping("/linea/{linea}/word")
     ResponseEntity<byte[]> descargarWord(Principal p, @PathVariable int y, @PathVariable long linea) {
+        var u = auth.actor(p);
+        var f = cargar(u, y, linea);
+        validar(f.actual != null, "Guarde primero el estudio.");
+        String idNec = Carpetas.limpio((String) f.linea.get("id_necesidad"));
+        return descarga("F-GC-003_Estudio_previo_" + idNec + "_r" + f.revision() + ".docx", DOCX, word(f, y));
+    }
+
+    /** Descarga el último PDF firmado en el flujo; si aún no hay firmado, genera un PDF resumen. */
+    @GetMapping("/linea/{linea}/pdf")
+    ResponseEntity<byte[]> descargarPdf(Principal p, @PathVariable int y, @PathVariable long linea) {
         var u = auth.actor(p);
         var f = cargar(u, y, linea);
         validar(f.actual != null, "Guarde primero el estudio.");
@@ -459,6 +475,84 @@ class EstudioPlan {
     Map<String, Object> enviar(Principal p, @PathVariable int y, @PathVariable long linea,
             @RequestBody Map<String, Object> entrada) {
         return enviar(auth.actor(p), y, linea, entrada.get("revision"), null);
+    }
+
+    /**
+     * Permite cargar un estudio previo ya elaborado (PDF o Word), extraer su texto para ejecutar el análisis
+     * de obligaciones/subordinación y dejarlo en BORRADOR editable antes de guardarlo y enviarlo.
+     */
+    @PostMapping("/linea/{linea}/cargar-existente")
+    @Transactional
+    Map<String, Object> cargarExistente(Principal p, @PathVariable int y, @PathVariable long linea,
+            @RequestParam MultipartFile archivo) throws IOException {
+        var u = auth.actor(p);
+        var f = cargar(u, y, linea);
+        permiso(u.enlace() && f.area().equals(u.area()));
+        validar(!"APROBADO".equals(f.estado()), "El estudio previo ya está aprobado.");
+        validar(!archivo.isEmpty() && archivo.getSize() <= 15 * 1024 * 1024, "Cargue un PDF o Word (.docx) de hasta 15 MB.");
+        byte[] bytes = archivo.getBytes();
+        boolean pdf = esPdf(bytes);
+        validar(pdf || esDocx(bytes, archivo), "El archivo debe ser PDF o Word (.docx).");
+
+        // Extraer texto del PDF o Word para prellenar campos y ejecutar el análisis en pantalla.
+        String extraido = extraerTexto(bytes, pdf);
+        var d = datos(f, y);
+        extraerCampos(extraido, d);
+
+        long estudio = f.actual != null ? (long) f.actual.get("estudio") : db.queryForObject("""
+            insert into estudio_plan (linea, vigencia, area) values (?, ?, ?) returning id
+            """, Long.class, linea, y, f.area());
+        int rev = f.revision() + 1;
+        String nombre = "Estudio_previo_cargado_r" + rev + (pdf ? ".pdf" : ".docx");
+        // Se conserva en BORRADOR para que el usuario revise el análisis y edite antes de guardar/enviar.
+        insertar(u, estudio, rev, "BORRADOR", d, bytes, nombre, "Cargado para revisión y edición antes de enviar");
+        archivar(y, f, d, nombre, bytes);
+        return vista(u, y, cargar(u, y, linea));
+    }
+
+    private static String extraerTexto(byte[] bytes, boolean pdf) {
+        try {
+            if (pdf) {
+                try (var doc = org.apache.pdfbox.Loader.loadPDF(bytes)) {
+                    return new org.apache.pdfbox.text.PDFTextStripper().getText(doc);
+                }
+            }
+            try (var doc = new org.apache.poi.xwpf.usermodel.XWPFDocument(new java.io.ByteArrayInputStream(bytes))) {
+                var sb = new StringBuilder();
+                for (var par : doc.getParagraphs()) sb.append(par.getText()).append('\n');
+                for (var tbl : doc.getTables())
+                    for (var row : tbl.getRows())
+                        for (var cell : row.getTableCells()) sb.append(cell.getText()).append('\n');
+                return sb.toString();
+            }
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+    private static void extraerCampos(String texto, Map<String, Object> d) {
+        if (texto == null || texto.isBlank()) return;
+        String norm = texto.replace('\r', '\n');
+        // Extraer bloque de obligaciones específicas si aparece en el documento.
+        var mObl = java.util.regex.Pattern.compile("(?is)(?:4\\.2\\.1\\s*)?obligaciones\\s+espec[ií]ficas\\s*:?(.{20,6000}?)(?:4\\.2\\.2|obligaciones\\s+generales|4\\.3\\s+plazo)").matcher(norm);
+        if (mObl.find()) {
+            var lineas = new ArrayList<String>();
+            for (String l : mObl.group(1).split("\n")) {
+                String limpia = l.replaceFirst("^\\s*\\d{1,2}[.)]\\s*", "").strip();
+                if (limpia.length() >= 10) lineas.add(limpia);
+            }
+            if (!lineas.isEmpty()) d.put("obligaciones", String.join("\n", lineas));
+        }
+        // Extraer objeto si está presente y el campo aún está vacío.
+        if (Objects.toString(d.get("objeto"), "").isBlank()) {
+            var mObj = java.util.regex.Pattern.compile("(?is)4\\.1\\s+objeto\\s*:?\\s*(.{20,1200}?)(?:4\\.2|obligaciones)").matcher(norm);
+            if (mObj.find()) d.put("objeto", mObj.group(1).replaceAll("\\s+", " ").strip());
+        }
+        // Extraer NBC si aparece en el texto y aún está vacío.
+        if (Objects.toString(d.get("nbc"), "").isBlank()) {
+            var mNbc = java.util.regex.Pattern.compile("(?is)NBC\\s+de\\s+([^,.;\\n]{4,180})").matcher(norm);
+            if (mNbc.find()) d.put("nbc", mNbc.group(1).replaceAll("\\s+", " ").strip());
+        }
     }
 
     @PostMapping("/linea/{linea}/enviar-firmado")
@@ -526,6 +620,8 @@ class EstudioPlan {
             String nombre = "Estudio_previo_firmado_r" + (f.revision() + 1) + (pdf ? ".pdf" : ".docx");
             insertar(u, estudio, f.revision() + 1, "APROBADO", d, contenido, nombre, nota.strip());
             archivar(y, f, d, nombre, contenido);
+            // Disparador automático y pasivo del VRM al regresar firmado/aprobado el estudio previo de la OAJ.
+            cotejoVrm.ejecutarYGuardar(linea, y, "Al aprobar estudio previo (OAJ)");
         }
         return vista(u, y, cargar(u, y, linea));
     }

@@ -53,7 +53,7 @@ public class Gestor {
  }
  @Bean BCryptPasswordEncoder claves(){return encoder;}
  @Bean SecurityFilterChain seguridad(HttpSecurity http)throws Exception{
-  return http.authorizeHttpRequests(a->a.requestMatchers("/api/csrf","/api/ingreso","/api/pruebas/**","/api/portal","/api/portal/**").permitAll()
+  return http.authorizeHttpRequests(a->a.requestMatchers("/api/csrf","/api/ingreso","/api/pruebas/**","/api/portal","/api/portal/**","/api/snies","/api/snies/**").permitAll()
    .requestMatchers("/api/**").authenticated().anyRequest().permitAll())
    .requestCache(c->c.disable())
    .headers(h->h.contentSecurityPolicy(c->c.policyDirectives("default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'")))

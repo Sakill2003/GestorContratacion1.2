@@ -26,7 +26,7 @@
      <label>Repetir contraseña<input type="password" name="repetir" [(ngModel)]="repetir" autocomplete="new-password" required></label>}
     <button pButton type="submit" class="primary" [disabled]="cargando">{{cambiando?'Guardar contraseña':'Ingresar'}} <i aria-hidden="true" class="pi pi-arrow-right"></i></button>
     @if(cambiando){<button type="button" (click)="salir()">Volver al ingreso</button>}
-    @if(!cambiando){<button type="button" (click)="portal=true">Soy contratista: cargar mis documentos</button>}
+    @if(!cambiando){<button type="button" (click)="portal=true">Soy candidato: cargar mis documentos</button>}
     <small>Uso interno · Piloto 0.16.0 · Solo datos de prueba</small>
    </form>
   </main>
@@ -72,7 +72,7 @@
  @case('Evaluación de experiencia'){@for(id of [actualizacion];track id){<app-evaluacion-plan [app]="this"/>}}
 @case('Inicio'){@for(id of [actualizacion];track id){<app-tablero [app]="this"/>}}
 @case('Memorando'){@for(id of [actualizacion];track id){<app-memorando [app]="this"/>}}
-@case('Carpetas de contratistas'){@for(id of [actualizacion];track id){<app-carpetas [app]="this"/>}}
+@case('Carpetas de candidatos'){@for(id of [actualizacion];track id){<app-carpetas [app]="this"/>}}
 @case('Enviar documentos'){@for(id of [actualizacion];track id){<app-envio [app]="this"/>}}
 @case('CDP'){@for(id of [actualizacion];track id){<app-solicitud-cdp [app]="this"/>}}
  @case('Documentos'){@for(id of [actualizacion];track id){<app-soportes [app]="this"/>}}
@@ -184,47 +184,30 @@
   <section class="panel"><h2><b>01</b> Identificación de la necesidad</h2>
    <div class="grid">
     <label>Fecha de elaboración<input type="date" [(ngModel)]="f.fecha"></label>
-    <label>Tipo de necesidad<select [ngModel]="f.tipo" (ngModelChange)="reclasificar($event)">
-      <option value="">Seleccione…</option><option value="PERSONAL">Personal · CPS</option><option value="FINANCIERA">Financiera</option><option value="TECNOLOGICA">Tecnológica</option></select></label>
-    <label>Ítem (A)<input type="number" min="1" [(ngModel)]="f.item"></label>
     <label>Orden de prioridad<input type="number" min="1" [(ngModel)]="f.prioridad"></label>
-    <label class="full">Objeto (E)<textarea rows="3" [(ngModel)]="f.objeto" placeholder="Describa el servicio o bien que requiere la dependencia"></textarea></label>
-    <label>ID PAA actual (C) · opcional<input [(ngModel)]="f.idPaa"></label><label>ID necesidad anterior (D) · opcional<input [(ngModel)]="f.idAnterior"></label>
+    <label class="full">Objeto<textarea rows="3" [(ngModel)]="f.objeto" placeholder="Describa el servicio o bien que requiere la dependencia"></textarea></label>
+    <label>ID PAA actual · opcional<input [(ngModel)]="f.idPaa"></label><label>ID necesidad anterior · opcional<input [(ngModel)]="f.idAnterior"></label>
    </div>
   </section>
   <section class="panel"><h2><b>02</b> Plazo y valor</h2>
-   <div class="grid tres"><label>Mes de inicio (F)<select [(ngModel)]="f.mes">@for(m of meses;track m;let i=$index){<option [ngValue]="i+1">{{m}}</option>}</select></label>
-    <label>Duración (G)<input type="number" min="0" step="any" [(ngModel)]="f.duracion"></label>
-    <label>Intervalo (H)<select [(ngModel)]="f.unidad"><option value="MESES">Meses</option><option value="DIAS">Días</option><option value="ANIOS">Años</option></select></label>
+   <div class="grid tres"><label>Mes de inicio<select [(ngModel)]="f.mes">@for(m of meses;track m;let i=$index){<option [ngValue]="i+1">{{m}}</option>}</select></label>
+    <label>Duración<input type="number" min="0" step="any" [(ngModel)]="f.duracion"></label>
+    <label>Intervalo<select [(ngModel)]="f.unidad"><option value="MESES">Meses</option><option value="DIAS">Días</option><option value="ANIOS">Años</option></select></label>
    </div>
    @if(perfilado){
     <label>Perfil de honorarios<select [(ngModel)]="f.perfil" (ngModelChange)="f.mensual=null;recalcular()" [disabled]="!ctx.escenario||!edit">
     <option value="">Seleccione un perfil…</option>@for(t of ctx.tarifas;track t.codigo){<option [value]="t.codigo">{{t.codigo}} · {{t.perfil}} — {{cop(t.mensual)}}</option>}</select></label>
     @if(referencia){<div class="info"><strong>{{referencia.formacion}}</strong><br>{{referencia.experiencia}}<br><small>{{referencia.fuente}}</small></div>}
-    <div class="importe"><span>Valor mensual (I)</span><b>{{cop(c.mensual)}}</b></div>
-    <small>Incremento (E8) · {{+((c.incremento||0)*100).toFixed(4)}} % &nbsp; · &nbsp; {{c.fuente||'Sin tabla'}}</small>
+    <div class="importe"><span>Valor mensual</span><b>{{cop(c.mensual)}}</b></div>
+    <small>Incremento · {{+((c.incremento||0)*100).toFixed(4)}} % &nbsp; · &nbsp; {{c.fuente||'Sin tabla'}}</small>
    }@else{
-    <div class="grid"><label>Valor actual (K) · COP<input type="number" min="0" [(ngModel)]="f.actual"></label><label>Valor futuro (L) · COP<input type="number" min="0" [(ngModel)]="f.futura"></label></div>
+    <div class="grid"><label>Valor actual · COP<input type="number" min="0" [(ngModel)]="f.actual"></label><label>Valor futuro · COP<input type="number" min="0" [(ngModel)]="f.futura"></label></div>
    }
   </section>
-  <section class="panel"><h2><b>03</b> Imputación y distribución</h2>
-    <div class="grid">
-     <label>Clase de gasto<select [(ngModel)]="f.gasto"><option value="">Seleccione…</option><option value="FUNCIONAMIENTO">Funcionamiento</option><option value="INVERSION">Inversión</option></select></label>
-     <label>Rubro (B)<input [(ngModel)]="f.rubro"></label>
-     @if(f.gasto==='INVERSION'||f.proyecto||f.actividad||f.producto){
-      <label class="full">Actividad (M)<input [(ngModel)]="f.actividad" list="actividades"></label>
-      <datalist id="actividades">@for(a of ctx.clasificadores.actividades;track a){<option [value]="a"></option>}</datalist>
-      <label>Producto (N)<input [(ngModel)]="f.producto"></label>
-      <label>Proyecto (O)<input [(ngModel)]="f.proyecto"></label>
-     }
-     <label class="full">Concepto del gasto (P)<input list="conceptos" [(ngModel)]="f.concepto" placeholder="Seleccione o escriba el concepto"></label>
-     <datalist id="conceptos">@for(a of ctx.clasificadores.conceptos;track a){<option [value]="a"></option>}</datalist>
-     <label>Costo directo (R) · COP<input type="number" min="0" [(ngModel)]="f.directo"></label>
-     <label>Costo indirecto (S) · COP<input type="number" min="0" [(ngModel)]="f.indirecto"></label>
-    </div>
-    @if(edit){<div class="actions"><button class="mini" (click)="f.directo=c.actual;f.indirecto=0;recalcular()">Todo a directo</button><button class="mini" (click)="f.indirecto=c.actual;f.directo=0;recalcular()">Todo a indirecto</button></div>}
-    <label>Contratista actual (Q) · si aplica<input [(ngModel)]="f.contratista" autocomplete="off"></label>
-    <label>Observaciones (U)<textarea rows="3" [(ngModel)]="f.observaciones"></textarea></label>
+  <section class="panel"><h2><b>03</b> Datos complementarios</h2>
+    <p class="muted" style="margin-top:0">La imputación presupuestal (clase de gasto, concepto y costos directos/indirectos) se diligencia en la <b>Solicitud de CDP</b>.</p>
+    <label>Candidato actual · si aplica<input [(ngModel)]="f.contratista" autocomplete="off"></label>
+    <label>Observaciones<textarea rows="3" [(ngModel)]="f.observaciones"></textarea></label>
   </section>
  </fieldset>
  @if(f.historia){<details class="panel"><summary>Historial · {{f.historia.length}} movimientos</summary>
@@ -233,14 +216,12 @@
  <div class="side">
   <section class="panel balance">
    <div class="kicker">Estimación en pesos</div>
-   <div class="importe"><span>Vigencia {{y}} (K)</span><strong>{{cop(c.actual)}}</strong></div>
-   <div class="importe"><span>Vigencia futura (L)</span><strong>{{cop(c.futura)}}</strong></div>
-   <div class="big"><small>Valor total (J)</small>{{cop(c.total)}}</div>
-   <div class="importe" [class.pendiente]="c.diferencia"><span>Diferencia (T)</span><strong>{{cop(c.diferencia)}}</strong></div>
-   <small>K − costo directo − costo indirecto</small>
+   <div class="importe"><span>Vigencia {{y}}</span><strong>{{cop(c.actual)}}</strong></div>
+   <div class="importe"><span>Vigencia futura</span><strong>{{cop(c.futura)}}</strong></div>
+   <div class="big"><small>Valor total</small>{{cop(c.total)}}</div>
    @if(c.alertas?.length){@for(a of c.alertas;track a){<p class="warn">{{a}}</p>}}
    @if(c.errores?.length){<details class="errores" [open]="!edit"><summary>{{c.errores.length}} puntos por revisar</summary><ul>@for(err of c.errores;track err){<li>{{err}}</li>}</ul></details>}
-   @else if(c.total){<p class="ok"><i aria-hidden="true" class="pi pi-check-circle"></i> Distribución conciliada</p>}
+   @else if(c.total){<p class="ok"><i aria-hidden="true" class="pi pi-check-circle"></i> Listo para enviar</p>}
    @if(edit){
     <button class="primary" (click)="guardar()" [disabled]="cargando"><i aria-hidden="true" class="pi pi-save"></i>Guardar borrador</button>
     <small>El envío se realiza después de guardar.</small>

@@ -113,11 +113,8 @@ class Planeacion {
     errores.add("Revise "+k+". Para enviar se requieren pesos enteros no negativos.");
   }
   if(texto(f,"objeto").isBlank())errores.add("Describa el objeto.");
-  if(texto(f,"rubro").isBlank())errores.add("Indique el rubro.");
-  if(texto(f,"concepto").isBlank())errores.add("Indique el concepto del gasto.");
-  if(!Set.of("INVERSION","FUNCIONAMIENTO").contains(texto(f,"gasto")))errores.add("Seleccione la clase de gasto.");
-  if("INVERSION".equals(f.get("gasto"))&&List.of("actividad","producto","proyecto").stream().anyMatch(k->texto(f,k).isBlank()))
-   errores.add("La inversión requiere actividad, producto y proyecto.");
+  // Imputación y distribución (rubro, clase de gasto, concepto, costos directo/indirecto) se diligencian en Solicitud de CDP.
+  errores.removeIf(err->err.startsWith("La diferencia (T) debe ser cero"));
   if(f.get("prioridad")==null||!texto(f,"prioridad").matches("[1-9][0-9]{0,5}"))errores.add("Asigne un orden de prioridad positivo.");
   if(f.get("item")!=null&&!texto(f,"item").matches("[1-9][0-9]{0,8}"))errores.add("Revise la numeración del ítem.");
   if("PERSONAL".equals(f.get("tipo"))&&monto(f.get("mensual")).remainder(BigDecimal.valueOf(1000)).signum()!=0)

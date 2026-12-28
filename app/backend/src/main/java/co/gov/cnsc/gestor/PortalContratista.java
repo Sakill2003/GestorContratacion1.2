@@ -32,14 +32,17 @@ class PortalContratista {
     private final Gestor auth;
     private final Carpetas carpetas;
     private final com.fasterxml.jackson.databind.ObjectMapper json;
+    private final CotejoVrmService cotejoVrm;
     private final SecureRandom azar = new SecureRandom();
     private final Deque<Long> fallos = new ArrayDeque<>();
 
-    PortalContratista(JdbcTemplate db, Gestor auth, Carpetas carpetas, com.fasterxml.jackson.databind.ObjectMapper json) {
+    PortalContratista(JdbcTemplate db, Gestor auth, Carpetas carpetas,
+            com.fasterxml.jackson.databind.ObjectMapper json, CotejoVrmService cotejoVrm) {
         this.db = db;
         this.auth = auth;
         this.carpetas = carpetas;
         this.json = json;
+        this.cotejoVrm = cotejoVrm;
     }
 
     private record Linea(long id, int vigencia, String area, String dependencia, String idNecesidad, String nombre,
@@ -124,16 +127,37 @@ class PortalContratista {
         String estudios = json.writeValueAsString(d.getOrDefault("estudios", List.of()));
         String experiencias = json.writeValueAsString(d.getOrDefault("experiencias", List.of()));
         String examenMedico = json.writeValueAsString(d.getOrDefault("examenMedico", Map.of()));
+        boolean datosAceptados = Boolean.TRUE.equals(d.get("datosPersonalesAceptados"));
+        String discapacidad = Objects.toString(d.get("personaDiscapacidad"), "").strip().toUpperCase(Locale.ROOT);
+        if (!Set.of("", "SI", "NO", "PREFIERE_NO_RESPONDER").contains(discapacidad)) discapacidad = "";
+        String discapacidadDetalle = Objects.toString(d.get("discapacidadDetalle"), "").strip();
+        String inhabilidad = Objects.toString(d.get("tieneInhabilidad"), "").strip().toUpperCase(Locale.ROOT);
+        if (!Set.of("", "SI", "NO").contains(inhabilidad)) inhabilidad = "";
+        String inhabilidadDetalle = Objects.toString(d.get("inhabilidadDetalle"), "").strip();
         db.update("""
-            insert into contratista_detalle (linea, cedula, estudios, experiencias, examen_medico, actualizado)
-            values (?, ?, ?::jsonb, ?::jsonb, ?::jsonb, clock_timestamp())
+            insert into contratista_detalle (linea, cedula, estudios, experiencias, examen_medico,
+              datos_personales_aceptados, datos_personales_instante,
+              persona_discapacidad, discapacidad_detalle, tiene_inhabilidad, inhabilidad_detalle, actualizado)
+            values (?, ?, ?::jsonb, ?::jsonb, ?::jsonb,
+              ?, case when ? then clock_timestamp() else null end,
+              ?, ?, ?, ?, clock_timestamp())
             on conflict (linea) do update set
               cedula = case when excluded.cedula <> '' then excluded.cedula else contratista_detalle.cedula end,
               estudios = excluded.estudios,
               experiencias = excluded.experiencias,
               examen_medico = excluded.examen_medico,
+              datos_personales_aceptados = excluded.datos_personales_aceptados,
+              datos_personales_instante = case
+                when excluded.datos_personales_aceptados and not contratista_detalle.datos_personales_aceptados then clock_timestamp()
+                when not excluded.datos_personales_aceptados then null
+                else contratista_detalle.datos_personales_instante end,
+              persona_discapacidad = excluded.persona_discapacidad,
+              discapacidad_detalle = excluded.discapacidad_detalle,
+              tiene_inhabilidad = excluded.tiene_inhabilidad,
+              inhabilidad_detalle = excluded.inhabilidad_detalle,
               actualizado = clock_timestamp()
-            """, l.id(), cedula, estudios, experiencias, examenMedico);
+            """, l.id(), cedula, estudios, experiencias, examenMedico,
+                datosAceptados, datosAceptados, discapacidad, discapacidadDetalle, inhabilidad, inhabilidadDetalle);
         return ficha(l);
     }
 
@@ -143,12 +167,17 @@ class PortalContratista {
         var l = propia(q);
         boolean juramento = Boolean.TRUE.equals(d.get("juramento"));
         validar(juramento, "Debe aceptar la declaración bajo juramento antes de enviar sus documentos.");
+        var det = detalle(l.id());
+        validar(Boolean.TRUE.equals(det.get("datosPersonalesAceptados")),
+                "Debe aceptar la autorización de tratamiento de datos personales antes de enviar sus documentos.");
         db.update("""
             insert into contratista_detalle (linea, juramento_enviado, juramento_instante, actualizado)
             values (?, true, clock_timestamp(), clock_timestamp())
             on conflict (linea) do update set
               juramento_enviado = true, juramento_instante = clock_timestamp(), actualizado = clock_timestamp()
             """, l.id());
+        // Cotejo VRM pasivo: se ejecuta y guarda para el área/OAJ, pero NO se devuelve al candidato.
+        cotejoVrm.ejecutarYGuardar(l.id(), l.vigencia(), "Al enviar documentos del candidato");
         return ficha(l);
     }
 
@@ -208,7 +237,106 @@ class PortalContratista {
         r.put("puedeRevisar", u.enlace() || u.rol().equals("OAJ"));
         r.put("puedeCerrar", Set.of("OAJ", "JEFEOAJ").contains(u.rol()));
         r.put("puedeDarAcceso", u.enlace());
+        var v = cotejoVrm.ultimo(l.id());
+        r.put("vrm", v.isEmpty() ? cotejoVrm.ejecutarYGuardar(l.id(), y, "Apertura de carpeta") : v);
         return r;
+    }
+
+    @PostMapping("/api/{y}/carpetas/{linea}/vrm")
+    Map<String, Object> vrm(Principal p, @PathVariable int y, @PathVariable long linea) {
+        var u = auth.actor(p);
+        var l = ver(u, y, linea);
+        return cotejoVrm.ejecutarYGuardar(l.id(), y, "Recálculo manual");
+    }
+
+    /** Ejecuta el motor VRM-CPS/1.2 (VrmSigep) sobre los datos estructurados del candidato y el perfil del estudio. */
+    @SuppressWarnings("unchecked")
+    private Map<String, Object> ejecutarVrm(Linea l) {
+        var det = detalle(l.id());
+        // Buscar perfil requerido desde el estudio previo o desde la línea del plan.
+        String categoria = "";
+        var estRows = db.queryForList("""
+            select v.datos->>'categoria' cat, v.datos->>'nivel' niv, v.datos->>'estudios' est,
+              v.datos->>'experiencia' exp, v.datos->>'perfil' perf
+            from estudio_plan e join estudio_plan_version v on v.estudio = e.id
+            where e.linea = ? order by v.revision desc limit 1
+            """, l.id());
+        var perfil = new LinkedHashMap<String, Object>();
+        if (!estRows.isEmpty()) {
+            var er = estRows.getFirst();
+            categoria = Objects.toString(er.get("perf"), "");
+            if (categoria.isBlank()) categoria = Objects.toString(er.get("cat"), "") + " " + Objects.toString(er.get("niv"), "");
+            perfil.put("formacion", Objects.toString(er.get("est"), ""));
+            perfil.put("experiencia", Objects.toString(er.get("exp"), ""));
+        }
+        var planCat = db.queryForList("select coalesce(datos->>'categoria','') from linea_plan where id = ?", String.class, l.id());
+        String rawCat = planCat.isEmpty() ? "" : planCat.getFirst().strip().toUpperCase(Locale.ROOT);
+        String codigo = rawCat.matches("[1-4][A-I]") ? rawCat : "";
+        if (!codigo.isEmpty()) {
+            perfil.put("codigo", codigo);
+            if (Objects.toString(perfil.get("formacion"), "").isBlank() || Objects.toString(perfil.get("experiencia"), "").isBlank()) {
+                var tRows = db.queryForList("select formacion, experiencia from tarifa where vigencia = ? and codigo = ?", l.vigencia(), codigo);
+                if (!tRows.isEmpty()) {
+                    perfil.putIfAbsent("formacion", Objects.toString(tRows.getFirst().get("formacion"), ""));
+                    if (Objects.toString(perfil.get("formacion"), "").isBlank())
+                        perfil.put("formacion", Objects.toString(tRows.getFirst().get("formacion"), ""));
+                    if (Objects.toString(perfil.get("experiencia"), "").isBlank())
+                        perfil.put("experiencia", Objects.toString(tRows.getFirst().get("experiencia"), ""));
+                }
+            }
+        }
+        // Convertir estudios y experiencias estructuradas del portal al formato de VrmSigep.
+        var formacionFilas = new ArrayList<String>();
+        if (det.get("estudios") instanceof List<?> estList) {
+            for (Object o : estList) {
+                if (!(o instanceof Map<?, ?> m)) continue;
+                String line = String.join(" | ",
+                        Objects.toString(m.get("nivel"), ""),
+                        Objects.toString(m.get("titulo"), ""),
+                        Objects.toString(m.get("institucion"), ""),
+                        Objects.toString(m.get("fechaFin"), "")).strip();
+                if (!line.replace("|", "").isBlank()) formacionFilas.add(line);
+            }
+        }
+        var expFilas = new ArrayList<String>();
+        if (det.get("experiencias") instanceof List<?> expList) {
+            for (Object o : expList) {
+                if (!(o instanceof Map<?, ?> m)) continue;
+                String ini = Objects.toString(m.get("inicio"), "").strip();
+                String fin = Objects.toString(m.get("fin"), "").strip();
+                if (ini.isBlank() && fin.isBlank()) continue;
+                expFilas.add(String.join(" | ",
+                        Objects.toString(m.get("entidad"), ""),
+                        Objects.toString(m.get("cargo"), ""),
+                        ini,
+                        fin.isBlank() ? "Actual" : fin));
+            }
+        }
+        var lectura = Map.<String, Object>of("formacion", formacionFilas, "experiencia", expFilas);
+        var res = new LinkedHashMap<String, Object>(VrmSigep.evaluar(perfil, lectura, java.time.LocalDate.now()));
+        int dias = ((Number) res.getOrDefault("dias", 0)).intValue();
+        int anios = dias / 360;
+        int meses = (dias % 360) / 30;
+        int restoDias = dias % 30;
+        res.put("tiempoFormateado", anios + " año(s), " + meses + " mes(es), " + restoDias + " día(s)");
+        // Calcular días mínimos requeridos a partir de los requisitos de la tabla.
+        int diasRequeridos = 0;
+        if (res.get("requisitos") instanceof List<?> reqs) {
+            for (Object ro : reqs) {
+                if (ro instanceof Map<?, ?> rm && rm.get("anios") instanceof Number n) {
+                    diasRequeridos += n.intValue() * 360;
+                }
+            }
+        }
+        res.put("diasRequeridos", diasRequeridos);
+        res.put("cumpleDiasTotales", diasRequeridos == 0 || dias >= diasRequeridos);
+        Integer soportesSubidos = db.queryForObject("""
+            select count(distinct codigo) from soporte_contratista where linea = ? and accion = 'ARCHIVO'
+            """, Integer.class, l.id());
+        res.put("soportesSubidos", soportesSubidos == null ? 0 : soportesSubidos);
+        res.put("juramentoEnviado", Boolean.TRUE.equals(det.get("juramentoEnviado")));
+        res.put("codigoPerfil", codigo.isEmpty() ? categoria : codigo);
+        return res;
     }
 
     @PostMapping("/api/{y}/carpetas/{linea}/cerrar")
@@ -305,7 +433,9 @@ class PortalContratista {
     private Map<String, Object> detalle(long linea) {
         var f = db.queryForList("""
             select cedula, estudios::text, experiencias::text, examen_medico::text,
-              juramento_enviado, juramento_instante
+              juramento_enviado, juramento_instante,
+              datos_personales_aceptados, datos_personales_instante,
+              persona_discapacidad, discapacidad_detalle, tiene_inhabilidad, inhabilidad_detalle
             from contratista_detalle where linea = ?
             """, linea);
         var d = new LinkedHashMap<String, Object>();
@@ -317,6 +447,12 @@ class PortalContratista {
             d.put("examenMedico", Map.of());
             d.put("juramentoEnviado", false);
             d.put("juramentoInstante", null);
+            d.put("datosPersonalesAceptados", false);
+            d.put("datosPersonalesInstante", null);
+            d.put("personaDiscapacidad", "");
+            d.put("discapacidadDetalle", "");
+            d.put("tieneInhabilidad", "");
+            d.put("inhabilidadDetalle", "");
             return d;
         }
         var row = f.getFirst();
@@ -332,6 +468,12 @@ class PortalContratista {
         }
         d.put("juramentoEnviado", Boolean.TRUE.equals(row.get("juramento_enviado")));
         d.put("juramentoInstante", row.get("juramento_instante"));
+        d.put("datosPersonalesAceptados", Boolean.TRUE.equals(row.get("datos_personales_aceptados")));
+        d.put("datosPersonalesInstante", row.get("datos_personales_instante"));
+        d.put("personaDiscapacidad", Objects.toString(row.get("persona_discapacidad"), ""));
+        d.put("discapacidadDetalle", Objects.toString(row.get("discapacidad_detalle"), ""));
+        d.put("tieneInhabilidad", Objects.toString(row.get("tiene_inhabilidad"), ""));
+        d.put("inhabilidadDetalle", Objects.toString(row.get("inhabilidad_detalle"), ""));
         return d;
     }
 
@@ -359,10 +501,11 @@ class PortalContratista {
             Map.of("etapa", "Estudio previo", "estado", est.equals("APROBADO") ? "LISTO" : est.equals("ENVIADO") ? "EN_CURSO" : "PENDIENTE"),
             Map.of("etapa", "Solicitud de CDP", "estado", cdp.equals("EXPEDIDO") ? "LISTO" : !cdp.isEmpty() && !cdp.equals("BORRADOR") ? "EN_CURSO" : "PENDIENTE"),
             Map.of("etapa", "Evaluación de experiencia", "estado", eva.equals("CERTIFICADA") ? "LISTO" : eva.equals("FIRMADA") ? "EN_CURSO" : "PENDIENTE"),
-            Map.of("etapa", "Documentos contratista", "estado", Boolean.TRUE.equals(det.get("juramentoEnviado")) && listos >= obligatorios ? "LISTO" : listos > 0 ? "EN_CURSO" : "PENDIENTE"),
+            Map.of("etapa", "Documentos candidato", "estado", Boolean.TRUE.equals(det.get("juramentoEnviado")) && listos >= obligatorios ? "LISTO" : listos > 0 ? "EN_CURSO" : "PENDIENTE"),
             Map.of("etapa", "Radicación y cierre OAJ", "estado", c != null ? "LISTO" : "PENDIENTE")
         );
         r.put("progreso", progreso);
+        // El candidato NO recibe resultados ni alertas del VRM; solo ve que sus documentos fueron enviados para revisión.
         return r;
     }
 

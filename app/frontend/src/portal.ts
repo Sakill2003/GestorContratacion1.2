@@ -8,7 +8,31 @@ export class Portal implements OnInit {
  @Input() app:any;
  ficha:any=null;codigo='';archivos:Record<string,File>={};confirmo:Record<string,boolean>={};estados=ESTADOS;
  cedula='';estudios:any[]=[];experiencias:any[]=[];examenMedico:any={lugar:'',nit:'',clase:'',fecha:''};
- juramento=false;
+ datosPersonalesAceptados=false;personaDiscapacidad='';discapacidadDetalle='';tieneInhabilidad='';inhabilidadDetalle='';
+ juramento=false;sniesIdx=-1;sniesRes:any[]=[];
+ buscarSnies(idx:number,q:string,nivel?:string){
+  this.sniesIdx=idx;
+  const texto=String(q||'').trim();
+  if(texto.length<2){this.sniesRes=[];return}
+  const niv=String(nivel??this.estudios[idx]?.nivel??'').trim();
+  const qs='q='+encodeURIComponent(texto)+(niv?'&nivel='+encodeURIComponent(niv):'')+'&limit=250';
+  this.app.api('/snies?'+qs).then((r:any)=>{if(this.sniesIdx===idx)this.sniesRes=r||[]}).catch(()=>this.sniesRes=[]);
+ }
+ onNivelChange(idx:number,e:any){
+  this.sniesRes=[];
+  if(String(e?.titulo||'').trim().length>=2)this.buscarSnies(idx,e.titulo,e.nivel);
+ }
+ elegirSnies(e:any,p:any){
+  e.titulo=p.nombre+' (SNIES '+p.codigo+')';
+  e.institucion=p.institucion;
+  e.snies=p.codigo;
+  if(/maestr/i.test(p.nivel))e.nivel='Maestría';
+  else if(/doctor/i.test(p.nivel))e.nivel='Doctorado';
+  else if(/especiali/i.test(p.nivel))e.nivel='Especialización';
+  else if(/tecn/i.test(p.nivel))e.nivel='Técnico / Tecnólogo';
+  else e.nivel='Pregrado';
+  this.sniesRes=[];this.sniesIdx=-1;
+ }
  async ngOnInit(){try{this.cargarFicha(await this.app.api('/portal'))}catch{this.ficha=null}}
  cargarFicha(f:any){
   this.ficha=f;
@@ -17,6 +41,11 @@ export class Portal implements OnInit {
   this.estudios=Array.isArray(d.estudios)&&d.estudios.length?structuredClone(d.estudios):[{nivel:'Pregrado',institucion:'',titulo:'',fechaFin:''}];
   this.experiencias=Array.isArray(d.experiencias)&&d.experiencias.length?structuredClone(d.experiencias):[{entidad:'',cargo:'',inicio:'',fin:''}];
   this.examenMedico={lugar:'',nit:'',clase:'',fecha:'',...(d.examenMedico||{})};
+  this.datosPersonalesAceptados=!!d.datosPersonalesAceptados;
+  this.personaDiscapacidad=d.personaDiscapacidad||'';
+  this.discapacidadDetalle=d.discapacidadDetalle||'';
+  this.tieneInhabilidad=d.tieneInhabilidad||'';
+  this.inhabilidadDetalle=d.inhabilidadDetalle||'';
   this.juramento=!!d.juramentoEnviado;
  }
  get obligatorios():any[]{return this.ficha.items.filter((i:any)=>!i.opcional)}
@@ -31,19 +60,36 @@ export class Portal implements OnInit {
  }
  agregarEstudio(){this.estudios.push({nivel:'Posgrado',institucion:'',titulo:'',fechaFin:''})}
  quitarEstudio(idx:number){this.estudios.splice(idx,1)}
- agregarExperiencia(){this.experiencias.push({entidad:'',cargo:'',inicio:'',fin:''})}
+ agregarExperiencia(){this.experiencias.push({entidad:'',cargo:'',tipo:'P',inicio:'',fin:''})}
  quitarExperiencia(idx:number){this.experiencias.splice(idx,1)}
+ payloadDatos(){
+  return {
+   cedula:this.cedula,estudios:this.estudios,experiencias:this.experiencias,examenMedico:this.examenMedico,
+   datosPersonalesAceptados:this.datosPersonalesAceptados,
+   personaDiscapacidad:this.personaDiscapacidad,discapacidadDetalle:this.discapacidadDetalle,
+   tieneInhabilidad:this.tieneInhabilidad,inhabilidadDetalle:this.inhabilidadDetalle
+  };
+ }
+ guardarAutorizacion(aceptado:boolean){
+  if(this.ficha?.cerrado)return;
+  this.datosPersonalesAceptados=aceptado;
+  this.app.ejecutar(async()=>{
+   this.cargarFicha(await this.app.api('/portal/datos',this.payloadDatos()));
+   this.app.aviso(aceptado?'Autorización de tratamiento de datos registrada.':'Autorización desmarcada.')
+  })
+ }
  guardarDatos(){
   this.app.ejecutar(async()=>{
-   this.cargarFicha(await this.app.api('/portal/datos',{cedula:this.cedula,estudios:this.estudios,experiencias:this.experiencias,examenMedico:this.examenMedico}));
+   this.cargarFicha(await this.app.api('/portal/datos',this.payloadDatos()));
    this.app.aviso('Información estructurada guardada.')
   })
  }
  enviarJuramento(){
+  if(!this.datosPersonalesAceptados){alert('Debe aceptar la autorización de tratamiento de datos personales antes de enviar sus documentos.');return}
   if(!this.juramento){alert('Debe aceptar el juramento de veracidad antes de enviar sus documentos.');return}
   if(!confirm('DECLARACIÓN BAJO JURAMENTO:\n\nAl enviar estos documentos está haciendo un juramento de que todo lo enviado es verídico y que la entidad puede verificarlo.\n\n¿Desea confirmar y enviar su documentación?'))return;
   this.app.ejecutar(async()=>{
-   await this.app.api('/portal/datos',{cedula:this.cedula,estudios:this.estudios,experiencias:this.experiencias,examenMedico:this.examenMedico});
+   await this.app.api('/portal/datos',this.payloadDatos());
    this.cargarFicha(await this.app.api('/portal/enviar',{juramento:true}));
    this.app.aviso('Documentación enviada bajo juramento de veracidad.')
   })

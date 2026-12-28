@@ -6,12 +6,39 @@
   <p>{{ficha.objeto}}</p>
   <p>Saldo de la línea {{app.y}}: <b>{{app.cop(ficha.saldo)}}</b> · vigencia futura de la línea: <b>{{app.cop(ficha.saldoFutura)}}</b></p>
   @if(ficha.estado==='DEVUELTO'){<div class="revision"><b>Devuelta:</b> {{ficha.nota}}</div>}
+  @if(ficha.vrm?.estado){
+   <div class="revision" [style.borderColor]="ficha.vrm.estado==='CUMPLE'?'#2a7d4f':'#d97706'" [style.background]="ficha.vrm.estado==='CUMPLE'?'#eef8f2':'#fffbeb'">
+    <b>Estado VRM del candidato:</b>
+    @if(ficha.vrm.estado==='CUMPLE'){<span>✓ CUMPLE ({{ficha.vrm.tiempoFormateado}})</span>}
+    @else if(ficha.vrm.estado==='CON_ALERTAS'){<span>⚠ CON ALERTAS — revise en Estudios previos / Carpetas antes de avanzar</span>}
+    @else{<span>{{ficha.vrm.resumen}}</span>}
+   </div>
+  }
 
   <form class="grid dos" (ngSubmit)="guardar()" (input)="cambios=true" (change)="cambios=true">
    <fieldset class="ancho grid dos" [disabled]="!ficha.puedeEditar||app.cargando">
     <legend>Datos de la solicitud</legend>
-    <label>Tipo de gasto<select name="gasto" [(ngModel)]="d.gasto"><option value="INVERSION">Inversión</option><option value="FUNCIONAMIENTO">Funcionamiento</option></select></label>
+    <label>Clase de gasto<select name="gasto" [(ngModel)]="d.gasto"><option value="INVERSION">Inversión</option><option value="FUNCIONAMIENTO">Funcionamiento</option></select></label>
     <label>Fecha<input type="date" name="fecha" [(ngModel)]="d.fecha"></label>
+    <label class="ancho">Concepto del gasto<input name="concepto" [(ngModel)]="d.concepto" list="conceptos-cdp" placeholder="Seleccione o escriba el concepto"></label>
+    <datalist id="conceptos-cdp">
+     <option value="OTROS SERVICIOS PROFESIONALES, CIENTÍFICOS Y TÉCNICOS"></option>
+     <option value="SERVICIOS PRESTADOS A LAS EMPRESAS Y SERVICIOS DE PRODUCCIÓN"></option>
+     <option value="SERVICIOS DE APOYO A LA GESTIÓN"></option>
+     <option value="SERVICIOS DE TECNOLOGÍAS DE LA INFORMACIÓN"></option>
+    </datalist>
+    <label>Costo directo · COP<input name="directo" inputmode="numeric" [(ngModel)]="d.directo" placeholder="0"></label>
+    <label>Costo indirecto · COP<input name="indirecto" inputmode="numeric" [(ngModel)]="d.indirecto" placeholder="0"></label>
+    <div class="ancho actions" style="align-items:center;margin-top:-.2rem">
+     @if(ficha.puedeEditar){
+      <button type="button" (click)="todoDirecto()">Todo a directo</button>
+      <button type="button" (click)="todoIndirecto()">Todo a indirecto</button>
+     }
+     <small [style.color]="diferenciaDirecto===0?'#166534':'#b45309'">
+      @if(diferenciaDirecto===0){✓ Distribución conciliada ({{app.cop(totalActual)}})}
+      @else{Diferencia vigencia {{app.y}} − directo − indirecto: <b>{{app.cop(diferenciaDirecto)}}</b>}
+     </small>
+    </div>
     <label>Solicitante<input name="solicitante" [(ngModel)]="d.solicitante"></label>
     <label>Cargo del solicitante<input name="cargo" [(ngModel)]="d.cargo"></label>
     <label>Profesional de contratación<input name="profesional" [(ngModel)]="d.profesional"></label>
@@ -29,6 +56,7 @@
      <label>Centro de costos<input name="centro{{i}}" [(ngModel)]="f.centroCostos" list="lista-centros-costo" placeholder="Código">@if(centroInfo(f.centroCostos)){<small style="color:#14385c">{{centroInfo(f.centroCostos)}}</small>}@else if(f.centroCostos){<small class="muted">Código no encontrado en el catálogo de Centros_Costo del Excel.</small>}</label>
      <label>Valor vigencia {{app.y}}<input name="valor{{i}}" inputmode="numeric" [(ngModel)]="f.valor"></label>
      <label>Vigencia futura<input name="futura{{i}}" inputmode="numeric" [(ngModel)]="f.futura"></label>
+     @if(variosRubros){<label>Porcentaje del contrato (%)<input name="porc{{i}}" inputmode="decimal" [(ngModel)]="f.porcentaje" placeholder="Ej. 50"></label>}
      @if(f.futura>0){<label class="ancho">Soporte de autorización de la vigencia futura<input name="soporte{{i}}" [(ngModel)]="f.soporteVF"></label>}
      @if(d.gasto==='INVERSION'){
       <label class="ancho">Convocatoria, proceso misional o despacho<input name="convocatoria{{i}}" [(ngModel)]="f.convocatoria"></label>
@@ -38,14 +66,45 @@
      @if(i>0&&ficha.puedeEditar){<div class="actions"><button type="button" (click)="quitar(i)">Quitar fila</button></div>}
     </fieldset>
    }
-   <p class="ancho"><b>Total: {{app.cop(total)}}</b></p>
+   <p class="ancho"><b>Total: {{app.cop(total)}}</b>@if(variosRubros){ · Suma porcentajes: <b [style.color]="sumaPorcentajes>=99.9&&sumaPorcentajes<=100.1?'#166534':'#b91c1c'">{{sumaPorcentajes | number:'1.0-2'}} %</b>}</p>
+   @if(variosRubros){
+    <div class="ancho revision" style="background:#fffbeb;border-color:#d97706">
+     <h3>Obligaciones en varios rubros · Certificación de porcentajes</h3>
+     <p class="muted">Al distribuir en varios rubros o centros de costo, asigne el porcentaje a cada rubro (suma 100 %), verifique congruencia con las obligaciones del estudio previo y cargue la <b>certificación del área con los porcentajes (PDF)</b>.</p>
+     @if(ficha.obligacionesEstudio){
+      <details open style="margin:.4rem 0"><summary><b>Obligaciones del Estudio previo (para validar congruencia)</b></summary>
+       <pre style="white-space:pre-wrap;font-family:inherit;font-size:.85rem;margin:.4rem 0">{{ficha.obligacionesEstudio}}</pre>
+      </details>
+     }
+     <div class="actions" style="margin:.4rem 0">
+      <button type="button" (click)="calcularPorcentajes()" [disabled]="!ficha.puedeEditar">Calcular % según valores</button>
+     </div>
+     <label style="display:flex;gap:.5rem;align-items:flex-start;margin:.4rem 0">
+      <input type="checkbox" style="width:auto;margin-top:.2rem" name="congruenciaRubros" [(ngModel)]="d.congruenciaRubros" [disabled]="!ficha.puedeEditar">
+      <span>Confirmo que los porcentajes asignados por rubro son congruentes con las obligaciones específicas del estudio previo.</span>
+     </label>
+     @if(ficha.datos?.certificacionRubrosNombre){
+      <p style="color:#166534"><b>✓ Certificación cargada:</b> {{ficha.datos.certificacionRubrosNombre}}</p>
+     }
+     @if(ficha.puedeEditar&&ficha.revision){
+      <div class="actions" style="margin-top:.4rem">
+       <label>Certificación de porcentajes del área (PDF)<input type="file" accept=".pdf" (change)="elegirCertRubros($event)"></label>
+       <button type="button" class="primary" (click)="subirCertRubros()" [disabled]="!certRubros||app.cargando">Cargar certificación</button>
+      </div>
+     }
+    </div>
+   }
    <div class="actions ancho">
     <datalist id="lista-centros-costo">@for(c of codigosCentro;track c){<option [value]="c">{{centroInfo(c)}}</option>}</datalist>
     @if(ficha.puedeEditar){
      <button type="button" (click)="agregar()">Agregar otro centro de costos o rubro</button>
      <button type="submit" class="primary" [disabled]="app.cargando">Guardar</button>
     }
-    @if(ficha.revision&&!cambios){<a [href]="ultimoFirmado?'/api'+linea+'/archivo/'+ultimoFirmado.revision:'/api'+linea+'/pdf'">{{ultimoFirmado?'Descargar último PDF firmado ('+ultimoFirmado.archivo+')':'Descargar formato inicial PDF (F-GF-001)'}}</a>}
+    @if(ficha.revision&&!cambios){
+     @if(!ultimoFirmado){<a [href]="'/api'+linea+'/pdf'">Descargar formato oficial PDF (F-GF-001)</a>}
+     @else if(!ficha.leToca||ficha.estado==='BORRADOR'||ficha.estado==='DEVUELTO'){<a [href]="'/api'+linea+'/archivo/'+ultimoFirmado.revision">Descargar último PDF firmado ({{ultimoFirmado.archivo}})</a>}
+     <a [href]="'/api'+linea+'/excel'"><small>(Excel)</small></a>
+    }
    </div>
   </form>
  </section>

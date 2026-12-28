@@ -21,7 +21,7 @@ export class EvaluacionPlan implements OnInit {
  }
  mostrar(f:any){
   this.ficha=f;this.d=structuredClone(f.datos);this.cambios=false;this.nota='';this.archivo=null;
-  this.c={firmante:'Rafael Ricardo Acosta Rodríguez',fecha:hoy(),planta:'',formacion:[this.d.formacion,this.d.titulo].filter(Boolean).join(' · '),
+  this.c={firmante:'Rafael Ricardo Acosta Rodríguez',fecha:hoy(),jefe:this.d.jefe||'',planta:'',formacion:[this.d.formacion,this.d.titulo].filter(Boolean).join(' · '),
    experienciaAcreditada:this.d.total||'',equivalencia:'',reviso:'',elaboro:'',...(this.d.certificado||{}),cotejado:false}
  }
  abrir(id:number){this.app.ejecutar(async()=>this.mostrar(await this.app.api(this.base+'/linea/'+id)))}

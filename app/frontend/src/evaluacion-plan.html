@@ -16,7 +16,7 @@
     <label>Perfil requerido<input name="perfil" [(ngModel)]="d.perfil"></label>
     <label class="ancho">Objeto del contrato<textarea name="objeto" rows="2" [(ngModel)]="d.objeto"></textarea></label>
     <label class="ancho">Experiencia requerida<input name="experienciaRequerida" [(ngModel)]="d.experienciaRequerida"></label>
-    <label>Jefe que firma<input name="jefe" [(ngModel)]="d.jefe"></label>
+    <label>Responsable de área que firma<input name="jefe" [(ngModel)]="d.jefe"></label>
     <label>Elaboró<input name="elaboro" [(ngModel)]="d.elaboro"></label>
     <label>Revisó<input name="reviso" [(ngModel)]="d.reviso"></label>
    </fieldset>
@@ -43,14 +43,14 @@
      <button type="button" (click)="agregar()">Agregar experiencia</button>
      <button type="submit" class="primary" [disabled]="app.cargando">Guardar y calcular</button>
     }
-    @if(ficha.revision&&!cambios){<a [href]="'/api'+linea+'/word'">Descargar F-GC-007</a>}
+    @if(ficha.revision&&!cambios){<a [href]="'/api'+linea+'/pdf'">Descargar PDF (F-GC-007)</a> <a [href]="'/api'+linea+'/word'"><small>(Word)</small></a>}
    </div>
   </form>
  </section>
 
  @if(ficha.puedeEditar&&ficha.estado==='BORRADOR'){
   <section class="panel">
-   <h2>Cargar la evaluación firmada por el jefe</h2>
+   <h2>Cargar la evaluación firmada por el responsable de área</h2>
    <label>PDF o Word<input type="file" accept=".pdf,.docx" (change)="elegir($event)"></label>
    <div class="actions"><button class="primary" (click)="paso('ENVIAR')" [disabled]="!archivo||cambios||app.cargando">Enviar a Secretaría General</button></div>
   </section>
@@ -62,6 +62,7 @@
    <div class="grid dos">
     <label>Firma (Secretario General)<input [(ngModel)]="c.firmante"></label>
     <label>Fecha<input type="date" [(ngModel)]="c.fecha"></label>
+    <label class="ancho">Responsable de área solicitante<input [(ngModel)]="c.jefe" placeholder="Nombre completo (sin marcadores como xxxx)"></label>
     <label>Planta de personal<select [(ngModel)]="c.planta"><option value="">Seleccione…</option><option value="INEXISTENCIA">No existe personal</option><option value="INSUFICIENCIA">Personal insuficiente</option></select></label>
     <label>Equivalencia (opcional)<input [(ngModel)]="c.equivalencia"></label>
     <label class="ancho">Formación acreditada<input [(ngModel)]="c.formacion"></label>

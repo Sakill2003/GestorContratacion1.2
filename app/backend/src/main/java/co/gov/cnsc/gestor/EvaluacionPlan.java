@@ -118,9 +118,79 @@ class EvaluacionPlan {
             d.put("experienciaRequerida", Objects.toString(tarifa.getFirst().get("experiencia"), ""));
         }
         d.put("elaboro", db.queryForObject("select nombre from cuenta where usuario = ?", String.class, u.usuario()));
-        var fila = new LinkedHashMap<String, Object>();
-        for (String campo : FILA) fila.put(campo, "");
-        d.put("experiencias", new ArrayList<>(List.of(fila)));
+        // Cédula desde la línea del plan o desde contratista_detalle (portal del candidato).
+        String cedula = Objects.toString(plan.get("cedula"), "").replaceAll("[^0-9]", "");
+        var detList = db.queryForList("""
+            select cedula, estudios::text, experiencias::text from contratista_detalle where linea = ?
+            """, f.linea.get("id"));
+        if (detList.isEmpty() && !cedula.isEmpty()) {
+            detList = db.queryForList("""
+                select cedula, estudios::text, experiencias::text from contratista_detalle
+                where cedula = ? order by actualizado desc limit 1
+                """, cedula);
+        }
+        if (!detList.isEmpty()) {
+            var det = detList.getFirst();
+            if (cedula.isEmpty()) cedula = Objects.toString(det.get("cedula"), "");
+            // Precargar último título y fecha de grado si el candidato ya los registró.
+            try {
+                var estArr = json.readValue(Objects.toString(det.get("estudios"), "[]"), List.class);
+                if (!estArr.isEmpty() && estArr.getFirst() instanceof Map<?, ?> est0) {
+                    d.put("titulo", Objects.toString(est0.get("titulo"), ""));
+                    d.put("fechaGrado", Objects.toString(est0.get("fechaFin"), ""));
+                }
+            } catch (Exception ignored) {}
+            // Precargar experiencias laborales registradas por el candidato.
+            try {
+                var expArr = json.readValue(Objects.toString(det.get("experiencias"), "[]"), List.class);
+                var cargadas = new ArrayList<Map<String, Object>>();
+                for (Object o : expArr) {
+                    if (!(o instanceof Map<?, ?> em)) continue;
+                    String ent = Objects.toString(em.get("entidad"), "");
+                    String car = Objects.toString(em.get("cargo"), "");
+                    if (ent.isBlank() && car.isBlank()) continue;
+                    var row = new LinkedHashMap<String, Object>();
+                    for (String campo : FILA) row.put(campo, "");
+                    row.put("entidad", ent);
+                    row.put("cargo", car);
+                    row.put("tipo", Objects.toString(em.get("tipo"), ""));
+                    row.put("inicio", Objects.toString(em.get("inicio"), ""));
+                    row.put("fin", Objects.toString(em.get("fin"), ""));
+                    cargadas.add(row);
+                }
+                if (!cargadas.isEmpty()) d.put("experiencias", cargadas);
+            } catch (Exception ignored) {}
+        }
+        d.put("documento", cedula);
+        // Responsable de área que firma: desde el estudio previo o desde catalogo-cdp.json.
+        String responsable = Objects.toString(origen.get("firmante"), "");
+        if (responsable.isBlank()) {
+            try (var in = EvaluacionPlan.class.getResourceAsStream("/cdp/catalogo-cdp.json")) {
+                if (in != null) {
+                    var cat = leer(new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8));
+                    if (cat.get("dependencias") instanceof Map<?, ?> deps
+                            && deps.get(f.area()) instanceof Map<?, ?> dep) {
+                        responsable = Objects.toString(dep.get("responsable"), "");
+                    }
+                }
+            } catch (Exception ignored) {}
+        }
+        d.put("jefe", responsable);
+        // Revisó: desde el estudio previo (aprobó) o el enlace jurídico OAJ asignado.
+        String reviso = Objects.toString(origen.get("aprobo"), "");
+        if (reviso.isBlank()) {
+            var rev = db.queryForList("""
+                select c.nombre from reparto_juridico r join cuenta c on c.usuario = r.revisor
+                where r.vigencia = ? and r.area = ? order by r.id desc limit 1
+                """, String.class, y, f.area());
+            if (!rev.isEmpty()) reviso = rev.getFirst();
+        }
+        d.put("reviso", reviso);
+        if (!(d.get("experiencias") instanceof List<?> l) || l.isEmpty()) {
+            var fila = new LinkedHashMap<String, Object>();
+            for (String campo : FILA) fila.put(campo, "");
+            d.put("experiencias", new ArrayList<>(List.of(fila)));
+        }
         return d;
     }
 
@@ -198,12 +268,28 @@ class EvaluacionPlan {
         auth.registrar(u, "EVALUACION_" + estado, evaluacion + "/" + revision);
     }
 
-    @GetMapping({"/linea/{linea}/word", "/linea/{linea}/pdf"})
+    @GetMapping("/linea/{linea}/word")
     ResponseEntity<byte[]> word(Principal p, @PathVariable int y, @PathVariable long linea) {
         var u = auth.actor(p);
         var f = cargar(u, y, linea);
         validar(f.actual != null, "Guarde primero la evaluación.");
-        // Si ya existe un PDF firmado en el flujo, devuelve el último cargado con sus firmas.
+        var d = leer((String) f.actual.get("datos"));
+        exigirCompleta(d);
+        d.put("dependencia", f.linea.get("dependencia"));
+        if (!d.get("fechaGrado").toString().isEmpty()) {
+            var g = LocalDate.parse(d.get("fechaGrado").toString());
+            d.put("fechaGrado", String.format("%02d/%02d/%d", g.getDayOfMonth(), g.getMonthValue(), g.getYear()));
+        }
+        return descarga("F-GC-007_" + Carpetas.limpio((String) f.linea.get("id_necesidad")) + ".docx", DOCX,
+                FormatoExperiencia.generarPlan(d));
+    }
+
+    @GetMapping("/linea/{linea}/pdf")
+    ResponseEntity<byte[]> pdf(Principal p, @PathVariable int y, @PathVariable long linea) {
+        var u = auth.actor(p);
+        var f = cargar(u, y, linea);
+        validar(f.actual != null, "Guarde primero la evaluación.");
+        // Si ya existe un PDF firmado en el flujo, entrega el último cargado con sus firmas.
         var firmado = db.queryForList("""
             select archivo, nombre_archivo from evaluacion_plan_version
             where evaluacion = ? and archivo is not null and nombre_archivo ilike '%.pdf'
@@ -223,20 +309,7 @@ class EvaluacionPlan {
             d.put("fechaGrado", String.format("%02d/%02d/%d", g.getDayOfMonth(), g.getMonthValue(), g.getYear()));
         }
         String idNec = Carpetas.limpio((String) f.linea.get("id_necesidad"));
-        var secciones = new ArrayList<String[]>();
-        secciones.add(new String[]{"Dependencia", Objects.toString(d.get("dependencia"), "")});
-        secciones.add(new String[]{"Nombre / Documento",
-                Objects.toString(d.get("nombre"), "") + " · CC " + Objects.toString(d.get("documento"), "")});
-        secciones.add(new String[]{"Objeto", Objects.toString(d.get("objeto"), "")});
-        secciones.add(new String[]{"Formación / Título / Fecha de grado",
-                Objects.toString(d.get("formacion"), "") + " · " + Objects.toString(d.get("titulo"), "") + " · " + Objects.toString(d.get("fechaGrado"), "")});
-        secciones.add(new String[]{"Experiencia requerida", Objects.toString(d.get("experienciaRequerida"), "")});
-        secciones.add(new String[]{"Responsable de área", Objects.toString(d.get("jefe"), "")});
-        secciones.add(new String[]{"Elaboró / Revisó",
-                Objects.toString(d.get("elaboro"), "") + " / " + Objects.toString(d.get("reviso"), "")});
-        byte[] pdf = PdfFormato.generar("F-GC-007 V6", "Evaluación de Experiencia e Idoneidad",
-                "Vigencia " + y + " · Necesidad " + idNec, secciones);
-        return descarga("F-GC-007_" + idNec + ".pdf", "application/pdf", pdf);
+        return descarga("F-GC-007_" + idNec + ".pdf", "application/pdf", FormatoExperienciaPdf.generar(d, idNec, y));
     }
 
     private static void exigirCompleta(Map<String, Object> d) {
@@ -309,6 +382,12 @@ class EvaluacionPlan {
         datos.put("fundamento", FUNDAMENTO);
         for (String campo : List.of("nombre", "documento", "objeto", "perfil", "experienciaRequerida", "jefe")) {
             datos.put(campo, d.get(campo));
+        }
+        String jefeCert = texto(entrada, "jefe");
+        if (!jefeCert.isBlank()) {
+            datos.put("jefe", jefeCert);
+            certificado.put("jefe", jefeCert);
+            d.put("jefe", jefeCert);
         }
         datos.put("dependencia", f.linea.get("dependencia"));
         datos.put("contrato", f.linea.get("id_necesidad"));

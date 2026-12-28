@@ -32,8 +32,8 @@
     <label>Valor total (vacío = mensual × duración)<input name="total" inputmode="numeric" [(ngModel)]="nueva.total"></label>
     <label>Modalidad<input name="modalidad" [(ngModel)]="nueva.modalidad"></label>
     <label>Categoría y nivel<input name="categoria" [(ngModel)]="nueva.categoria" placeholder="Prof B"></label>
-    <label>Cédula del contratista (ID)<input name="cedula" inputmode="numeric" [(ngModel)]="nueva.cedula" (blur)="buscarCedula(nueva.cedula,nueva)" placeholder="Número de cédula"></label>
-    <label>Contratista (se autocompleta por cédula)<input name="contratista" [(ngModel)]="nueva.contratista"></label>
+    <label>Cédula del candidato (ID)<input name="cedula" inputmode="numeric" [(ngModel)]="nueva.cedula" (blur)="buscarCedula(nueva.cedula,nueva)" placeholder="Número de cédula"></label>
+    <label>Candidato (se autocompleta por cédula)<input name="contratista" [(ngModel)]="nueva.contratista"></label>
     <div class="actions"><button type="button" (click)="nueva=null">Cancelar</button><button type="submit" class="primary" [disabled]="app.cargando">Crear necesidad</button></div>
    </form>
   </section>
@@ -41,7 +41,7 @@
 
  <section class="panel">
   <div class="filters">
-   <label class="buscar">Buscar<input type="search" [(ngModel)]="q" placeholder="ID, objeto, contratista o concepto"></label>
+   <label class="buscar">Buscar<input type="search" [(ngModel)]="q" placeholder="ID, objeto, candidato o concepto"></label>
    @if(!app.enlace){<label>Dependencia<select [(ngModel)]="ambito"><option value="">Todas</option>@for(a of app.areas;track a.codigo){<option [value]="a.codigo">{{a.nombre}}</option>}</select></label>}
    <label>Prioridad<select [(ngModel)]="prioridad"><option value="">Todas</option><option value="ALTA">Alta</option><option value="MEDIA">Media</option><option value="BAJA">Baja</option><option value="SIN">Sin asignar</option></select></label>
    <label class="check"><input type="checkbox" [(ngModel)]="soloAlertas">Solo con alertas ({{conAlertas}})</label>
@@ -52,10 +52,37 @@
    <ng-template #header><tr><th>ID</th><th>Objeto</th><th class="money">Valor total</th><th>Prioridad</th></tr></ng-template>
    <ng-template #body let-l>
     <tr>
-     <td><b>{{l.idNecesidad}}</b><small>PAA {{l.idPaa||'—'}}</small></td>
+     <td><b>PAA {{l.idPaa||'—'}}</b><small>ID {{l.idNecesidad}}</small></td>
      <td>
       <button class="link" (click)="detalle=detalle===l.id?null:l.id">{{l.objeto||'Sin objeto'}}</button>
       @if(!app.enlace){<small>{{l.dependencia}}</small>}
+      @if(l.estudioEstado||l.cdpEstado||l.evaluacionEstado||l.cerradoOaj){
+       <div style="display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.3rem">
+        @if(l.estudioEstado){
+         <span style="padding:.12rem .45rem;border-radius:10px;font-size:.75rem;border:1px solid #cbd5e1"
+          [style.background]="l.estudioEstado==='APROBADO'?'#dcfce7':l.estudioEstado==='DEVUELTO'?'#fee2e2':l.estudioEstado==='ENVIADO'?'#fef9c3':'#f1f5f9'">
+          Estudio: {{l.estudioEstado==='APROBADO'?'✓ Aprobado':l.estudioEstado==='ENVIADO'?'En revisión OAJ':l.estudioEstado==='DEVUELTO'?'Devuelto':'Borrador'}}
+         </span>
+        }
+        @if(l.cdpEstado){
+         <span style="padding:.12rem .45rem;border-radius:10px;font-size:.75rem;border:1px solid #cbd5e1"
+          [style.background]="l.cdpEstado==='EXPEDIDO'?'#dcfce7':l.cdpEstado==='DEVUELTO'?'#fee2e2':l.cdpEstado==='BORRADOR'?'#f1f5f9':'#fef9c3'">
+          CDP: {{l.cdpEstado==='EXPEDIDO'?'✓ Expedido':l.cdpEstado==='DEVUELTO'?'Devuelto':l.cdpEstado==='BORRADOR'?'Borrador':'En firmas'}}
+         </span>
+        }
+        @if(l.evaluacionEstado){
+         <span style="padding:.12rem .45rem;border-radius:10px;font-size:.75rem;border:1px solid #cbd5e1"
+          [style.background]="l.evaluacionEstado==='CERTIFICADA'?'#dcfce7':l.evaluacionEstado==='DEVUELTA'?'#fee2e2':l.evaluacionEstado==='BORRADOR'?'#f1f5f9':'#fef9c3'">
+          Evaluación: {{l.evaluacionEstado==='CERTIFICADA'?'✓ Certificada':l.evaluacionEstado==='FIRMADA'?'Firmada':l.evaluacionEstado==='DEVUELTA'?'Devuelta':'Borrador'}}
+         </span>
+        }
+        @if(l.cerradoOaj){
+         <span style="padding:.12rem .45rem;border-radius:10px;font-size:.75rem;border:1px solid #166534;background:#dcfce7;color:#166534;font-weight:600">
+          ✓ Cerrado OAJ
+         </span>
+        }
+       </div>
+      }
       @for(a of l.alertas;track a){<span class="alerta">{{a}}</span>}
       @if(detalle===l.id){
        <dl>
@@ -65,17 +92,17 @@
         <div><dt>Saldo por solicitar</dt><dd>{{l.saldo!=null?app.cop(l.saldo):'—'}}</dd></div>
         <div><dt>Modalidad</dt><dd>{{l.modalidad||'—'}} {{l.codigoModalidad||''}}</dd></div>
         <div><dt>Categoría</dt><dd>{{l.categoria||'—'}}</dd></div>
-        <div><dt>Contratista actual</dt><dd>{{l.contratista||'—'}}</dd></div>
-        <div><dt>Cédula del contratista</dt><dd>{{l.cedula||'Sin registrar'}}</dd></div>
+        <div><dt>Candidato actual</dt><dd>{{l.contratista||'—'}}</dd></div>
+        <div><dt>Cédula del candidato</dt><dd>{{l.cedula||'Sin registrar'}}</dd></div>
         <div><dt>Concepto</dt><dd>{{l.concepto||'—'}}</dd></div>
         <div><dt>Proyecto</dt><dd>{{l.proyecto||'—'}}</dd></div>
         <div><dt>Actividad</dt><dd>{{l.actividad||'—'}}</dd></div>
        </dl>
        @if(datos.puedeEditar){
         <div class="grid dos" style="margin:.6rem 0">
-         <label>Cédula (ID del contratista)<input inputmode="numeric" [(ngModel)]="l.cedula" (blur)="buscarCedula(l.cedula,l)" placeholder="Número de cédula"></label>
-         <label>Nombre completo del contratista<input [(ngModel)]="l.contratista"></label>
-         <div class="actions ancho"><button type="button" (click)="guardarContratista(l)" [disabled]="app.cargando">Guardar cédula y contratista</button></div>
+         <label>Cédula (ID del candidato)<input inputmode="numeric" [(ngModel)]="l.cedula" (blur)="buscarCedula(l.cedula,l)" placeholder="Número de cédula"></label>
+         <label>Nombre completo del candidato<input [(ngModel)]="l.contratista"></label>
+         <div class="actions ancho"><button type="button" (click)="guardarContratista(l)" [disabled]="app.cargando">Guardar cédula y candidato</button></div>
         </div>
        }
        @if(app.enlace){<button class="primary" (click)="estudio(l)">Estudio previo</button> <button (click)="cdp(l)">Solicitud de CDP</button> <button (click)="evaluacion(l)">Evaluación de experiencia</button>}

@@ -76,6 +76,35 @@ class Api {
    if(Boolean.TRUE.equals(f.get("proyectada")))validar(Boolean.TRUE.equals(d.get("aceptaProyeccion")),"Confirme que la tarifa sigue siendo una proyección.");
   }
   f.put("nota",nota);s.actualizar(u,id,(Integer)r.get("revision"),destino,f,accion);
+  // Al priorizar una necesidad, se incorpora automáticamente al Plan de necesidades para continuar el trámite.
+  if("PRIORIZADA".equals(destino))sincronizarPlan(y,id,texto(r,"area"),f);
+ }
+ private void sincronizarPlan(int y,long id,String area,Map<String,Object> f){
+  var datos=new LinkedHashMap<String,Object>();
+  String objeto=texto(f,"objeto");
+  datos.put("objeto",objeto);
+  datos.put("total",f.getOrDefault("total",0));
+  datos.put("actual",f.getOrDefault("actual",0));
+  datos.put("futura",f.getOrDefault("futura",0));
+  datos.put("saldo",f.getOrDefault("actual",f.getOrDefault("total",0)));
+  if(f.get("mensual")!=null)datos.put("mensual",f.get("mensual"));
+  if(f.get("duracion")!=null)datos.put("duracion",String.valueOf(f.get("duracion")));
+  datos.put("intervalo","MESES".equals(texto(f,"unidad"))?"Mes (s)":"DIAS".equals(texto(f,"unidad"))?"Día (s)":"Año (s)");
+  if(f.get("mes")!=null)datos.put("mes",String.valueOf(f.get("mes")));
+  for(String k:List.of("idPaa","concepto","proyecto","producto","actividad")){
+   String v=texto(f,k);if(!v.isBlank()&&!"N/A".equalsIgnoreCase(v))datos.put(k,v);
+  }
+  String cat=texto(f,"perfil");if(!cat.isBlank())datos.put("categoria",cat);
+  String cont=texto(f,"contratista");if(!cont.isBlank()&&!"N/A".equalsIgnoreCase(cont))datos.put("contratista",cont);
+  String pri=PlanNecesidades.sugerirPrioridad(objeto,area);
+  String idNec="N-"+id;
+  s.db.update("""
+    insert into linea_plan (vigencia, id_necesidad, ocurrencia, area, datos, origen, prioridad, activa)
+    values (?, ?, 1, ?, ?::jsonb, 'MANUAL', ?, true)
+    on conflict (vigencia, id_necesidad, ocurrencia) do update set
+      area = excluded.area, datos = excluded.datos, prioridad = coalesce(linea_plan.prioridad, excluded.prioridad),
+      activa = true, actualizado = clock_timestamp()
+    """,y,idNec,area,s.serializar(datos),pri);
  }
  @GetMapping("/{y}/propuesta") Map<String,Object> propuesta(Principal p,@PathVariable int y){
   var u=operativo(p);u.coordina();
