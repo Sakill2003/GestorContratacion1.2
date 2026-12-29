@@ -8,6 +8,8 @@ export class Portal implements OnInit {
  @Input() app:any;
  ficha:any=null;codigo='';archivos:Record<string,File>={};confirmo:Record<string,boolean>={};estados=ESTADOS;
  cedula='';estudios:any[]=[];experiencias:any[]=[];examenMedico:any={lugar:'',nit:'',clase:'',fecha:''};
+ datosArl:any={tipoDoc:'CC',primerApellido:'',segundoApellido:'',primerNombre:'',segundoNombre:'',fechaNacimiento:'',sexo:'',correo:'',telefono:'',direccion:'',deptoDane:'11',municipioDane:'1',epsNit:'',afpNit:'',cargo:'1388',fechaInicio:'',fechaFin:''};
+ arlCat:any={sexo:[],eps:[],afp:[]};
  datosPersonalesAceptados=false;tipoVinculacion='';personaDiscapacidad='';discapacidadDetalle='';tieneInhabilidad='';inhabilidadDetalle='';
  juramento=false;sniesIdx=-1;sniesRes:any[]=[];
  buscarSnies(idx:number,q:string,nivel?:string){
@@ -33,7 +35,10 @@ export class Portal implements OnInit {
   else e.nivel='Pregrado';
   this.sniesRes=[];this.sniesIdx=-1;
  }
- async ngOnInit(){try{this.cargarFicha(await this.app.api('/portal'))}catch{this.ficha=null}}
+ async ngOnInit(){
+  try{this.arlCat=await this.app.api('/portal/arl-catalogos')}catch{}
+  try{this.cargarFicha(await this.app.api('/portal'))}catch{this.ficha=null}
+ }
  cargarFicha(f:any){
   this.ficha=f;
   const d=f?.detalle||{};
@@ -41,6 +46,7 @@ export class Portal implements OnInit {
   this.estudios=Array.isArray(d.estudios)&&d.estudios.length?structuredClone(d.estudios):[{nivel:'Pregrado',institucion:'',titulo:'',fechaFin:''}];
   this.experiencias=Array.isArray(d.experiencias)&&d.experiencias.length?structuredClone(d.experiencias):[{entidad:'',cargo:'',inicio:'',fin:''}];
   this.examenMedico={lugar:'',nit:'',clase:'',fecha:'',...(d.examenMedico||{})};
+  this.datosArl={tipoDoc:'CC',primerApellido:'',segundoApellido:'',primerNombre:'',segundoNombre:'',fechaNacimiento:'',sexo:'',correo:'',telefono:'',direccion:'',deptoDane:'11',municipioDane:'1',epsNit:'',afpNit:'',cargo:'1388',fechaInicio:'',fechaFin:'',...(d.datosArl||{})};
   this.datosPersonalesAceptados=!!d.datosPersonalesAceptados;
   this.tipoVinculacion=d.tipoVinculacion||'';
   this.personaDiscapacidad=d.personaDiscapacidad||'';
@@ -66,6 +72,7 @@ export class Portal implements OnInit {
  payloadDatos(){
   return {
    cedula:this.cedula,estudios:this.estudios,experiencias:this.experiencias,examenMedico:this.examenMedico,
+   datosArl:this.datosArl,
    datosPersonalesAceptados:this.datosPersonalesAceptados,
    tipoVinculacion:this.tipoVinculacion,
    personaDiscapacidad:this.personaDiscapacidad,discapacidadDetalle:this.discapacidadDetalle,

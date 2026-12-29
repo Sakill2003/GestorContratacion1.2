@@ -127,6 +127,7 @@ class PortalContratista {
         String estudios = json.writeValueAsString(d.getOrDefault("estudios", List.of()));
         String experiencias = json.writeValueAsString(d.getOrDefault("experiencias", List.of()));
         String examenMedico = json.writeValueAsString(d.getOrDefault("examenMedico", Map.of()));
+        String datosArl = json.writeValueAsString(d.getOrDefault("datosArl", Map.of()));
         boolean datosAceptados = Boolean.TRUE.equals(d.get("datosPersonalesAceptados"));
         String tipoVinculacion = Objects.toString(d.get("tipoVinculacion"), "").strip().toUpperCase(Locale.ROOT);
         if (!Set.of("", "NUEVO", "CONTINUIDAD", "ADICION", "PRORROGA").contains(tipoVinculacion)) tipoVinculacion = "";
@@ -137,10 +138,10 @@ class PortalContratista {
         if (!Set.of("", "SI", "NO").contains(inhabilidad)) inhabilidad = "";
         String inhabilidadDetalle = Objects.toString(d.get("inhabilidadDetalle"), "").strip();
         db.update("""
-            insert into contratista_detalle (linea, cedula, estudios, experiencias, examen_medico,
+            insert into contratista_detalle (linea, cedula, estudios, experiencias, examen_medico, datos_arl,
               datos_personales_aceptados, datos_personales_instante, tipo_vinculacion,
               persona_discapacidad, discapacidad_detalle, tiene_inhabilidad, inhabilidad_detalle, actualizado)
-            values (?, ?, ?::jsonb, ?::jsonb, ?::jsonb,
+            values (?, ?, ?::jsonb, ?::jsonb, ?::jsonb, ?::jsonb,
               ?, case when ? then clock_timestamp() else null end, ?,
               ?, ?, ?, ?, clock_timestamp())
             on conflict (linea) do update set
@@ -148,6 +149,7 @@ class PortalContratista {
               estudios = excluded.estudios,
               experiencias = excluded.experiencias,
               examen_medico = excluded.examen_medico,
+              datos_arl = excluded.datos_arl,
               datos_personales_aceptados = excluded.datos_personales_aceptados,
               datos_personales_instante = case
                 when excluded.datos_personales_aceptados and not contratista_detalle.datos_personales_aceptados then clock_timestamp()
@@ -159,7 +161,7 @@ class PortalContratista {
               tiene_inhabilidad = excluded.tiene_inhabilidad,
               inhabilidad_detalle = excluded.inhabilidad_detalle,
               actualizado = clock_timestamp()
-            """, l.id(), cedula, estudios, experiencias, examenMedico,
+            """, l.id(), cedula, estudios, experiencias, examenMedico, datosArl,
                 datosAceptados, datosAceptados, tipoVinculacion,
                 discapacidad, discapacidadDetalle, inhabilidad, inhabilidadDetalle);
         return ficha(l);
@@ -503,9 +505,25 @@ class PortalContratista {
         return descarga("Carpeta_" + base + ".zip", "application/zip", out.toByteArray());
     }
 
-    /** Genera y descarga el Excel de novedad para la ARL con los datos consolidados del candidato. */
+    /** Catálogos oficiales de SEXO, EPS y AFP extraídos de la plantilla de Solicitud de afiliación ARL. */
+    @GetMapping({"/api/portal/arl-catalogos", "/api/{y}/carpetas/arl-catalogos"})
+    Map<String, Object> arlCatalogos() {
+        try (var in = PortalContratista.class.getResourceAsStream("/arl/arl-catalogos.json")) {
+            if (in == null) return Map.of("sexo", List.of(), "eps", List.of(), "afp", List.of());
+            return json.readValue(in, Map.class);
+        } catch (IOException e) {
+            return Map.of("sexo", List.of(), "eps", List.of(), "afp", List.of());
+        }
+    }
+
+    /**
+     * Genera y descarga las plantillas oficiales de ARL llenas:
+     * - tipo=adicion (o vinculación ADICION/PRORROGA): arl-adicion-prorroga.xlsx (Hoja1, A–H).
+     * - tipo=afiliacion (default / NUEVO / CONTINUIDAD): arl-solicitud-afiliacion.xlsx (DATOS, A–AD).
+     */
     @GetMapping("/api/{y}/carpetas/{linea}/arl")
-    ResponseEntity<byte[]> arl(Principal p, @PathVariable int y, @PathVariable long linea) throws IOException {
+    ResponseEntity<byte[]> arl(Principal p, @PathVariable int y, @PathVariable long linea,
+            @RequestParam(defaultValue = "") String tipo) throws IOException {
         var l = ver(auth.actor(p), y, linea);
         var det = detalle(l.id());
         var est = db.queryForList("""
@@ -513,58 +531,108 @@ class PortalContratista {
             where e.linea = ? order by v.revision desc limit 1
             """, String.class, l.id());
         Map<String, Object> estD = est.isEmpty() ? Map.of() : json.readValue(est.getFirst(), Map.class);
-        Map<?, ?> ex = det.get("examenMedico") instanceof Map<?, ?> m ? m : Map.of();
-        var cie = cierre(l.id());
-        var out = new java.io.ByteArrayOutputStream();
-        try (var wb = new org.apache.poi.xssf.usermodel.XSSFWorkbook()) {
-            var sh = wb.createSheet("ARL");
-            var head = sh.createRow(0);
-            String[] cols = {"Vigencia", "ID necesidad", "Dependencia", "Tipo de vinculación",
-                "Cédula", "Nombre completo", "Objeto", "Plazo", "Honorario mensual", "Valor total",
-                "Nivel de riesgo ARL", "Lugar / IPS examen", "NIT IPS", "Clase examen", "Fecha examen",
-                "Persona con discapacidad", "Detalle discapacidad", "Tiene inhabilidad", "Radicado cierre OAJ"};
-            var boldStyle = wb.createCellStyle();
-            var font = wb.createFont();
-            font.setBold(true);
-            boldStyle.setFont(font);
-            for (int i = 0; i < cols.length; i++) {
-                var cell = head.createCell(i);
-                cell.setCellValue(cols[i]);
-                cell.setCellStyle(boldStyle);
-            }
-            var row = sh.createRow(1);
-            String tipoVinc = switch (Objects.toString(det.get("tipoVinculacion"), "")) {
-                case "CONTINUIDAD" -> "Continuidad";
-                case "ADICION" -> "Adición";
-                case "PRORROGA" -> "Prórroga";
-                case "NUEVO" -> "Nuevo";
-                default -> "Sin especificar";
-            };
-            String[] vals = {
-                String.valueOf(y), l.idNecesidad(), l.dependencia(), tipoVinc,
-                Objects.toString(det.get("cedula"), ""), l.nombre(), l.objeto(),
-                Objects.toString(estD.get("plazo"), ""),
-                Objects.toString(estD.get("mensual"), ""),
-                Objects.toString(estD.get("valor"), ""),
-                "I - Riesgo mínimo",
-                Objects.toString(ex.get("lugar"), ""),
-                Objects.toString(ex.get("nit"), ""),
-                Objects.toString(ex.get("clase"), ""),
-                Objects.toString(ex.get("fecha"), ""),
-                Objects.toString(det.get("personaDiscapacidad"), ""),
-                Objects.toString(det.get("discapacidadDetalle"), ""),
-                Objects.toString(det.get("tieneInhabilidad"), ""),
-                cie == null ? "" : Objects.toString(cie.get("radicado"), "")
-            };
-            for (int i = 0; i < vals.length; i++) {
-                row.createCell(i).setCellValue(vals[i]);
-                sh.autoSizeColumn(i);
-            }
-            wb.write(out);
-        }
+        Map<?, ?> arlD = det.get("datosArl") instanceof Map<?, ?> m ? m : Map.of();
+        String tipoVinc = Objects.toString(det.get("tipoVinculacion"), "");
+        boolean esAdicion = tipo.equalsIgnoreCase("adicion")
+                || (tipo.isBlank() && Set.of("ADICION", "PRORROGA").contains(tipoVinc));
+        String cedula = Objects.toString(det.get("cedula"), "").replaceAll("[^0-9]", "");
+        String tipoDoc = Objects.toString(arlD.get("tipoDoc"), "CC").strip().toUpperCase(Locale.ROOT);
+        if (tipoDoc.isBlank()) tipoDoc = "CC";
+        String valor = Objects.toString(estD.get("valor"), "").replaceAll("[^0-9]", "");
+        String fechaIni = Objects.toString(arlD.get("fechaInicio"), "").strip();
+        String fechaFin = Objects.toString(arlD.get("fechaFin"), "").strip();
+        String fechaCob = Objects.toString(arlD.get("fechaCobertura"), fechaIni).strip();
         String base = Carpetas.limpio((l.nombre().isBlank() ? "Candidato" : l.nombre()) + "_" + l.idNecesidad());
-        return descarga("ARL_" + base + ".xlsx",
-                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", out.toByteArray());
+        var out = new java.io.ByteArrayOutputStream();
+
+        if (esAdicion) {
+            try (var in = PortalContratista.class.getResourceAsStream("/arl/arl-adicion-prorroga.xlsx");
+                 var wb = new org.apache.poi.xssf.usermodel.XSSFWorkbook(in)) {
+                var sh = wb.getSheet("Hoja1");
+                if (sh == null) sh = wb.getSheetAt(0);
+                var row = sh.getRow(1);
+                if (row == null) row = sh.createRow(1);
+                ponerTexto(row, 0, "NI");
+                ponerTexto(row, 1, "900003409");
+                ponerTexto(row, 2, "");
+                ponerTexto(row, 3, tipoDoc);
+                ponerTexto(row, 4, cedula);
+                ponerTexto(row, 5, fechaIni.replace("-", "/"));
+                ponerTexto(row, 6, fechaFin.replace("-", "/"));
+                ponerTexto(row, 7, valor);
+                wb.write(out);
+            }
+            return descarga("ARL_ADICION_PRORROGA_" + base + ".xlsx",
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", out.toByteArray());
+        } else {
+            // Solicitud de afiliación ARL (DATOS, A–AD)
+            String docCorto = switch (tipoDoc) {
+                case "CC" -> "C";
+                case "CE" -> "E";
+                case "PT" -> "P";
+                case "CD" -> "D";
+                case "TI" -> "T";
+                case "SC" -> "S";
+                default -> "C";
+            };
+            try (var in = PortalContratista.class.getResourceAsStream("/arl/arl-solicitud-afiliacion.xlsx");
+                 var wb = new org.apache.poi.xssf.usermodel.XSSFWorkbook(in)) {
+                var sh = wb.getSheet("DATOS");
+                if (sh == null) sh = wb.getSheetAt(0);
+                var row = sh.getRow(1);
+                if (row == null) row = sh.createRow(1);
+                String[] vals = {
+                    docCorto,
+                    cedula,
+                    Objects.toString(arlD.get("primerApellido"), "").toUpperCase(Locale.ROOT),
+                    Objects.toString(arlD.get("segundoApellido"), "").toUpperCase(Locale.ROOT),
+                    Objects.toString(arlD.get("primerNombre"), "").toUpperCase(Locale.ROOT),
+                    Objects.toString(arlD.get("segundoNombre"), "").toUpperCase(Locale.ROOT),
+                    fechaDMY(Objects.toString(arlD.get("fechaNacimiento"), "")),
+                    Objects.toString(arlD.get("sexo"), "").toUpperCase(Locale.ROOT),
+                    Objects.toString(arlD.get("correo"), ""),
+                    Objects.toString(arlD.get("deptoDane"), "11").isBlank() ? "11" : Objects.toString(arlD.get("deptoDane"), "11"),
+                    Objects.toString(arlD.get("municipioDane"), "1").isBlank() ? "1" : Objects.toString(arlD.get("municipioDane"), "1"),
+                    Objects.toString(arlD.get("direccion"), ""),
+                    Objects.toString(arlD.get("telefono"), ""),
+                    Objects.toString(arlD.get("cargo"), "1388").isBlank() ? "1388" : Objects.toString(arlD.get("cargo"), "1388"),
+                    Objects.toString(arlD.get("epsNit"), ""),
+                    Objects.toString(arlD.get("afpNit"), ""),
+                    "AD",
+                    "PB",
+                    "N",
+                    fechaDMY(fechaIni),
+                    fechaDMY(fechaFin),
+                    valor,
+                    "1841201",
+                    "11",
+                    "1",
+                    fechaDMY(fechaCob),
+                    "N",
+                    "900003409",
+                    "1841401",
+                    "NO"
+                };
+                for (int i = 0; i < vals.length; i++) ponerTexto(row, i, vals[i]);
+                wb.write(out);
+            }
+            return descarga("SOLICITUD_AFILIACION_ARL_" + base + ".xlsx",
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", out.toByteArray());
+        }
+    }
+
+    private static void ponerTexto(org.apache.poi.ss.usermodel.Row row, int col, String val) {
+        var cell = row.getCell(col);
+        if (cell == null) cell = row.createCell(col);
+        cell.setCellValue(val == null ? "" : val);
+    }
+
+    private static String fechaDMY(String iso) {
+        if (iso != null && iso.matches("\\d{4}-\\d{2}-\\d{2}")) {
+            String[] p = iso.split("-");
+            return p[2] + "/" + p[1] + "/" + p[0];
+        }
+        return iso == null ? "" : iso;
     }
 
     /* ---------- Lista ---------- */
@@ -585,7 +653,7 @@ class PortalContratista {
 
     private Map<String, Object> detalle(long linea) {
         var f = db.queryForList("""
-            select cedula, estudios::text, experiencias::text, examen_medico::text,
+            select cedula, estudios::text, experiencias::text, examen_medico::text, datos_arl::text,
               juramento_enviado, juramento_instante,
               datos_personales_aceptados, datos_personales_instante, tipo_vinculacion,
               persona_discapacidad, discapacidad_detalle, tiene_inhabilidad, inhabilidad_detalle
@@ -598,6 +666,7 @@ class PortalContratista {
             d.put("estudios", List.of());
             d.put("experiencias", List.of());
             d.put("examenMedico", Map.of());
+            d.put("datosArl", Map.of());
             d.put("juramentoEnviado", false);
             d.put("juramentoInstante", null);
             d.put("datosPersonalesAceptados", false);
@@ -615,10 +684,12 @@ class PortalContratista {
             d.put("estudios", json.readValue(Objects.toString(row.get("estudios"), "[]"), List.class));
             d.put("experiencias", json.readValue(Objects.toString(row.get("experiencias"), "[]"), List.class));
             d.put("examenMedico", json.readValue(Objects.toString(row.get("examen_medico"), "{}"), Map.class));
+            d.put("datosArl", json.readValue(Objects.toString(row.get("datos_arl"), "{}"), Map.class));
         } catch (IOException e) {
             d.put("estudios", List.of());
             d.put("experiencias", List.of());
             d.put("examenMedico", Map.of());
+            d.put("datosArl", Map.of());
         }
         d.put("juramentoEnviado", Boolean.TRUE.equals(row.get("juramento_enviado")));
         d.put("juramentoInstante", row.get("juramento_instante"));

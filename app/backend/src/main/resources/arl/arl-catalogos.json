@@ -1,0 +1,280 @@
+{
+  "sexo": [
+    {
+      "codigo": "F",
+      "nombre": "FEMENINO"
+    },
+    {
+      "codigo": "M",
+      "nombre": "MASCULINO"
+    },
+    {
+      "codigo": "T",
+      "nombre": "TRANSEXUAL"
+    },
+    {
+      "codigo": "N",
+      "nombre": "NO BINARIO"
+    },
+    {
+      "codigo": "O",
+      "nombre": "OTRO"
+    }
+  ],
+  "eps": [
+    {
+      "codigo": "800088702",
+      "nombre": "SUSALUD - SURA - SURAMERICANA E.P.S."
+    },
+    {
+      "codigo": "800112806",
+      "nombre": "FONDO DE PASIVO SOCIAL DE LOS FERROCARRILES NACIONALES"
+    },
+    {
+      "codigo": "800130907",
+      "nombre": "SALUD TOTAL S.A. E.P.S."
+    },
+    {
+      "codigo": "800249241",
+      "nombre": "COOSALUD"
+    },
+    {
+      "codigo": "800251440",
+      "nombre": "E.P.S. SANITAS S.A."
+    },
+    {
+      "codigo": "804001273",
+      "nombre": "SOLSALUD E.P.S. S.A."
+    },
+    {
+      "codigo": "804002105",
+      "nombre": "COMPARTA EPS-S"
+    },
+    {
+      "codigo": "805000427",
+      "nombre": "COOMEVA E.P.S. S.A."
+    },
+    {
+      "codigo": "805001157",
+      "nombre": "E.P.S. SERVICIO OCCIDENTAL DE SALUD S.A. S.O.S."
+    },
+    {
+      "codigo": "806008394",
+      "nombre": "ASOCIACIÓN MUTUAL SER EMPRESA SOLIDARIA DE SALUD A.R.S."
+    },
+    {
+      "codigo": "809008362",
+      "nombre": "PIJAOS SALUD EPSI"
+    },
+    {
+      "codigo": "811004055",
+      "nombre": "EMDISALUD"
+    },
+    {
+      "codigo": "812002376",
+      "nombre": "MANEXKA EPS INDIGENA"
+    },
+    {
+      "codigo": "814000337",
+      "nombre": "ASOCIACION MUTUAL EMPRESA SOLIDARIA DE SALUD EMSSANAR EPS"
+    },
+    {
+      "codigo": "817000248",
+      "nombre": "ASOCIACION MUTUAL LA ESPERANZA ASMET SALUD ESS ESP S"
+    },
+    {
+      "codigo": "817001773",
+      "nombre": "ASOCIACION INDIGENA DEL CAUCA"
+    },
+    {
+      "codigo": "818000140",
+      "nombre": "AMBUQ EPS ESS"
+    },
+    {
+      "codigo": "824001398",
+      "nombre": "DUSAKAWI EPSI"
+    },
+    {
+      "codigo": "830003564",
+      "nombre": "E.P.S. FAMISANAR LIMITADA CAFAM-COLSUBSIDIO"
+    },
+    {
+      "codigo": "830006404",
+      "nombre": "HUMANA - VIVIR S.A. E.P.S."
+    },
+    {
+      "codigo": "830009783",
+      "nombre": "CRUZ BLANCA E.P.S. S.A."
+    },
+    {
+      "codigo": "830074184",
+      "nombre": "SALUDVIDA S.A. E.P.S."
+    },
+    {
+      "codigo": "830079672",
+      "nombre": "REG. EXECEP (FOSYGA)"
+    },
+    {
+      "codigo": "830113831",
+      "nombre": "COLMEDICA E.P.S. - ALIANSALUD"
+    },
+    {
+      "codigo": "832000760",
+      "nombre": "ECOOPSOS"
+    },
+    {
+      "codigo": "837000084",
+      "nombre": "MALLAMAS"
+    },
+    {
+      "codigo": "839000495",
+      "nombre": "ANASWAYUU"
+    },
+    {
+      "codigo": "846000244",
+      "nombre": "SELVASALUD S.A. E.P.S."
+    },
+    {
+      "codigo": "860007336",
+      "nombre": "CCF COLSUBSIDIO"
+    },
+    {
+      "codigo": "860013570",
+      "nombre": "CAFAM EPS REGIMEN SUBSIDIADO"
+    },
+    {
+      "codigo": "860045904",
+      "nombre": "COMFACUNDI"
+    },
+    {
+      "codigo": "860066942",
+      "nombre": "COMPENSAR E.P.S."
+    },
+    {
+      "codigo": "860512237",
+      "nombre": "SALUD COLPATRIA E.P.S."
+    },
+    {
+      "codigo": "890102044",
+      "nombre": "CAJACOPI EPS"
+    },
+    {
+      "codigo": "890303093",
+      "nombre": "COMFENALCO VALLE E.P.S."
+    },
+    {
+      "codigo": "890900842",
+      "nombre": "E.P.S. PROGRAMA COMFENALCO ANTIOQUIA"
+    },
+    {
+      "codigo": "890980040",
+      "nombre": "EPS UNIVERSIDAD DE ANTIOQUIA"
+    },
+    {
+      "codigo": "891080005",
+      "nombre": "CCF DE CORDOBA COMFACOR EPS-S"
+    },
+    {
+      "codigo": "891180008",
+      "nombre": "COMFAMILIAR HUILA"
+    },
+    {
+      "codigo": "891280008",
+      "nombre": "COMFAMILIAR NARIÑO"
+    },
+    {
+      "codigo": "891600091",
+      "nombre": "CCF DEL CHOCO COMFACHOCO EPSS"
+    },
+    {
+      "codigo": "891800213",
+      "nombre": "COMFABOY"
+    },
+    {
+      "codigo": "891856000",
+      "nombre": "CAPRESOCA EPS"
+    },
+    {
+      "codigo": "892115006",
+      "nombre": "CCF DE LA GUAJIRA"
+    },
+    {
+      "codigo": "892200015",
+      "nombre": "COMFAMILIAR SUCRE"
+    },
+    {
+      "codigo": "899999026",
+      "nombre": "EPS CAPRECOM"
+    },
+    {
+      "codigo": "899999063",
+      "nombre": "UNISALUD"
+    },
+    {
+      "codigo": "899999107",
+      "nombre": "CONVIDA"
+    },
+    {
+      "codigo": "900074992",
+      "nombre": "GOLDEN GROUP"
+    },
+    {
+      "codigo": "900156264",
+      "nombre": "NUEVA EPS"
+    },
+    {
+      "codigo": "900298372",
+      "nombre": "CAPITAL SALUD"
+    },
+    {
+      "codigo": "900604350",
+      "nombre": "SAVIA SALUD EPS"
+    },
+    {
+      "codigo": "900914254",
+      "nombre": "FUNDACION SALUDMIA EPS"
+    },
+    {
+      "codigo": "901097473",
+      "nombre": "MEDIMAS EPS SAS"
+    },
+    {
+      "codigo": "901543761",
+      "nombre": "EPS FAMILIAR DE COLOMBIA (Antes Comfasucre)"
+    },
+    {
+      "codigo": "901438242",
+      "nombre": "SALUD BOLIVAR EPS S A S"
+    },
+    {
+      "codigo": "890500675",
+      "nombre": "CAJA DE COMPENSACION FAMILIAR DEL ORIENTE COLOMBIANO – COMFAORIENTE"
+    }
+  ],
+  "afp": [
+    {
+      "codigo": "SIN AFP (PENSIONADOS)",
+      "nombre": "0"
+    },
+    {
+      "codigo": "PORVENIR",
+      "nombre": "800224808"
+    },
+    {
+      "codigo": "COLFONDOS S",
+      "nombre": "800227940"
+    },
+    {
+      "codigo": "PROTECCION",
+      "nombre": "800229739"
+    },
+    {
+      "codigo": "OLD MUTUAL (ANTES SKANDIA)",
+      "nombre": "830125132"
+    },
+    {
+      "codigo": "COLPENSIONES ADMINISTRADORA COLOMBIANA DE PENSIONES",
+      "nombre": "900336004"
+    }
+  ]
+}

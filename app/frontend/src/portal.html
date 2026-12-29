@@ -92,6 +92,42 @@
    }
    @if(!ficha.cerrado){<button type="button" (click)="agregarExperiencia()">+ Agregar experiencia</button>}
 
+   <h3 style="margin-top:1rem">Datos para afiliación y novedades ARL</h3>
+   <div class="grid dos" style="border:1px solid #e2e8f0;padding:.6rem;border-radius:6px;background:#f8fafc">
+    <label>Tipo de documento<select [(ngModel)]="datosArl.tipoDoc" [disabled]="ficha.cerrado">
+     <option value="CC">CC · Cédula de ciudadanía</option>
+     <option value="CE">CE · Cédula de extranjería</option>
+     <option value="PT">PT · Permiso por protección temporal</option>
+     <option value="CD">CD · Carné diplomático</option>
+     <option value="SC">SC · Salvoconducto</option>
+     <option value="TI">TI · Tarjeta de identidad</option>
+    </select></label>
+    <label>Sexo<select [(ngModel)]="datosArl.sexo" [disabled]="ficha.cerrado">
+     <option value="">Seleccione…</option>
+     @for(s of arlCat.sexo;track s.codigo){<option [value]="s.codigo">{{s.nombre}}</option>}
+    </select></label>
+    <label>Primer apellido<input [(ngModel)]="datosArl.primerApellido" [disabled]="ficha.cerrado"></label>
+    <label>Segundo apellido<input [(ngModel)]="datosArl.segundoApellido" [disabled]="ficha.cerrado"></label>
+    <label>Primer nombre<input [(ngModel)]="datosArl.primerNombre" [disabled]="ficha.cerrado"></label>
+    <label>Segundo nombre<input [(ngModel)]="datosArl.segundoNombre" [disabled]="ficha.cerrado"></label>
+    <label>Fecha de nacimiento<input type="date" [(ngModel)]="datosArl.fechaNacimiento" [disabled]="ficha.cerrado"></label>
+    <label>Teléfono<input inputmode="tel" [(ngModel)]="datosArl.telefono" [disabled]="ficha.cerrado"></label>
+    <label>Correo electrónico<input type="email" [(ngModel)]="datosArl.correo" [disabled]="ficha.cerrado"></label>
+    <label>Dirección de residencia<input [(ngModel)]="datosArl.direccion" [disabled]="ficha.cerrado"></label>
+    <label>EPS (afiliación actual)<select [(ngModel)]="datosArl.epsNit" [disabled]="ficha.cerrado">
+     <option value="">Seleccione…</option>
+     @for(e of arlCat.eps;track e.codigo){<option [value]="e.codigo">{{e.nombre}} ({{e.codigo}})</option>}
+    </select></label>
+    <label>AFP (fondo de pensiones)<select [(ngModel)]="datosArl.afpNit" [disabled]="ficha.cerrado">
+     <option value="">Seleccione…</option>
+     @for(a of arlCat.afp;track a.codigo){<option [value]="a.codigo">{{a.nombre}} ({{a.codigo}})</option>}
+    </select></label>
+    <label>Código DANE departamento<input inputmode="numeric" [(ngModel)]="datosArl.deptoDane" [disabled]="ficha.cerrado" placeholder="11 (Bogotá D. C.)"></label>
+    <label>Código DANE municipio<input inputmode="numeric" [(ngModel)]="datosArl.municipioDane" [disabled]="ficha.cerrado" placeholder="1 (Bogotá D. C.)"></label>
+    <label>Fecha inicio contrato (ARL)<input type="date" [(ngModel)]="datosArl.fechaInicio" [disabled]="ficha.cerrado"></label>
+    <label>Fecha fin contrato (ARL)<input type="date" [(ngModel)]="datosArl.fechaFin" [disabled]="ficha.cerrado"></label>
+   </div>
+
    <h3 style="margin-top:1rem">Certificación médica ocupacional</h3>
    <div class="grid dos">
     <label>Lugar / IPS<input [(ngModel)]="examenMedico.lugar" [disabled]="ficha.cerrado"></label>

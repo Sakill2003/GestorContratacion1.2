@@ -22,9 +22,10 @@
     <div class="actions"><button class="primary" (click)="cerrarProceso()" [disabled]="!radicadoCierre.trim()||app.cargando">Radicar y cerrar proceso</button></div>
    </div>
   }
-  <div class="actions" style="margin:.6rem 0">
+  <div class="actions" style="margin:.6rem 0;flex-wrap:wrap;gap:.5rem">
    <a class="primary" style="display:inline-block;padding:.45rem .8rem;border-radius:6px;text-decoration:none;color:#fff;background:#14385c" [href]="'/api'+base+'/'+linea+'/zip'">Descargar carpeta completa (.zip)</a>
-   <a style="display:inline-block;padding:.45rem .8rem;border-radius:6px;text-decoration:none;border:1px solid #14385c;color:#14385c" [href]="'/api'+base+'/'+linea+'/arl'">Descargar Excel para ARL (.xlsx)</a>
+   <a style="display:inline-block;padding:.45rem .8rem;border-radius:6px;text-decoration:none;border:1px solid #14385c;color:#14385c" [href]="'/api'+base+'/'+linea+'/arl?tipo=afiliacion'">ARL · Solicitud de afiliación (.xlsx)</a>
+   <a style="display:inline-block;padding:.45rem .8rem;border-radius:6px;text-decoration:none;border:1px solid #14385c;color:#14385c" [href]="'/api'+base+'/'+linea+'/arl?tipo=adicion'">ARL · Adición / Prórroga (.xlsx)</a>
   </div>
   @if(ficha.puedeDarAcceso){
    <div class="actions"><button class="primary" (click)="darAcceso()" [disabled]="app.cargando">Dar acceso al candidato</button></div>
