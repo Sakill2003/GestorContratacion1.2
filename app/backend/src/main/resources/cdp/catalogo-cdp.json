@@ -2,21 +2,21 @@
  "dependencias": {
   "1000": {
    "centro": "1000",
-   "responsable": "Sixta Dilia Zúñiga Lindao",
+   "responsable": "Responsable Despacho 1",
    "cargo": "Comisionada",
-   "nombre": "Despacho Comisionada Sixta Dilia Zúñiga Lindao"
+   "nombre": "Despacho 1"
   },
   "1100": {
    "centro": "2000",
-   "responsable": "Edwin Arturo Ruiz Moreno",
+   "responsable": "Responsable Despacho 2",
    "cargo": "Comisionado",
-   "nombre": "Despacho Comisionado Edwin Arturo Ruiz Moreno"
+   "nombre": "Despacho 2"
   },
   "1200": {
    "centro": "3000",
-   "responsable": "Claudia Lucía Ortiz Cabrera",
+   "responsable": "Responsable Despacho 3",
    "cargo": "Comisionada",
-   "nombre": "Despacho Comisionada Claudia Lucía Ortiz Cabrera"
+   "nombre": "Despacho 3"
   },
   "2000": {
    "centro": "9000",

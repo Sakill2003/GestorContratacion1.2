@@ -106,7 +106,7 @@ final class LibroNecesidades {
     /** Código de área del gestor a partir del nombre escrito en el plan. Vacío si no se reconoce. */
     static String area(String dependencia) {
         String d = normalizar(dependencia);
-        if (d.contains("SIXTA")) return "1000";
+        if (d.contains("DESPACHO 1") || d.contains("DESPACHO1")) return "1000";
         if (d.contains("EDWIN")) return "1100";
         if (d.contains("CLAUDIA")) return "1200";
         if (d.contains("PRESIDENCIA")) return "2000";

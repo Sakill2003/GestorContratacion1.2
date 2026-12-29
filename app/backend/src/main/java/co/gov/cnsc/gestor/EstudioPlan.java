@@ -31,7 +31,7 @@ class EstudioPlan {
             "supervision", "requiere", "proposito", "planEstrategico", "idPaa", "paaSesion", "paaActa", "paaMemorando",
             "planta", "salaActa", "tablaMemorando", "tablaSesion", "tablaActa", "categoria", "nivel", "estudios",
             "experiencia", "mensual", "meses", "dias", "inicio", "fecha", "firmante", "firmanteCargo", "proyecto",
-            "aprobo");
+            "aprobo", "porcentajesCentros", "matrizRiesgos");
     private static final Map<String, String> OBLIGATORIOS = Map.of("objeto", "objeto", "plazo", "plazo",
             "valor", "valor", "necesidadTexto", "descripción de la necesidad", "nbc", "núcleo básico del conocimiento",
             "formaPago", "forma de pago", "poliza", "póliza", "obligaciones", "obligaciones");

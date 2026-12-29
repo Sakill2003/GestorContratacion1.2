@@ -99,7 +99,7 @@ class PlanNecesidades {
 
     /**
      * Prioridad predictiva combinando reglas del usuario y patrones de FASE INCORPORACIÓN 2026
-     * (Despacho Sixta Zúñiga Lindao):
+     * (Despacho 1):
      * - ALTA (Fase 1 · 13–16 ene): tutelas, atención al ciudadano/PQRSF, jurídico, contratación/gestión contractual,
      *   psicometría/ejes temáticos, PAA/Plan Anual de Acción, gestión financiera y categoría alta (4A–4I o 3G–3I >= 10 meses).
      * - MEDIA (Fase 2 · a partir del 19 ene): relacionamiento interinstitucional, gestión documental, atención al usuario,

@@ -8,7 +8,7 @@ export class Portal implements OnInit {
  @Input() app:any;
  ficha:any=null;codigo='';archivos:Record<string,File>={};confirmo:Record<string,boolean>={};estados=ESTADOS;
  cedula='';estudios:any[]=[];experiencias:any[]=[];examenMedico:any={lugar:'',nit:'',clase:'',fecha:''};
- datosPersonalesAceptados=false;personaDiscapacidad='';discapacidadDetalle='';tieneInhabilidad='';inhabilidadDetalle='';
+ datosPersonalesAceptados=false;tipoVinculacion='';personaDiscapacidad='';discapacidadDetalle='';tieneInhabilidad='';inhabilidadDetalle='';
  juramento=false;sniesIdx=-1;sniesRes:any[]=[];
  buscarSnies(idx:number,q:string,nivel?:string){
   this.sniesIdx=idx;
@@ -42,6 +42,7 @@ export class Portal implements OnInit {
   this.experiencias=Array.isArray(d.experiencias)&&d.experiencias.length?structuredClone(d.experiencias):[{entidad:'',cargo:'',inicio:'',fin:''}];
   this.examenMedico={lugar:'',nit:'',clase:'',fecha:'',...(d.examenMedico||{})};
   this.datosPersonalesAceptados=!!d.datosPersonalesAceptados;
+  this.tipoVinculacion=d.tipoVinculacion||'';
   this.personaDiscapacidad=d.personaDiscapacidad||'';
   this.discapacidadDetalle=d.discapacidadDetalle||'';
   this.tieneInhabilidad=d.tieneInhabilidad||'';
@@ -66,6 +67,7 @@ export class Portal implements OnInit {
   return {
    cedula:this.cedula,estudios:this.estudios,experiencias:this.experiencias,examenMedico:this.examenMedico,
    datosPersonalesAceptados:this.datosPersonalesAceptados,
+   tipoVinculacion:this.tipoVinculacion,
    personaDiscapacidad:this.personaDiscapacidad,discapacidadDetalle:this.discapacidadDetalle,
    tieneInhabilidad:this.tieneInhabilidad,inhabilidadDetalle:this.inhabilidadDetalle
   };

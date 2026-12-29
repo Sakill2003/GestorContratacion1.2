@@ -49,10 +49,10 @@ class Tablero {
     static String turno(String documento, String estado, String gasto) {
         return switch (documento + ":" + estado) {
             case "ESTUDIO:BORRADOR", "ESTUDIO:DEVUELTO", "CDP:BORRADOR", "CDP:DEVUELTO",
-                    "EVALUACION:BORRADOR", "EVALUACION:DEVUELTA", "MEMORANDO:BORRADOR", "MEMORANDO:DEVUELTO" -> "ENLACE";
+                    "EVALUACION:BORRADOR", "EVALUACION:DEVUELTA" -> "ENLACE";
             case "ESTUDIO:ENVIADO", "CDP:FIRMA_JURIDICA" -> "OAJ";
             case "CDP:FIRMA_CONTROL" -> "INVERSION".equals(gasto) ? "OAP" : "DAC";
-            case "CDP:FIRMA_ORDENADOR", "EVALUACION:FIRMADA", "MEMORANDO:REMITIDO" -> "SG";
+            case "CDP:FIRMA_ORDENADOR", "EVALUACION:FIRMADA" -> "SG";
             case "CDP:PARA_CDP" -> "DAC";
             default -> null;
         };
@@ -82,9 +82,8 @@ class Tablero {
         var cupos = new HashSet<>(db.queryForList("select area from cupo_vf where vigencia = ?", String.class, y));
         var documentos = new HashMap<Long, List<Map<String, Object>>>();
         String sql = String.join(" union all ", ultimas("ESTUDIO", "estudio_plan", "estudio"),
-                ultimas("CDP", "solicitud_cdp", "solicitud"), ultimas("EVALUACION", "evaluacion_plan", "evaluacion"),
-                ultimas("MEMORANDO", "memorando", "memorando"));
-        for (var d : db.queryForList(sql, y, y, y, y)) {
+                ultimas("CDP", "solicitud_cdp", "solicitud"), ultimas("EVALUACION", "evaluacion_plan", "evaluacion"));
+        for (var d : db.queryForList(sql, y, y, y)) {
             documentos.computeIfAbsent(((Number) d.get("linea")).longValue(), k -> new ArrayList<>()).add(d);
         }
 

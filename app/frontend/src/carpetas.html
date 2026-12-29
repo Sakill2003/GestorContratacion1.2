@@ -22,6 +22,10 @@
     <div class="actions"><button class="primary" (click)="cerrarProceso()" [disabled]="!radicadoCierre.trim()||app.cargando">Radicar y cerrar proceso</button></div>
    </div>
   }
+  <div class="actions" style="margin:.6rem 0">
+   <a class="primary" style="display:inline-block;padding:.45rem .8rem;border-radius:6px;text-decoration:none;color:#fff;background:#14385c" [href]="'/api'+base+'/'+linea+'/zip'">Descargar carpeta completa (.zip)</a>
+   <a style="display:inline-block;padding:.45rem .8rem;border-radius:6px;text-decoration:none;border:1px solid #14385c;color:#14385c" [href]="'/api'+base+'/'+linea+'/arl'">Descargar Excel para ARL (.xlsx)</a>
+  </div>
   @if(ficha.puedeDarAcceso){
    <div class="actions"><button class="primary" (click)="darAcceso()" [disabled]="app.cargando">Dar acceso al candidato</button></div>
    @if(codigo){<div class="revision"><p>Entregue este código al candidato. En la pantalla de ingreso elige «Soy candidato».</p>
@@ -30,7 +34,7 @@
  </section>
  <section class="panel">
   <h2>Carpeta completa</h2>
-  @for(e of ficha.etapas;track e){
+  @for(e of etapasVisibles;track e){
    <p><b>{{nombres[e]}}</b></p>
    @for(a of de(e);track a){<p><a [href]="enlace(a)">{{a.slice(e.length+1)}}</a></p>} @empty {<p class="muted">Sin archivos todavía.</p>}
   }
@@ -71,6 +75,10 @@
   <section class="panel">
    <h2>Declaraciones del candidato</h2>
    <p>
+    <b>Tipo de vinculación (ARL):</b>
+    {{ficha.detalle.tipoVinculacion==='CONTINUIDAD'?'Continuidad':ficha.detalle.tipoVinculacion==='ADICION'?'Adición':ficha.detalle.tipoVinculacion==='PRORROGA'?'Prórroga':ficha.detalle.tipoVinculacion==='NUEVO'?'Contrato nuevo':'Sin registrar'}}
+   </p>
+   <p>
     <b>Tratamiento de datos personales:</b> {{ficha.detalle.datosPersonalesAceptados?'Aceptado':'Pendiente'}}
     @if(ficha.detalle.datosPersonalesInstante){<small> · {{ficha.detalle.datosPersonalesInstante|date:'dd/MM/yyyy HH:mm'}}</small>}
    </p>
@@ -103,6 +111,9 @@
  <section class="panel">
   <h2>Carpetas de candidatos</h2>
   <p class="muted">Una carpeta por candidato, con sus documentos y su lista de chequeo.</p>
+  <div class="actions" style="margin:.4rem 0">
+   <a style="display:inline-block;padding:.4rem .8rem;border-radius:6px;text-decoration:none;border:1px solid #14385c;color:#14385c" [href]="'/api'+base+'/reporte-contratados'">Descargar reporte de contratados (.xlsx)</a>
+  </div>
   <label>Buscar<input [(ngModel)]="q" placeholder="Nombre, necesidad o dependencia"></label>
   @for(f of visibles;track f.linea){
    <p><button class="link" (click)="abrir(f.linea)">📁 {{f.nombre||'Sin candidato'}} · {{f.idNecesidad}}</button>

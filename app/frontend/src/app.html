@@ -204,11 +204,6 @@
     <div class="grid"><label>Valor actual · COP<input type="number" min="0" [(ngModel)]="f.actual"></label><label>Valor futuro · COP<input type="number" min="0" [(ngModel)]="f.futura"></label></div>
    }
   </section>
-  <section class="panel"><h2><b>03</b> Datos complementarios</h2>
-    <p class="muted" style="margin-top:0">La imputación presupuestal (clase de gasto, concepto y costos directos/indirectos) se diligencia en la <b>Solicitud de CDP</b>.</p>
-    <label>Candidato actual · si aplica<input [(ngModel)]="f.contratista" autocomplete="off"></label>
-    <label>Observaciones<textarea rows="3" [(ngModel)]="f.observaciones"></textarea></label>
-  </section>
  </fieldset>
  @if(f.historia){<details class="panel"><summary>Historial · {{f.historia.length}} movimientos</summary>
  @for(h of f.historia;track h.revision){<p><b>{{h.accion}}</b> · {{h.usuario}} · {{cop(h.total)}}<br>{{h.instante|date:'dd/MM/yyyy HH:mm'}} · {{h.nota}}</p>}</details>}

@@ -343,8 +343,8 @@ final class FormatoEstudio {
         escribirComo(b.get(12), normal, "Por último, es preciso señalar que " + planta);
         quitar(b, 13, 14);
 
-        escribir(b.get(28), "En atención a lo informado por la Secretaría de Sesiones de la COMISIÓN mediante memorando No. "
-            + o(d, "tablaMemorando") + ", la Sala de Comisionados aprobó la tabla de honorarios en sesión de Comisión del "
+        escribir(b.get(28), "En atención a lo informado por la Secretaría de Sesiones de la CNSC mediante memorando No. "
+            + o(d, "tablaMemorando") + ", la Sala de Comisionados aprobó la tabla de honorarios en sesión de la CNSC del "
             + o(d, "tablaSesion") + ", según consta en acta No. " + o(d, "tablaActa") + ", así:");
         escribir(b.get(29), "Categoría: " + o(d, "categoria"));
         escribir(b.get(30), "Nivel: " + o(d, "nivel"));

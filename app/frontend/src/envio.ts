@@ -8,8 +8,7 @@ export class Envio implements OnInit {
  docs=[
   {id:'estudio',nombre:'Estudio previo',pagina:'Estudios previos',llave:'estudioLinea',destino:'Enlace OAJ',tipo:'.pdf,.docx'},
   {id:'cdp',nombre:'Solicitud de CDP',pagina:'CDP',llave:'cdpLinea',destino:'Enlace OAJ',tipo:'.pdf'},
-  {id:'evaluacion',nombre:'Evaluación de experiencia',pagina:'Evaluación de experiencia',llave:'evaluacionLinea',destino:'Secretaría General',tipo:'.pdf,.docx'},
-  {id:'memorando',nombre:'Memorando',pagina:'Memorando',llave:'memoLinea',destino:'Secretaría General',tipo:'.pdf,.docx'}];
+  {id:'evaluacion',nombre:'Evaluación de experiencia',pagina:'Evaluación de experiencia',llave:'evaluacionLinea',destino:'Secretaría General',tipo:'.pdf,.docx'}];
  get base(){return '/'+this.app.y+'/envio'}
  ngOnInit(){this.app.ejecutar(async()=>{this.filas=await this.app.api(this.base)})}
  situacion(v:any){return !v?'Sin guardar':v.estado.startsWith('DEVUELT')?'Devuelto: corríjalo y guárdelo':v.estado==='BORRADOR'?'Por firmar y enviar':({ENVIADO:'Enviado a Jurídica',APROBADO:'Aprobado por Jurídica',FIRMA_JURIDICA:'Enviada a Jurídica',

@@ -420,7 +420,7 @@ class SolicitudCdp {
         }
         validar(Set.of("INVERSION", "FUNCIONAMIENTO").contains(d.get("gasto")), "Indique si es inversión o funcionamiento.");
         validar(entrada.get("distribucion") instanceof List<?> l && !l.isEmpty() && l.size() <= 30
-                && l.stream().allMatch(x -> x instanceof Map), "Agregue al menos una fila de distribución.");
+                && l.stream().allMatch(x -> x instanceof Map), "Agregue al menos un registro de distribución presupuestal.");
         var filas = new ArrayList<Map<String, Object>>();
         for (Object o : (List<?>) entrada.get("distribucion")) {
             var fila = new LinkedHashMap<String, Object>();
@@ -618,6 +618,11 @@ class SolicitudCdp {
                     validar(Set.of("ENVIADO", "APROBADO").contains(f.estudio.get("estado").toString()),
                             "Envíe la solicitud junto con el estudio previo en «Enviar documentos».");
                     validar(f.revisor != null, "La jefatura de la OAJ aún no ha designado enlace para su dependencia.");
+                    // Bloqueo obligatorio: no permite pasar a CDP si falta el cotejo VRM (estudio aprobado + datos del candidato).
+                    var vrmActual = cotejoVrm.ultimo(linea);
+                    String estadoVrm = Objects.toString(vrmActual.get("estado"), "");
+                    validar(Set.of("CUMPLE", "CON_ALERTAS").contains(estadoVrm),
+                            "No se puede avanzar a la solicitud de CDP hasta que el estudio previo regrese aprobado por la OAJ y se ejecute el cotejo automático VRM con los datos del candidato.");
                     // Si hay varios rubros/centros de costo, exigir congruencia y certificación de porcentajes del área.
                     if (d.get("distribucion") instanceof List<?> distList && distList.size() > 1) {
                         validar(!Objects.toString(d.get("certificacionRubrosNombre"), "").isBlank(),

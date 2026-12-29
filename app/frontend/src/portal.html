@@ -56,7 +56,16 @@
   <section class="panel">
    <h2>Datos de identificación, formación, experiencia y examen médico</h2>
    <p class="muted">Diligencie estos campos para facilitar la verificación automática (VRM) y el seguimiento de su expediente.</p>
-   <label>Número de cédula (ID)<input inputmode="numeric" [(ngModel)]="cedula" [disabled]="ficha.cerrado" placeholder="Sin puntos ni espacios"></label>
+   <div class="grid dos">
+    <label>Número de cédula (ID)<input inputmode="numeric" [(ngModel)]="cedula" [disabled]="ficha.cerrado" placeholder="Sin puntos ni espacios"></label>
+    <label>Tipo de vinculación (para ARL)<select [(ngModel)]="tipoVinculacion" [disabled]="ficha.cerrado">
+     <option value="">Seleccione…</option>
+     <option value="NUEVO">Contrato nuevo</option>
+     <option value="CONTINUIDAD">Continuidad</option>
+     <option value="ADICION">Adición</option>
+     <option value="PRORROGA">Prórroga</option>
+    </select></label>
+   </div>
 
    <h3>Formación académica (pregrado / posgrado)</h3>
    @for(e of estudios;track $index;let idx=$index){

@@ -128,6 +128,8 @@ class PortalContratista {
         String experiencias = json.writeValueAsString(d.getOrDefault("experiencias", List.of()));
         String examenMedico = json.writeValueAsString(d.getOrDefault("examenMedico", Map.of()));
         boolean datosAceptados = Boolean.TRUE.equals(d.get("datosPersonalesAceptados"));
+        String tipoVinculacion = Objects.toString(d.get("tipoVinculacion"), "").strip().toUpperCase(Locale.ROOT);
+        if (!Set.of("", "NUEVO", "CONTINUIDAD", "ADICION", "PRORROGA").contains(tipoVinculacion)) tipoVinculacion = "";
         String discapacidad = Objects.toString(d.get("personaDiscapacidad"), "").strip().toUpperCase(Locale.ROOT);
         if (!Set.of("", "SI", "NO", "PREFIERE_NO_RESPONDER").contains(discapacidad)) discapacidad = "";
         String discapacidadDetalle = Objects.toString(d.get("discapacidadDetalle"), "").strip();
@@ -136,10 +138,10 @@ class PortalContratista {
         String inhabilidadDetalle = Objects.toString(d.get("inhabilidadDetalle"), "").strip();
         db.update("""
             insert into contratista_detalle (linea, cedula, estudios, experiencias, examen_medico,
-              datos_personales_aceptados, datos_personales_instante,
+              datos_personales_aceptados, datos_personales_instante, tipo_vinculacion,
               persona_discapacidad, discapacidad_detalle, tiene_inhabilidad, inhabilidad_detalle, actualizado)
             values (?, ?, ?::jsonb, ?::jsonb, ?::jsonb,
-              ?, case when ? then clock_timestamp() else null end,
+              ?, case when ? then clock_timestamp() else null end, ?,
               ?, ?, ?, ?, clock_timestamp())
             on conflict (linea) do update set
               cedula = case when excluded.cedula <> '' then excluded.cedula else contratista_detalle.cedula end,
@@ -151,13 +153,15 @@ class PortalContratista {
                 when excluded.datos_personales_aceptados and not contratista_detalle.datos_personales_aceptados then clock_timestamp()
                 when not excluded.datos_personales_aceptados then null
                 else contratista_detalle.datos_personales_instante end,
+              tipo_vinculacion = excluded.tipo_vinculacion,
               persona_discapacidad = excluded.persona_discapacidad,
               discapacidad_detalle = excluded.discapacidad_detalle,
               tiene_inhabilidad = excluded.tiene_inhabilidad,
               inhabilidad_detalle = excluded.inhabilidad_detalle,
               actualizado = clock_timestamp()
             """, l.id(), cedula, estudios, experiencias, examenMedico,
-                datosAceptados, datosAceptados, discapacidad, discapacidadDetalle, inhabilidad, inhabilidadDetalle);
+                datosAceptados, datosAceptados, tipoVinculacion,
+                discapacidad, discapacidadDetalle, inhabilidad, inhabilidadDetalle);
         return ficha(l);
     }
 
@@ -224,6 +228,73 @@ class PortalContratista {
             r.add(f);
         }
         return r;
+    }
+
+    /** Reporte Excel de personas contratadas / procesos cerrados por la OAJ hasta el momento. */
+    @GetMapping("/api/{y}/carpetas/reporte-contratados")
+    ResponseEntity<byte[]> reporteContratados(Principal p, @PathVariable int y) throws IOException {
+        var u = auth.actor(p);
+        permiso(Set.of("ENLACE", "OAJ", "JEFEOAJ", "SG", "OAP", "SUPERVISOR").contains(u.rol()));
+        var filas = db.queryForList("""
+            select l.id_necesidad, a.nombre dependencia,
+              coalesce(nullif(d.cedula,''), l.datos->>'cedula', '') cedula,
+              coalesce(nullif(e.datos->>'contratista',''), l.datos->>'contratista', '') nombre,
+              coalesce(nullif(e.datos->>'objeto',''), l.datos->>'objeto', '') objeto,
+              coalesce(d.tipo_vinculacion, '') tipo_vinculacion,
+              coalesce(e.datos->>'valor', l.datos->>'total', '') valor,
+              c.radicado, c.instante
+            from linea_plan l
+            join area a on a.codigo = l.area
+            left join contratista_detalle d on d.linea = l.id
+            left join cierre_proceso c on c.linea = l.id
+            left join lateral (select z.datos from estudio_plan ep join estudio_plan_version z on z.estudio = ep.id
+              where ep.linea = l.id order by z.revision desc limit 1) e on true
+            where l.vigencia = ? and l.activa and (? or l.area = ?)
+              and (c.linea is not null or coalesce(e.datos->>'contratista','') <> '' or coalesce(l.datos->>'contratista','') <> '')
+            order by (c.linea is not null) desc, a.nombre, l.id_necesidad
+            """, y, !u.enlace(), u.area());
+        var out = new java.io.ByteArrayOutputStream();
+        try (var wb = new org.apache.poi.xssf.usermodel.XSSFWorkbook()) {
+            var sh = wb.createSheet("Contratados_" + y);
+            var boldStyle = wb.createCellStyle();
+            var font = wb.createFont();
+            font.setBold(true);
+            boldStyle.setFont(font);
+            String[] cols = {"ID necesidad", "Dependencia", "Cédula", "Nombre completo", "Objeto",
+                "Tipo vinculación", "Valor total", "Estado", "Radicado cierre OAJ", "Fecha cierre"};
+            var head = sh.createRow(0);
+            for (int i = 0; i < cols.length; i++) {
+                var c = head.createCell(i);
+                c.setCellValue(cols[i]);
+                c.setCellStyle(boldStyle);
+            }
+            int idx = 1;
+            int cerrados = 0;
+            for (var r : filas) {
+                var row = sh.createRow(idx++);
+                boolean cerrado = r.get("radicado") != null;
+                if (cerrado) cerrados++;
+                String[] vals = {
+                    Objects.toString(r.get("id_necesidad"), ""),
+                    Objects.toString(r.get("dependencia"), ""),
+                    Objects.toString(r.get("cedula"), ""),
+                    Objects.toString(r.get("nombre"), ""),
+                    Objects.toString(r.get("objeto"), ""),
+                    Objects.toString(r.get("tipo_vinculacion"), ""),
+                    Objects.toString(r.get("valor"), ""),
+                    cerrado ? "Contratado / Cerrado OAJ" : "En trámite",
+                    Objects.toString(r.get("radicado"), ""),
+                    r.get("instante") == null ? "" : r.get("instante").toString()
+                };
+                for (int i = 0; i < vals.length; i++) row.createCell(i).setCellValue(vals[i]);
+            }
+            var resumen = sh.createRow(idx + 1);
+            resumen.createCell(0).setCellValue("Total contratados (cerrados OAJ): " + cerrados + " de " + filas.size() + " registros.");
+            for (int i = 0; i < cols.length; i++) sh.autoSizeColumn(i);
+            wb.write(out);
+        }
+        return descarga("Contratados_" + y + ".xlsx",
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", out.toByteArray());
     }
 
     @GetMapping("/api/{y}/carpetas/{linea}")
@@ -414,6 +485,88 @@ class PortalContratista {
         return descarga(nombre, tipo, Files.readAllBytes(a));
     }
 
+    /** Descarga un archivo ZIP con toda la carpeta documental del candidato (excluye 04_Memorando). */
+    @GetMapping("/api/{y}/carpetas/{linea}/zip")
+    ResponseEntity<byte[]> zip(Principal p, @PathVariable int y, @PathVariable long linea) throws IOException {
+        var l = ver(auth.actor(p), y, linea);
+        var archivos = carpetas.listar(y, l.dependencia(), l.idNecesidad());
+        var out = new java.io.ByteArrayOutputStream();
+        try (var zos = new java.util.zip.ZipOutputStream(out)) {
+            for (var e : archivos.entrySet()) {
+                if (e.getKey().startsWith("04_Memorando/")) continue;
+                zos.putNextEntry(new java.util.zip.ZipEntry(e.getKey()));
+                zos.write(Files.readAllBytes(e.getValue()));
+                zos.closeEntry();
+            }
+        }
+        String base = Carpetas.limpio((l.nombre().isBlank() ? "Candidato" : l.nombre()) + "_" + l.idNecesidad());
+        return descarga("Carpeta_" + base + ".zip", "application/zip", out.toByteArray());
+    }
+
+    /** Genera y descarga el Excel de novedad para la ARL con los datos consolidados del candidato. */
+    @GetMapping("/api/{y}/carpetas/{linea}/arl")
+    ResponseEntity<byte[]> arl(Principal p, @PathVariable int y, @PathVariable long linea) throws IOException {
+        var l = ver(auth.actor(p), y, linea);
+        var det = detalle(l.id());
+        var est = db.queryForList("""
+            select v.datos::text from estudio_plan e join estudio_plan_version v on v.estudio = e.id
+            where e.linea = ? order by v.revision desc limit 1
+            """, String.class, l.id());
+        Map<String, Object> estD = est.isEmpty() ? Map.of() : json.readValue(est.getFirst(), Map.class);
+        Map<?, ?> ex = det.get("examenMedico") instanceof Map<?, ?> m ? m : Map.of();
+        var cie = cierre(l.id());
+        var out = new java.io.ByteArrayOutputStream();
+        try (var wb = new org.apache.poi.xssf.usermodel.XSSFWorkbook()) {
+            var sh = wb.createSheet("ARL");
+            var head = sh.createRow(0);
+            String[] cols = {"Vigencia", "ID necesidad", "Dependencia", "Tipo de vinculación",
+                "Cédula", "Nombre completo", "Objeto", "Plazo", "Honorario mensual", "Valor total",
+                "Nivel de riesgo ARL", "Lugar / IPS examen", "NIT IPS", "Clase examen", "Fecha examen",
+                "Persona con discapacidad", "Detalle discapacidad", "Tiene inhabilidad", "Radicado cierre OAJ"};
+            var boldStyle = wb.createCellStyle();
+            var font = wb.createFont();
+            font.setBold(true);
+            boldStyle.setFont(font);
+            for (int i = 0; i < cols.length; i++) {
+                var cell = head.createCell(i);
+                cell.setCellValue(cols[i]);
+                cell.setCellStyle(boldStyle);
+            }
+            var row = sh.createRow(1);
+            String tipoVinc = switch (Objects.toString(det.get("tipoVinculacion"), "")) {
+                case "CONTINUIDAD" -> "Continuidad";
+                case "ADICION" -> "Adición";
+                case "PRORROGA" -> "Prórroga";
+                case "NUEVO" -> "Nuevo";
+                default -> "Sin especificar";
+            };
+            String[] vals = {
+                String.valueOf(y), l.idNecesidad(), l.dependencia(), tipoVinc,
+                Objects.toString(det.get("cedula"), ""), l.nombre(), l.objeto(),
+                Objects.toString(estD.get("plazo"), ""),
+                Objects.toString(estD.get("mensual"), ""),
+                Objects.toString(estD.get("valor"), ""),
+                "I - Riesgo mínimo",
+                Objects.toString(ex.get("lugar"), ""),
+                Objects.toString(ex.get("nit"), ""),
+                Objects.toString(ex.get("clase"), ""),
+                Objects.toString(ex.get("fecha"), ""),
+                Objects.toString(det.get("personaDiscapacidad"), ""),
+                Objects.toString(det.get("discapacidadDetalle"), ""),
+                Objects.toString(det.get("tieneInhabilidad"), ""),
+                cie == null ? "" : Objects.toString(cie.get("radicado"), "")
+            };
+            for (int i = 0; i < vals.length; i++) {
+                row.createCell(i).setCellValue(vals[i]);
+                sh.autoSizeColumn(i);
+            }
+            wb.write(out);
+        }
+        String base = Carpetas.limpio((l.nombre().isBlank() ? "Candidato" : l.nombre()) + "_" + l.idNecesidad());
+        return descarga("ARL_" + base + ".xlsx",
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", out.toByteArray());
+    }
+
     /* ---------- Lista ---------- */
 
     private static boolean listo(Map<String, Object> i) {
@@ -434,7 +587,7 @@ class PortalContratista {
         var f = db.queryForList("""
             select cedula, estudios::text, experiencias::text, examen_medico::text,
               juramento_enviado, juramento_instante,
-              datos_personales_aceptados, datos_personales_instante,
+              datos_personales_aceptados, datos_personales_instante, tipo_vinculacion,
               persona_discapacidad, discapacidad_detalle, tiene_inhabilidad, inhabilidad_detalle
             from contratista_detalle where linea = ?
             """, linea);
@@ -449,6 +602,7 @@ class PortalContratista {
             d.put("juramentoInstante", null);
             d.put("datosPersonalesAceptados", false);
             d.put("datosPersonalesInstante", null);
+            d.put("tipoVinculacion", "");
             d.put("personaDiscapacidad", "");
             d.put("discapacidadDetalle", "");
             d.put("tieneInhabilidad", "");
@@ -470,6 +624,7 @@ class PortalContratista {
         d.put("juramentoInstante", row.get("juramento_instante"));
         d.put("datosPersonalesAceptados", Boolean.TRUE.equals(row.get("datos_personales_aceptados")));
         d.put("datosPersonalesInstante", row.get("datos_personales_instante"));
+        d.put("tipoVinculacion", Objects.toString(row.get("tipo_vinculacion"), ""));
         d.put("personaDiscapacidad", Objects.toString(row.get("persona_discapacidad"), ""));
         d.put("discapacidadDetalle", Objects.toString(row.get("discapacidad_detalle"), ""));
         d.put("tieneInhabilidad", Objects.toString(row.get("tiene_inhabilidad"), ""));

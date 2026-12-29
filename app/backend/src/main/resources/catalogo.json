@@ -6,17 +6,17 @@
       "sigla": "D1",
       "legado": "Despacho 1",
       "alias": [
-        "DESPACHO SIXTA DILIA ZUÑIGA LINDAO",
+        "Despacho 1",
         "Despacho del Comisionado I",
         "Despacho 1",
         "D1",
         "1000",
         "Despacho I",
         "Despacho del Comisionado 1",
-        "Despacho Sixta Zúñiga Lindao"
+        "Despacho 1"
       ],
       "celda": "A2",
-      "etiqueta": "DESPACHO SIXTA DILIA ZUÑIGA LINDAO",
+      "etiqueta": "Despacho 1",
       "numeralEstructura": 3,
       "funcion": "14.10",
       "paginaAcuerdo323": "7"
@@ -27,7 +27,7 @@
       "sigla": "D2",
       "legado": "Despacho 2",
       "alias": [
-        "DESPACHO CLAUDIA LUCIA ORTIZ CABRERA",
+        "Despacho 3",
         "Despacho del Comisionado II",
         "Despacho 2",
         "D2",
@@ -36,7 +36,7 @@
         "Despacho del Comisionado 2"
       ],
       "celda": "A4",
-      "etiqueta": "DESPACHO CLAUDIA LUCIA ORTIZ CABRERA",
+      "etiqueta": "Despacho 3",
       "numeralEstructura": 3,
       "funcion": "14.10",
       "paginaAcuerdo323": "7"
@@ -47,7 +47,7 @@
       "sigla": "D3",
       "legado": "Despacho 3",
       "alias": [
-        "DESPACHO EDWIN ARTURO RUIZ MORENO",
+        "Despacho 2",
         "Despacho del Comisionado III",
         "Despacho 3",
         "D3",
@@ -56,7 +56,7 @@
         "Despacho del Comisionado 3"
       ],
       "celda": "A3",
-      "etiqueta": "DESPACHO EDWIN ARTURO RUIZ MORENO",
+      "etiqueta": "Despacho 2",
       "numeralEstructura": 3,
       "funcion": "14.10",
       "paginaAcuerdo323": "7"

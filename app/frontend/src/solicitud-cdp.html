@@ -53,7 +53,7 @@
      <label>Rubro presupuestal<input name="rubro{{i}}" [(ngModel)]="f.rubro" [placeholder]="d.gasto==='INVERSION'?'C-…':'A-02-…'"></label>
      <label>Recurso<select name="recurso{{i}}" [(ngModel)]="f.recurso"><option value="20">20</option>@if(d.gasto==='INVERSION'){<option value="21">21</option>}</select></label>
      <label>Uso del gasto<select name="uso{{i}}" [(ngModel)]="f.uso"><option value="">Seleccione…</option>@for(u of d.gasto==='INVERSION'?usosInv:usosFun;track u){<option [value]="u">{{u}} {{nombresUso[u]||''}}</option>}</select></label>
-     <label>Centro de costos<input name="centro{{i}}" [(ngModel)]="f.centroCostos" list="lista-centros-costo" placeholder="Código">@if(centroInfo(f.centroCostos)){<small style="color:#14385c">{{centroInfo(f.centroCostos)}}</small>}@else if(f.centroCostos){<small class="muted">Código no encontrado en el catálogo de Centros_Costo del Excel.</small>}</label>
+     <label>Centro de costos<input name="centro{{i}}" [(ngModel)]="f.centroCostos" list="lista-centros-costo" placeholder="Código">@if(centroInfo(f.centroCostos)){<small style="color:#14385c">{{centroInfo(f.centroCostos)}}</small>}@else if(f.centroCostos){<small class="muted">Código no encontrado en el catálogo institucional de centros de costos.</small>}</label>
      <label>Valor vigencia {{app.y}}<input name="valor{{i}}" inputmode="numeric" [(ngModel)]="f.valor"></label>
      <label>Vigencia futura<input name="futura{{i}}" inputmode="numeric" [(ngModel)]="f.futura"></label>
      @if(variosRubros){<label>Porcentaje del contrato (%)<input name="porc{{i}}" inputmode="decimal" [(ngModel)]="f.porcentaje" placeholder="Ej. 50"></label>}
@@ -63,7 +63,7 @@
       <label class="ancho">Proyecto<input name="proyecto{{i}}" [(ngModel)]="f.proyecto"></label>
       <label class="ancho">Producto<input name="producto{{i}}" [(ngModel)]="f.producto"></label>
      }
-     @if(i>0&&ficha.puedeEditar){<div class="actions"><button type="button" (click)="quitar(i)">Quitar fila</button></div>}
+     @if(i>0&&ficha.puedeEditar){<div class="actions"><button type="button" (click)="quitar(i)">Quitar registro</button></div>}
     </fieldset>
    }
    <p class="ancho"><b>Total: {{app.cop(total)}}</b>@if(variosRubros){ · Suma porcentajes: <b [style.color]="sumaPorcentajes>=99.9&&sumaPorcentajes<=100.1?'#166534':'#b91c1c'">{{sumaPorcentajes | number:'1.0-2'}} %</b>}</p>
