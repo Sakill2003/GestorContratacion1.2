@@ -105,7 +105,23 @@
          <div class="actions ancho"><button type="button" (click)="guardarContratista(l)" [disabled]="app.cargando">Guardar cédula y candidato</button></div>
         </div>
        }
-       @if(app.enlace){<button class="primary" (click)="estudio(l)">Estudio previo</button> <button (click)="cdp(l)">Solicitud de CDP</button> <button (click)="evaluacion(l)">Evaluación de experiencia</button>}
+       @if(app.yo?.rol==='OAP'){
+        <details style="margin:.6rem 0;border:1px solid #cbd5e1;padding:.5rem;border-radius:6px;background:#f8fafc">
+         <summary><b>Editar necesidad (Planeación)</b></summary>
+         <div class="grid dos" style="margin-top:.5rem">
+          <label>ID PAA<input [(ngModel)]="l.idPaa"></label>
+          <label>Modalidad<input [(ngModel)]="l.modalidad"></label>
+          <label class="ancho">Objeto<textarea rows="2" [(ngModel)]="l.objeto"></textarea></label>
+          <label>Categoría<input [(ngModel)]="l.categoria"></label>
+          <label>Valor total<input inputmode="numeric" [(ngModel)]="l.total"></label>
+          <label>Proyecto<input [(ngModel)]="l.proyecto"></label>
+          <label>Producto<input [(ngModel)]="l.producto"></label>
+          <label class="ancho">Actividad<input [(ngModel)]="l.actividad"></label>
+          <div class="actions ancho"><button type="button" class="primary" (click)="editarLinea(l)" [disabled]="app.cargando">Guardar cambios de la necesidad</button></div>
+         </div>
+        </details>
+       }
+       @if(app.enlace){<button class="primary" (click)="estudio(l)">Estudio previo</button> <button (click)="cdp(l)">Solicitud de CDP</button> <button (click)="evaluacion(l)">Evaluación de experiencia</button> <button (click)="memorando(l)">Memorando (último)</button>}
       }
      </td>
      <td class="money">{{app.cop(l.total)}}</td>

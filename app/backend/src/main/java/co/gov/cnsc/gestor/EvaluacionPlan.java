@@ -309,7 +309,12 @@ class EvaluacionPlan {
             d.put("fechaGrado", String.format("%02d/%02d/%d", g.getDayOfMonth(), g.getMonthValue(), g.getYear()));
         }
         String idNec = Carpetas.limpio((String) f.linea.get("id_necesidad"));
-        return descarga("F-GC-007_" + idNec + ".pdf", "application/pdf", FormatoExperienciaPdf.generar(d, idNec, y));
+        byte[] pdf = null;
+        try {
+            pdf = ConvertidorPdf.aPdf(FormatoExperiencia.generarPlan(d), ".docx");
+        } catch (Exception ignored) {}
+        if (pdf == null) pdf = FormatoExperienciaPdf.generar(d, idNec, y);
+        return descarga("F-GC-007_" + idNec + ".pdf", "application/pdf", pdf);
     }
 
     private static void exigirCompleta(Map<String, Object> d) {

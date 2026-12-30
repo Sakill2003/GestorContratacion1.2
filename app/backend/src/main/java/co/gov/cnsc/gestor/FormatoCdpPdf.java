@@ -407,8 +407,8 @@ final class FormatoCdpPdf {
         String s = str(o).replaceAll("[^0-9]", "");
         return s.isEmpty() ? 0 : Long.parseLong(s);
     }
-    private static String cop(long v) { return "$ " + NumberFormat.getIntegerInstance(ES).format(v) + ",00"; }
-    private static String money(long v) { return v == 0 ? "$|-" : "$|" + NumberFormat.getIntegerInstance(ES).format(v) + ",00"; }
+    private static String cop(long v) { return "$ " + NumberFormat.getIntegerInstance(ES).format(v); }
+    private static String money(long v) { return v == 0 ? "$|-" : "$|" + NumberFormat.getIntegerInstance(ES).format(v); }
     private static String limpio(String s) {
         if (s == null) return "";
         return s.replace('\u2013', '-').replace('\u2014', '-').replace('\u2018', '\'').replace('\u2019', '\'')

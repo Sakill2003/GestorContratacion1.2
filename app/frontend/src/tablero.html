@@ -1,3 +1,14 @@
+@if(notifs.length){
+ <section class="panel" style="border-left:4px solid #b45309;background:#fffbeb">
+  <h2>Alertas y notificaciones ({{notifs.length}})</h2>
+  @for(n of notifs;track n.id){
+   <p style="display:flex;justify-content:space-between;align-items:center;gap:.5rem">
+    <span><b [style.color]="n.tipo==='FINALIZADO'?'#166534':n.tipo==='SECOP_LISTO'?'#14385c':'#b91c1c'">{{n.tipo==='FINALIZADO'?'✓ ':n.tipo==='SECOP_LISTO'?'● ':'⚠ '}}{{n.mensaje}}</b> <small class="muted">{{n.instante|date:'dd/MM/yyyy HH:mm'}}</small></span>
+    <button type="button" (click)="leerNotif(n.id)">Marcar leída</button>
+   </p>
+  }
+ </section>
+}
 @if(datos){
  <section class="panel">
   <h2>Le toca hoy ({{datos.mias.length}})</h2>

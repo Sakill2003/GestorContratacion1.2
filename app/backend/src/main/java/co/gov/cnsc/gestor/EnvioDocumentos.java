@@ -98,7 +98,7 @@ class EnvioDocumentos {
             evaluaciones.paso(p, y, linea, revisiones.get("evaluacionRevision"), "ENVIAR", "", evaluacion);
         }
         if (porEnviar.contains("cdp")) {
-            solicitudes.paso(p, y, linea, revisiones.get("cdpRevision"), "FIRMAR", "", "", "", "", cdp);
+            solicitudes.paso(p, y, linea, revisiones.get("cdpRevision"), "FIRMAR", "", "", "", "", "", cdp);
         }
         if (porEnviar.contains("memorando")) {
             memorandos.paso(p, y, linea, revisiones.get("memorandoRevision"), "REMITIR", "", memorando);

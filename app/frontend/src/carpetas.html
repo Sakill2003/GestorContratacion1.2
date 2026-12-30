@@ -11,15 +11,46 @@
     @if(ficha.cierre?.nota){<p>{{ficha.cierre.nota}}</p>}
    </div>
   }
-  @if(ficha.puedeCerrar&&!ficha.cerrado){
+  @if(ficha.secop?.estado==='APROBADO_FINAL'){
+   <div class="revision" style="border-color:#166534;background:#dcfce7">
+    <b>✓ {{ficha.nombre||'El candidato'}} ha finalizado su proceso.</b><br>
+    <small>N.º de proceso SECOP: <b>{{ficha.secop.numero_secop}}</b> · N.º de contrato: <b>{{ficha.secop.numero_contrato}}</b></small>
+   </div>
+  }
+  @if(ficha.secop?.estado==='EN_REVISION_SECOP'){
+   <div class="revision" style="border-color:#d97706;background:#fffbeb">
+    <b>Listo para revisión en SECOP (Secretaría General)</b> · Proceso SECOP: <b>{{ficha.secop.numero_secop}}</b>
+    @if(ficha.secop.observacion){<p><small>{{ficha.secop.observacion}}</small></p>}
+   </div>
+  }
+  @if(ficha.secop?.estado==='DEVUELTO_OAJ'){
+   <div class="revision" style="border-color:#b91c1c;background:#fef2f2">
+    <b>Revisión SECOP devuelta al abogado OAJ</b> · Proceso SECOP: <b>{{ficha.secop.numero_secop}}</b>
+    <p><small>Observación de Secretaría General: {{ficha.secop.observacion}}</small></p>
+   </div>
+  }
+  @if(ficha.puedeCerrar&&!ficha.cerrado&&ficha.secop?.estado!=='EN_REVISION_SECOP'){
    <div class="revision">
-    <h3>Radicar y cerrar proceso (OAJ)</h3>
-    <p class="muted">Una vez todos los documentos estén radicados, registre el número de radicado para cerrar el proceso y reflejarlo en la barra de progreso del candidato.</p>
+    <h3>Enviar a revisión final en SECOP (OAJ → Secretaría General)</h3>
+    <p class="muted">Registre el <b>número de proceso SECOP</b> para enviar la alarma de revisión a Secretaría General.</p>
     <div class="grid dos">
-     <label>Número de radicado<input [(ngModel)]="radicadoCierre" placeholder="Ej. 2026ER001234"></label>
-     <label>Observación de cierre (opcional)<input [(ngModel)]="notaCierre"></label>
+     <label>Número de proceso SECOP<input [(ngModel)]="radicadoCierre" placeholder="Ej. CO1.REQ.1234567"></label>
+     <label>Observación (opcional)<input [(ngModel)]="notaCierre"></label>
     </div>
-    <div class="actions"><button class="primary" (click)="cerrarProceso()" [disabled]="!radicadoCierre.trim()||app.cargando">Radicar y cerrar proceso</button></div>
+    <div class="actions"><button class="primary" (click)="cerrarProceso()" [disabled]="!radicadoCierre.trim()||app.cargando">Enviar a revisión SECOP (SG)</button></div>
+   </div>
+  }
+  @if(ficha.puedeRevisarSecop&&ficha.secop?.estado==='EN_REVISION_SECOP'){
+   <div class="revision" style="border-color:#14385c;background:#f8fafc">
+    <h3>Revisión final SECOP (Secretaría General)</h3>
+    <div class="grid dos">
+     <label>Número de contrato (si aprueba)<input [(ngModel)]="numeroContrato" placeholder="Ej. CTO-001-2027"></label>
+     <label>Observación (obligatoria para devolver al abogado OAJ)<input [(ngModel)]="obsSecop"></label>
+    </div>
+    <div class="actions">
+     <button class="primary" (click)="decidirSecop('APROBAR')" [disabled]="!numeroContrato.trim()||app.cargando">Aprobar y finalizar proceso</button>
+     <button (click)="decidirSecop('DEVOLVER')" [disabled]="!obsSecop.trim()||app.cargando">Devolver al abogado OAJ</button>
+    </div>
    </div>
   }
   <div class="actions" style="margin:.6rem 0;flex-wrap:wrap;gap:.5rem">
@@ -43,8 +74,8 @@
  @if(ficha.vrm){
   <section class="panel" [style.borderLeft]="'4px solid '+(ficha.vrm.estado==='CUMPLE'?'#2a7d4f':ficha.vrm.estado==='CON_ALERTAS'?'#d97706':'#14385c')">
    <h2>Verificación automática VRM (VRM-CPS/1.2) ·
-    @if(ficha.vrm.estado==='CUMPLE'){<span style="color:#166534">CUMPLE</span>}
-    @else if(ficha.vrm.estado==='CON_ALERTAS'){<span style="color:#b45309">CON ALERTAS</span>}
+    @if(ficha.vrm.estado==='CUMPLE'){<span style="color:#166534">✓ VRM APRUEBA</span>}
+    @else if(ficha.vrm.estado==='CON_ALERTAS'){<span style="color:#b91c1c">✗ VRM NO APRUEBA</span>}
     @else if(ficha.vrm.estado==='PENDIENTE_CANDIDATO'){<span>PENDIENTE DE CANDIDATO</span>}
     @else{<span>PENDIENTE DE ESTUDIO APROBADO</span>}
    </h2>

@@ -245,6 +245,37 @@ class PlanNecesidades {
         return Map.of("idNecesidad", id);
     }
 
+    /** Planeación (OAP) puede editar los datos de una necesidad ya cargada en el plan. */
+    @PostMapping("/editar")
+    @Transactional
+    Map<String, Object> editar(Principal p, @PathVariable int y, @RequestBody Map<String, Object> d) {
+        var u = auth.actor(p);
+        permiso(u.rol().equals("OAP") || u.rol().equals("ADMIN"));
+        String idStr = texto(d, "id");
+        validar(idStr.matches("\\d{1,18}"), "Seleccione una necesidad.");
+        long id = Long.parseLong(idStr);
+        var rows = db.queryForList("select datos::text from linea_plan where id = ? and vigencia = ? and activa",
+                String.class, id, y);
+        validar(!rows.isEmpty(), "No se encontró la necesidad.");
+        var datos = leerJson(rows.getFirst());
+        for (String k : List.of("idPaa", "objeto", "modalidad", "categoria", "proyecto", "producto", "actividad", "concepto")) {
+            if (d.containsKey(k)) datos.put(k, texto(d, k));
+        }
+        if (d.containsKey("mensual")) datos.put("mensual", texto(d, "mensual").replaceAll("[^0-9]", ""));
+        if (d.containsKey("duracion")) datos.put("duracion", texto(d, "duracion"));
+        if (d.containsKey("total")) {
+            String t = texto(d, "total").replaceAll("[^0-9]", "");
+            if (!t.isEmpty()) {
+                datos.put("total", new BigDecimal(t));
+                datos.put("actual", new BigDecimal(t));
+            }
+        }
+        db.update("update linea_plan set datos = ?::jsonb, actualizado = clock_timestamp() where id = ?",
+                escribirJson(datos), id);
+        auth.registrar(u, "EDITAR_LINEA_PLAN", y + " · línea " + id);
+        return Map.of("ok", true);
+    }
+
     @PostMapping("/prioridad")
     @Transactional
     void priorizar(Principal p, @PathVariable int y, @RequestBody Map<String, Object> d) {

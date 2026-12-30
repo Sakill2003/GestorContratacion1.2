@@ -117,7 +117,25 @@
  @for(u of filtradas;track u.usuario){<tr><td>{{u.usuario}}</td><td>{{u.nombre}}</td><td>{{roles[u.rol]}}</td><td>{{area(u.area)||'Institucional'}}</td><td>{{!u.activa?'Inactiva':u.bloqueada?'Bloqueo temporal':u.temporal?'Cambio de clave':'Activa'}}</td><td>
  @if(u.recuperable){<button class="link" [disabled]="cargando||!!solicitud" (click)="prepararAcceso(u)">{{u.activa?'Restablecer clave':'Reactivar'}}</button>}
  @if(u.activa&&u.rol!=='ADMIN'){<button class="mini" [disabled]="cargando||!!solicitud" (click)="baja(u)">Desactivar</button>}</td></tr>}
- </tbody></table></div></div>}
+ </tbody></table></div></div>
+ <div class="panel"><h2>Reporte de tiempos por módulo (exclusivo Administrador)</h2>
+  <p class="muted">Duración en horas desde la primera hasta la última actuación registrada en cada módulo ({{y}}).</p>
+  <div class="scroll"><table>
+   <thead><tr><th>Necesidad</th><th>Dependencia</th><th>Candidato</th><th>Estudio (h)</th><th>CDP (h)</th><th>Evaluación (h)</th><th>Memorando (h)</th><th>SECOP / Contrato</th></tr></thead>
+   <tbody>
+    @for(t of tiempos;track t.id){
+     <tr>
+      <td><b>{{t.id_necesidad}}</b></td><td>{{t.dependencia}}</td><td>{{t.candidato||'—'}}</td>
+      <td>{{t.estudio_horas ?? '—'}} <small>{{t.estudio_estado||''}}</small></td>
+      <td>{{t.cdp_horas ?? '—'}} <small>{{t.cdp_estado||''}}</small></td>
+      <td>{{t.evaluacion_horas ?? '—'}} <small>{{t.evaluacion_estado||''}}</small></td>
+      <td>{{t.memorando_horas ?? '—'}} <small>{{t.memorando_estado||''}}</small></td>
+      <td>{{t.numero_contrato||t.numero_secop||'—'}} <small>{{t.secop_estado||''}}</small></td>
+     </tr>
+    } @empty {<tr><td colspan="8" class="muted">Aún no hay trámites con tiempos registrados en {{y}}.</td></tr>}
+   </tbody>
+  </table></div>
+ </div>}
  @case('Avance en Excel'){
  <div class="panel"><h2>Carga excepcional de un avance</h2><p>Use esta opción para recuperar un trabajo ya iniciado en el F-GF-004 V4 del 29/10/2026. </p>
  <p class="muted">El archivo Excel debe indicar su dependencia en D7 o E7. Se leen hasta 3.000 filas y 5 MB. J, K, L y T se revisan en el servidor. Los importes manuales de bienes y servicios se conservan.</p>

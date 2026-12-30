@@ -33,16 +33,19 @@ class PortalContratista {
     private final Carpetas carpetas;
     private final com.fasterxml.jackson.databind.ObjectMapper json;
     private final CotejoVrmService cotejoVrm;
+    private final NotificacionesService notificaciones;
     private final SecureRandom azar = new SecureRandom();
     private final Deque<Long> fallos = new ArrayDeque<>();
 
     PortalContratista(JdbcTemplate db, Gestor auth, Carpetas carpetas,
-            com.fasterxml.jackson.databind.ObjectMapper json, CotejoVrmService cotejoVrm) {
+            com.fasterxml.jackson.databind.ObjectMapper json, CotejoVrmService cotejoVrm,
+            NotificacionesService notificaciones) {
         this.db = db;
         this.auth = auth;
         this.carpetas = carpetas;
         this.json = json;
         this.cotejoVrm = cotejoVrm;
+        this.notificaciones = notificaciones;
     }
 
     private record Linea(long id, int vigencia, String area, String dependencia, String idNecesidad, String nombre,
@@ -309,7 +312,10 @@ class PortalContratista {
         r.put("etapas", Carpetas.ETAPAS);
         r.put("puedeRevisar", u.enlace() || u.rol().equals("OAJ"));
         r.put("puedeCerrar", Set.of("OAJ", "JEFEOAJ").contains(u.rol()));
+        r.put("puedeRevisarSecop", u.rol().equals("SG"));
         r.put("puedeDarAcceso", u.enlace());
+        var sec = ultimoSecop(l.id());
+        r.put("secop", sec);
         var v = cotejoVrm.ultimo(l.id());
         r.put("vrm", v.isEmpty() ? cotejoVrm.ejecutarYGuardar(l.id(), y, "Apertura de carpeta") : v);
         return r;
@@ -412,6 +418,17 @@ class PortalContratista {
         return res;
     }
 
+    private Map<String, Object> ultimoSecop(long linea) {
+        var f = db.queryForList("""
+            select s.revision, s.estado, s.numero_secop, s.numero_contrato, s.observacion,
+              s.abogado_oaj, s.autor, s.instante, c.nombre autor_nombre
+            from revision_secop s left join cuenta c on c.usuario = s.autor
+            where s.linea = ? order by s.revision desc limit 1
+            """, linea);
+        return f.isEmpty() ? null : f.getFirst();
+    }
+
+    /** OAJ registra el número de proceso SECOP y dispara alarma a Secretaría General para revisión. */
     @PostMapping("/api/{y}/carpetas/{linea}/cerrar")
     @Transactional
     Map<String, Object> cerrar(Principal p, @PathVariable int y, @PathVariable long linea,
@@ -419,16 +436,70 @@ class PortalContratista {
         var u = auth.actor(p);
         var l = ver(u, y, linea);
         permiso(Set.of("OAJ", "JEFEOAJ").contains(u.rol()));
-        validar(cierre(l.id()) == null, "Este proceso ya fue radicado y cerrado.");
-        String radicado = Objects.toString(d.get("radicado"), "").strip();
+        String numeroSecop = Objects.toString(d.get("radicado"), "").strip();
         String nota = Objects.toString(d.get("nota"), "").strip();
-        validar(!radicado.isBlank(), "Indique el número de radicado jurídico para cerrar el proceso.");
-        validar(radicado.length() <= 100 && nota.length() <= 2000, "Texto demasiado largo.");
+        validar(!numeroSecop.isBlank(), "Indique el número de proceso SECOP para enviar a revisión de Secretaría General.");
+        validar(numeroSecop.length() <= 100 && nota.length() <= 2000, "Texto demasiado largo.");
+        int rev = 1 + db.queryForObject("select coalesce(max(revision), 0) from revision_secop where linea = ?",
+                Integer.class, l.id());
         db.update("""
-            insert into cierre_proceso (linea, vigencia, radicado, nota, autor)
-            values (?, ?, ?, ?, ?)
-            """, l.id(), y, radicado, nota, u.usuario());
-        auth.registrar(u, "CERRAR_PROCESO_OAJ", linea + " · radicado " + radicado);
+            insert into revision_secop (linea, vigencia, revision, estado, numero_secop, observacion, abogado_oaj, autor)
+            values (?, ?, ?, 'EN_REVISION_SECOP', ?, ?, ?, ?)
+            """, l.id(), y, rev, numeroSecop, nota, u.usuario(), u.usuario());
+        String nomCand = l.nombre().isBlank() ? l.idNecesidad() : l.nombre();
+        notificaciones.notificar(l.id(), y, "SECOP_LISTO",
+                nomCand + " — listo para revisión en SECOP (" + numeroSecop + ").",
+                "SG", "", "", u.usuario());
+        auth.registrar(u, "ENVIAR_REVISION_SECOP", linea + " · SECOP " + numeroSecop);
+        return carpeta(p, y, linea);
+    }
+
+    /** Secretaría General aprueba la revisión SECOP (asigna número de contrato y finaliza) o la devuelve al abogado OAJ. */
+    @PostMapping("/api/{y}/carpetas/{linea}/secop-decision")
+    @Transactional
+    Map<String, Object> secopDecision(Principal p, @PathVariable int y, @PathVariable long linea,
+            @RequestBody Map<String, String> d) {
+        var u = auth.actor(p);
+        var l = ver(u, y, linea);
+        permiso(u.rol().equals("SG"));
+        var prev = ultimoSecop(l.id());
+        validar(prev != null && "EN_REVISION_SECOP".equals(prev.get("estado")),
+                "No hay revisión SECOP pendiente para este proceso.");
+        String accion = Objects.toString(d.get("accion"), "").strip().toUpperCase(Locale.ROOT);
+        String numeroContrato = Objects.toString(d.get("numeroContrato"), "").strip();
+        String obs = Objects.toString(d.get("observacion"), "").strip();
+        String numeroSecop = Objects.toString(prev.get("numero_secop"), "");
+        String abogado = Objects.toString(prev.get("abogado_oaj"), "");
+        String nomCand = l.nombre().isBlank() ? l.idNecesidad() : l.nombre();
+        int rev = 1 + ((Number) prev.get("revision")).intValue();
+        if ("APROBAR".equals(accion)) {
+            validar(!numeroContrato.isBlank(), "Indique el número de contrato para finalizar el ciclo.");
+            db.update("""
+                insert into revision_secop (linea, vigencia, revision, estado, numero_secop, numero_contrato, observacion, abogado_oaj, autor)
+                values (?, ?, ?, 'APROBADO_FINAL', ?, ?, ?, ?, ?)
+                """, l.id(), y, rev, numeroSecop, numeroContrato, obs, abogado, u.usuario());
+            if (cierre(l.id()) == null) {
+                db.update("insert into cierre_proceso (linea, vigencia, radicado, nota, autor) values (?, ?, ?, ?, ?)",
+                        l.id(), y, numeroContrato + " (SECOP " + numeroSecop + ")", obs, u.usuario());
+            }
+            // Alarma global de finalización para SG, OAJ y área solicitante.
+            String msgFin = nomCand + " ha finalizado su proceso.";
+            notificaciones.notificar(l.id(), y, "FINALIZADO", msgFin, "ENLACE", l.area(), "", u.usuario());
+            notificaciones.notificar(l.id(), y, "FINALIZADO", msgFin, "OAJ", "", abogado, u.usuario());
+            notificaciones.notificar(l.id(), y, "FINALIZADO", msgFin, "SG", "", "", u.usuario());
+            auth.registrar(u, "FINALIZAR_CONTRATO", linea + " · contrato " + numeroContrato);
+        } else {
+            validar("DEVOLVER".equals(accion), "Acción no válida.");
+            validar(!obs.isBlank(), "Escriba la observación para devolver al abogado de la OAJ.");
+            db.update("""
+                insert into revision_secop (linea, vigencia, revision, estado, numero_secop, observacion, abogado_oaj, autor)
+                values (?, ?, ?, 'DEVUELTO_OAJ', ?, ?, ?, ?)
+                """, l.id(), y, rev, numeroSecop, obs, abogado, u.usuario());
+            notificaciones.notificar(l.id(), y, "SECOP_DEVUELTO",
+                    nomCand + " · revisión SECOP (" + numeroSecop + ") devuelta al abogado OAJ. Observación: " + obs,
+                    "OAJ", "", abogado, u.usuario());
+            auth.registrar(u, "DEVOLVER_SECOP_OAJ", linea + " · " + obs);
+        }
         return carpeta(p, y, linea);
     }
 

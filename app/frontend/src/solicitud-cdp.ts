@@ -6,7 +6,8 @@ import {FormsModule} from '@angular/forms';
  templateUrl:'./solicitud-cdp.html',styleUrl:'./necesidades-plan.css'})
 export class SolicitudCdp implements OnInit {
  @Input() app:any;
- bandeja:any;ficha:any=null;d:any={};cambios=false;nota='';viabilidad='';numeroCdp='';fechaCdp='';archivo:File|null=null;centros:Record<string,any>={};
+ bandeja:any;ficha:any=null;d:any={};cambios=false;nota='';viabilidad='';numeroCdp='';fechaCdp='';revisoNombre='';archivo:File|null=null;centros:Record<string,any>={};
+ ccEdit:any={codigo:'',nombre:'',tipo:'DIRECTO',responsable:''};
  estados:Record<string,string>={BORRADOR:'Firma 1 · área solicitante',FIRMA_JURIDICA:'Firma 2 · enlace OAJ',FIRMA_CONTROL:'Firma 3',
   FIRMA_ORDENADOR:'Firma 4 · ordenador del gasto',PARA_CDP:'Pendiente de CDP',EXPEDIDO:'CDP expedido',DEVUELTO:'Devuelta al área'};
  usosInv=['1.3.5','1.3.6','1.3.7','1.3.8','1.3.9','1.3.10'];usosFun=['2.3.1','2.3.2','2.3.3','2.3.4','2.3.5','2.3.6'];
@@ -75,7 +76,7 @@ export class SolicitudCdp implements OnInit {
  elegir(e:Event){this.archivo=(e.target as HTMLInputElement).files?.[0]||null}
  paso(accion:string){
   const f=new FormData();
-  for(const [k,v] of Object.entries({revision:String(this.ficha.revision),accion,nota:this.nota.trim(),viabilidad:this.viabilidad.trim(),numeroCdp:this.numeroCdp.trim(),fechaCdp:this.fechaCdp}))f.set(k,v);
+  for(const [k,v] of Object.entries({revision:String(this.ficha.revision),accion,nota:this.nota.trim(),viabilidad:this.viabilidad.trim(),numeroCdp:this.numeroCdp.trim(),fechaCdp:this.fechaCdp,revisoNombre:this.revisoNombre.trim()}))f.set(k,v);
   if(this.archivo&&accion!=='DEVOLVER')f.set('archivo',this.archivo);
   this.app.ejecutar(async()=>{
    this.mostrar(await this.app.api(this.linea+'/paso',f));
@@ -84,5 +85,12 @@ export class SolicitudCdp implements OnInit {
  }
  cupo(area:string,valor:string){
   this.app.ejecutar(async()=>{await this.app.api(this.base+'/cupo',{area,valor:String(valor??'').trim()});this.app.aviso('Cupo actualizado.')})
+ }
+ guardarCentro(){
+  this.app.ejecutar(async()=>{
+   this.centros=await this.app.api(this.base+'/centros-costo',this.ccEdit);
+   this.ccEdit={codigo:'',nombre:'',tipo:'DIRECTO',responsable:''};
+   this.app.aviso('Centro de costos guardado en el catálogo.')
+  })
  }
 }

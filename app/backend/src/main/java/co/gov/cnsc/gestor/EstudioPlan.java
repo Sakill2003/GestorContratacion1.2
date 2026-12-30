@@ -41,13 +41,16 @@ class EstudioPlan {
     private final ObjectMapper json;
     private final Carpetas carpetas;
     private final CotejoVrmService cotejoVrm;
+    private final NotificacionesService notificaciones;
 
-    EstudioPlan(JdbcTemplate db, Gestor auth, ObjectMapper json, Carpetas carpetas, CotejoVrmService cotejoVrm) {
+    EstudioPlan(JdbcTemplate db, Gestor auth, ObjectMapper json, Carpetas carpetas,
+            CotejoVrmService cotejoVrm, NotificacionesService notificaciones) {
         this.db = db;
         this.auth = auth;
         this.json = json;
         this.carpetas = carpetas;
         this.cotejoVrm = cotejoVrm;
+        this.notificaciones = notificaciones;
     }
 
     private static final String ACTUAL = """
@@ -443,31 +446,21 @@ class EstudioPlan {
         }
         var d = leer((String) f.actual.get("datos"));
         String idNec = Carpetas.limpio((String) f.linea.get("id_necesidad"));
-        var secciones = new ArrayList<String[]>();
-        secciones.add(new String[]{"Dependencia", Objects.toString(f.linea.get("dependencia"), "")});
-        secciones.add(new String[]{"Necesidad / ID PAA", idNec + " / " + Objects.toString(d.get("idPaa"), "")});
-        secciones.add(new String[]{"Contratista", Objects.toString(d.get("contratista"), "")});
-        secciones.add(new String[]{"Objeto", Objects.toString(d.get("objeto"), "")});
-        secciones.add(new String[]{"Descripción de la necesidad", Objects.toString(d.get("necesidadTexto"), "")});
-        secciones.add(new String[]{"Perfil / Categoría / Nivel",
-                Objects.toString(d.get("perfil"), "") + " · " + Objects.toString(d.get("categoria"), "") + " · " + Objects.toString(d.get("nivel"), "")});
-        secciones.add(new String[]{"Estudios requeridos", Objects.toString(d.get("estudios"), "")});
-        secciones.add(new String[]{"Experiencia requerida", Objects.toString(d.get("experiencia"), "")});
-        secciones.add(new String[]{"NBC", Objects.toString(d.get("nbc"), "")});
-        secciones.add(new String[]{"Valor / Honorarios mensuales",
-                Objects.toString(d.get("valor"), "") + " / " + Objects.toString(d.get("mensual"), "")});
-        secciones.add(new String[]{"Plazo", Objects.toString(d.get("plazo"), "")});
-        secciones.add(new String[]{"Forma de pago", Objects.toString(d.get("formaPago"), "")});
-        secciones.add(new String[]{"Obligaciones", Objects.toString(d.get("obligaciones"), "")});
-        secciones.add(new String[]{"Póliza", Objects.toString(d.get("poliza"), "")});
-        secciones.add(new String[]{"Supervisión", Objects.toString(d.get("supervision"), "")});
-        secciones.add(new String[]{"Responsable de área",
-                Objects.toString(d.get("firmante"), "") + " · " + Objects.toString(d.get("firmanteCargo"), "")});
-        secciones.add(new String[]{"Proyectó / Aprobó",
-                Objects.toString(d.get("proyecto"), "") + " / " + Objects.toString(d.get("aprobo"), "")});
-        byte[] pdf = PdfFormato.generar("F-GC-003 V14", "Estudios Previos · Contratación Directa",
-                "Vigencia " + y + " · Revisión " + f.revision(), secciones);
-        return descarga("Estudio_previo_" + idNec + "_r" + f.revision() + ".pdf", "application/pdf", pdf);
+        byte[] pdf = null;
+        try {
+            pdf = ConvertidorPdf.aPdf(word(f, y), ".docx");
+        } catch (Exception ignored) {}
+        if (pdf == null) {
+            String fecha = Objects.toString(d.get("fecha"), "");
+            if (!fecha.isBlank() && fecha.matches("\\d{4}-\\d{2}-\\d{2}")) {
+                var dia = java.time.LocalDate.parse(fecha);
+                d.put("fechaTexto", PlazoEstudio.cantidad(dia.getDayOfMonth()) + " de "
+                        + dia.getMonth().getDisplayName(java.time.format.TextStyle.FULL, Locale.forLanguageTag("es-CO"))
+                        + " de " + dia.getYear());
+            }
+            pdf = FormatoEstudioPdf.generar(d, Objects.toString(f.linea.get("dependencia"), ""), idNec, y);
+        }
+        return descarga("F-GC-003_Estudio_previo_" + idNec + "_r" + f.revision() + ".pdf", "application/pdf", pdf);
     }
 
     @PostMapping("/linea/{linea}/enviar")
@@ -608,6 +601,7 @@ class EstudioPlan {
         if ("DEVOLVER".equals(accion)) {
             validar(!nota.isBlank(), "Escriba el motivo de la devolución.");
             insertar(u, estudio, f.revision() + 1, "DEVUELTO", d, null, null, nota.strip());
+            notificaciones.notificarDevolucion(linea, y, f.area(), "Estudio previo", nota.strip(), u.usuario());
         } else {
             validar("APROBAR".equals(accion), "Seleccione devolver o aprobar.");
             validar(archivo != null && !archivo.isEmpty() && archivo.getSize() <= 10 * 1024 * 1024,

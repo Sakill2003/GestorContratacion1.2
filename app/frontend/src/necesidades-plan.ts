@@ -52,6 +52,14 @@ export class NecesidadesPlan implements OnInit {
  cdp(l:any){this.app.cdpLinea=l.id;this.app.pagina='CDP'}
  evaluacion(l:any){this.app.evaluacionLinea=l.id;this.app.pagina='Evaluación de experiencia'}
  memorando(l:any){this.app.memoLinea=l.id;this.app.pagina='Memorando'}
+ editarLinea(l:any){
+  this.app.ejecutar(async()=>{
+   await this.app.api(this.base+'/editar',{id:String(l.id),idPaa:l.idPaa||'',objeto:l.objeto||'',modalidad:l.modalidad||'',
+    categoria:l.categoria||'',total:String(l.total||''),proyecto:l.proyecto||'',producto:l.producto||'',actividad:l.actividad||''});
+   this.consultar();
+   this.app.aviso('Necesidad actualizada por Planeación.')
+  })
+ }
  elegir(e:Event){this.archivo=(e.target as HTMLInputElement).files?.[0]||null;this.previo=null}
  cargar(confirmar:boolean){
   if(!this.archivo)return;

@@ -7,10 +7,10 @@
   <p>Saldo de la línea {{app.y}}: <b>{{app.cop(ficha.saldo)}}</b> · vigencia futura de la línea: <b>{{app.cop(ficha.saldoFutura)}}</b></p>
   @if(ficha.estado==='DEVUELTO'){<div class="revision"><b>Devuelta:</b> {{ficha.nota}}</div>}
   @if(ficha.vrm?.estado){
-   <div class="revision" [style.borderColor]="ficha.vrm.estado==='CUMPLE'?'#2a7d4f':'#d97706'" [style.background]="ficha.vrm.estado==='CUMPLE'?'#eef8f2':'#fffbeb'">
-    <b>Estado VRM del candidato:</b>
-    @if(ficha.vrm.estado==='CUMPLE'){<span>✓ CUMPLE ({{ficha.vrm.tiempoFormateado}})</span>}
-    @else if(ficha.vrm.estado==='CON_ALERTAS'){<span>⚠ CON ALERTAS — revise en Estudios previos / Carpetas antes de avanzar</span>}
+   <div class="revision" [style.borderColor]="ficha.vrm.estado==='CUMPLE'?'#2a7d4f':ficha.vrm.estado==='CON_ALERTAS'?'#b91c1c':'#d97706'" [style.background]="ficha.vrm.estado==='CUMPLE'?'#eef8f2':ficha.vrm.estado==='CON_ALERTAS'?'#fef2f2':'#fffbeb'">
+    <b>Veredicto VRM del candidato:</b>
+    @if(ficha.vrm.estado==='CUMPLE'){<span style="color:#166534;font-weight:700">✓ VRM APRUEBA ({{ficha.vrm.tiempoFormateado}})</span>}
+    @else if(ficha.vrm.estado==='CON_ALERTAS'){<span style="color:#b91c1c;font-weight:700">✗ VRM NO APRUEBA — {{ficha.vrm.resumen}}</span>}
     @else{<span>{{ficha.vrm.resumen}}</span>}
    </div>
   }
@@ -126,6 +126,7 @@
     <label>Número del CDP<input [(ngModel)]="numeroCdp"></label>
     <label>Fecha del CDP<input type="date" [(ngModel)]="fechaCdp"></label>
    }
+   <label>Profesional que revisó (si es distinto al responsable que firma)<input [(ngModel)]="revisoNombre" placeholder="Nombre del profesional revisor"></label>
    <label>{{ficha.estado==='PARA_CDP'?'CDP (PDF)':'PDF firmado'}}<input type="file" accept=".pdf" (change)="elegir($event)"></label>
    @if(ficha.estado!=='BORRADOR'){<label>Observaciones (obligatorias para devolver)<textarea rows="2" [(ngModel)]="nota"></textarea></label>}
    <div class="actions">
@@ -171,6 +172,17 @@
   </section>
  }
  @if(bandeja.puedeCupo){
+  <details class="panel">
+   <summary>Editar o agregar centros de costos ({{app.y}} · Planeación)</summary>
+   <p class="muted">Los cambios se aplican inmediatamente al catálogo institucional de centros de costos.</p>
+   <div class="grid dos">
+    <label>Código<input [(ngModel)]="ccEdit.codigo" placeholder="Ej. 9030"></label>
+    <label>Tipo<select [(ngModel)]="ccEdit.tipo"><option value="DIRECTO">DIRECTO</option><option value="INDIRECTO">INDIRECTO</option></select></label>
+    <label class="ancho">Nombre / descripción<input [(ngModel)]="ccEdit.nombre" placeholder="Nombre oficial del centro de costos"></label>
+    <label class="ancho">Responsable (opcional)<input [(ngModel)]="ccEdit.responsable"></label>
+   </div>
+   <div class="actions" style="margin-top:.5rem"><button type="button" class="primary" (click)="guardarCentro()" [disabled]="!ccEdit.codigo.trim()||!ccEdit.nombre.trim()||app.cargando">Guardar centro de costos</button></div>
+  </details>
   <details class="panel">
    <summary>Cupo de vigencias futuras por dependencia ({{app.y}})</summary>
    <p class="muted">En pesos. Vacío = sin tope por dependencia; cada línea sigue limitada por el plan.</p>

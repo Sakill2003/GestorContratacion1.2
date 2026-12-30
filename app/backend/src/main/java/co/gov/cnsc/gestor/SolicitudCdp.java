@@ -48,13 +48,16 @@ class SolicitudCdp {
     private final ObjectMapper json;
     private final Carpetas carpetas;
     private final CotejoVrmService cotejoVrm;
+    private final NotificacionesService notificaciones;
 
-    SolicitudCdp(JdbcTemplate db, Gestor auth, ObjectMapper json, Carpetas carpetas, CotejoVrmService cotejoVrm) {
+    SolicitudCdp(JdbcTemplate db, Gestor auth, ObjectMapper json, Carpetas carpetas,
+            CotejoVrmService cotejoVrm, NotificacionesService notificaciones) {
         this.db = db;
         this.auth = auth;
         this.json = json;
         this.carpetas = carpetas;
         this.cotejoVrm = cotejoVrm;
+        this.notificaciones = notificaciones;
     }
 
     /** Quién tiene el turno en cada estado. */
@@ -451,12 +454,41 @@ class SolicitudCdp {
 
     @GetMapping("/centros-costo")
     Map<String, Object> centrosCosto() {
+        var res = new LinkedHashMap<String, Object>();
         try (var in = SolicitudCdp.class.getResourceAsStream("/cdp/centros-costo.json")) {
-            if (in == null) return Map.of();
-            return leer(new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8));
-        } catch (IOException e) {
-            return Map.of();
+            if (in != null) res.putAll(leer(new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8)));
+        } catch (IOException ignored) {}
+        for (var r : db.queryForList("select codigo, nombre, tipo, responsable from centro_costo order by codigo")) {
+            var m = new LinkedHashMap<String, Object>();
+            m.put("nombre", Objects.toString(r.get("nombre"), ""));
+            m.put("tipo", Objects.toString(r.get("tipo"), ""));
+            m.put("responsable", Objects.toString(r.get("responsable"), ""));
+            res.put(Objects.toString(r.get("codigo"), ""), m);
         }
+        return res;
+    }
+
+    /** Planeación (OAP) puede crear o actualizar códigos del catálogo de centros de costos. */
+    @PostMapping("/centros-costo")
+    @Transactional
+    Map<String, Object> guardarCentroCosto(Principal p, @PathVariable int y, @RequestBody Map<String, Object> d) {
+        var u = auth.actor(p);
+        permiso(u.rol().equals("OAP") || u.rol().equals("ADMIN"));
+        String codigo = texto(d, "codigo");
+        String nombre = texto(d, "nombre");
+        String tipo = texto(d, "tipo").toUpperCase(Locale.ROOT);
+        String responsable = texto(d, "responsable");
+        validar(!codigo.isBlank() && codigo.length() <= 30, "Indique el código del centro de costos.");
+        validar(!nombre.isBlank() && nombre.length() <= 200, "Indique el nombre del centro de costos.");
+        db.update("""
+            insert into centro_costo (codigo, nombre, tipo, responsable, actualizado, actualizado_por)
+            values (?, ?, ?, ?, clock_timestamp(), ?)
+            on conflict (codigo) do update set
+              nombre = excluded.nombre, tipo = excluded.tipo, responsable = excluded.responsable,
+              actualizado = clock_timestamp(), actualizado_por = excluded.actualizado_por
+            """, codigo, nombre, tipo, responsable, u.usuario());
+        auth.registrar(u, "CENTRO_COSTO_EDITAR", codigo + " · " + nombre);
+        return centrosCosto();
     }
 
     /** Devuelve el formato oficial F-GF-001 en Excel (.xlsx) con el diseño institucional CNSC. */
@@ -566,6 +598,7 @@ class SolicitudCdp {
             @RequestParam String revision, @RequestParam String accion,
             @RequestParam(defaultValue = "") String nota, @RequestParam(defaultValue = "") String viabilidad,
             @RequestParam(defaultValue = "") String numeroCdp, @RequestParam(defaultValue = "") String fechaCdp,
+            @RequestParam(defaultValue = "") String revisoNombre,
             @RequestParam(required = false) MultipartFile archivo) throws IOException {
         var u = auth.actor(p);
         bloquear(y);
@@ -583,6 +616,7 @@ class SolicitudCdp {
                     "La solicitud no se puede devolver en este momento.");
             validar(!nota.isBlank(), "Escriba el motivo de la devolución.");
             insertar(u, f.id(), f.revision() + 1, "DEVUELTO", d, null, null, nota.strip());
+            notificaciones.notificarDevolucion(linea, y, f.area(), "Solicitud de CDP", nota.strip(), u.usuario());
             return vista(u, y, cargar(u, y, linea));
         }
 
@@ -618,11 +652,7 @@ class SolicitudCdp {
                     validar(Set.of("ENVIADO", "APROBADO").contains(f.estudio.get("estado").toString()),
                             "Envíe la solicitud junto con el estudio previo en «Enviar documentos».");
                     validar(f.revisor != null, "La jefatura de la OAJ aún no ha designado enlace para su dependencia.");
-                    // Bloqueo obligatorio: no permite pasar a CDP si falta el cotejo VRM (estudio aprobado + datos del candidato).
-                    var vrmActual = cotejoVrm.ultimo(linea);
-                    String estadoVrm = Objects.toString(vrmActual.get("estado"), "");
-                    validar(Set.of("CUMPLE", "CON_ALERTAS").contains(estadoVrm),
-                            "No se puede avanzar a la solicitud de CDP hasta que el estudio previo regrese aprobado por la OAJ y se ejecute el cotejo automático VRM con los datos del candidato.");
+                    // Regla de bloqueo por VRM/estudio previo retirada a pedido del usuario; el VRM se muestra explícito como APRUEBA / NO APRUEBA.
                     // Si hay varios rubros/centros de costo, exigir congruencia y certificación de porcentajes del área.
                     if (d.get("distribucion") instanceof List<?> distList && distList.size() > 1) {
                         validar(!Objects.toString(d.get("certificacionRubrosNombre"), "").isBlank(),
@@ -667,7 +697,10 @@ class SolicitudCdp {
         }
         String consecutivo = numero(y, (int) f.actual.get("numero"));
         nombre = nombre + "_" + consecutivo + "_r" + (f.revision() + 1) + ".pdf";
-        insertar(u, f.id(), f.revision() + 1, nuevo, d, pdf, nombre, nota.strip());
+        String notaFinal = revisoNombre.isBlank() ? nota.strip()
+                : (nota.isBlank() ? "Revisó: " + revisoNombre.strip() : nota.strip() + " · Revisó: " + revisoNombre.strip());
+        if (!revisoNombre.isBlank()) d.put("ultimoReviso", revisoNombre.strip());
+        insertar(u, f.id(), f.revision() + 1, nuevo, d, pdf, nombre, notaFinal);
         carpetas.guardar(y, (String) f.linea.get("dependencia"),
                 Objects.toString(leer((String) f.estudio.get("datos")).get("contratista"), ""),
                 (String) f.linea.get("id_necesidad"), etapa, nombre, pdf);

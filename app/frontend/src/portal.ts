@@ -20,8 +20,10 @@ export class Portal implements OnInit {
   const qs='q='+encodeURIComponent(texto)+(niv?'&nivel='+encodeURIComponent(niv):'')+'&limit=250';
   this.app.api('/snies?'+qs).then((r:any)=>{if(this.sniesIdx===idx)this.sniesRes=r||[]}).catch(()=>this.sniesRes=[]);
  }
+ esConvalidado(nivel:string){return /convalidado|extranjero|bachiller/i.test(String(nivel||''))}
  onNivelChange(idx:number,e:any){
   this.sniesRes=[];
+  if(this.esConvalidado(e?.nivel))return;
   if(String(e?.titulo||'').trim().length>=2)this.buscarSnies(idx,e.titulo,e.nivel);
  }
  elegirSnies(e:any,p:any){

@@ -37,7 +37,7 @@ class App {
  actualizacion=0; portal=location.hash==='#contratista'; estudioLinea:number|null=null; cdpLinea:number|null=null; evaluacionLinea:number|null=null; memoLinea:number|null=null; yo:any=null; ctx:any; pagina='Inicio'; menu=false; listo=false; cargando=false;
  solicitud:any=null; buscarCuenta=''; login=''; clave=''; nueva=''; repetir=''; cambiando=false; msg=''; error=''; token='';
  y=Math.max(2027,new Date().getFullYear()+1); years=Array.from({length:75},(_,i)=>2026+i);
- areas:any[]=[]; cuentas:any[]=[]; lista:any[]=[]; alta:any={rol:'ENLACE'}; seleccion:any=null;
+ areas:any[]=[]; cuentas:any[]=[]; tiempos:any[]=[]; lista:any[]=[]; alta:any={rol:'ENLACE'}; seleccion:any=null;
  q=''; filtro=''; ambito=''; tipo=''; f:any=null; c:any={}; edit=false; desde=''; cambios=false;
  archivo:File|null=null; previo:any; motivo=''; proyeccion=false; nota=''; sec=0; reloj:any; toast:any;
  meses=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
@@ -50,7 +50,7 @@ class App {
  get admin(){return this.yo?.rol==='ADMIN'}
  get juridico(){return ['OAJ','JEFEOAJ'].includes(this.yo?.rol)}
  get documentos(){return ['CANDIDATO','SG','TH','SUPERVISOR'].includes(this.yo?.rol)}
- get nav(){return this.yo.rol==='SUPERVISOR'?['Inicio','Plan de necesidades']:this.documentos?(this.yo.rol==='SG'?['Inicio','CDP','Evaluación de experiencia','Carpetas de candidatos','Plan de necesidades']:['Documentos']):this.juridico?['Inicio','Estudios previos','Carpetas de candidatos','CDP','Plan de necesidades']:this.admin?['Accesos','Honorarios']:this.enlace?['Inicio','Plan de necesidades','Necesidades','Estudios previos','Evaluación de experiencia','CDP','Enviar documentos','Carpetas de candidatos','Normas y cierre','Honorarios','Avance en Excel']:['Inicio','Plan de necesidades','Necesidades','Por dependencia','Conciliación',...(['OAP','DAC'].includes(this.yo.rol)?['CDP']:[]),'Proyecto de PAA','Honorarios']}
+ get nav(){return this.yo.rol==='SUPERVISOR'?['Inicio','Plan de necesidades']:this.documentos?(this.yo.rol==='SG'?['Inicio','CDP','Evaluación de experiencia','Memorando','Carpetas de candidatos','Plan de necesidades']:['Documentos']):this.juridico?['Inicio','Estudios previos','Carpetas de candidatos','CDP','Plan de necesidades']:this.admin?['Accesos','Honorarios']:this.enlace?['Inicio','Plan de necesidades','Necesidades','Estudios previos','Evaluación de experiencia','CDP','Enviar documentos','Carpetas de candidatos','Memorando','Normas y cierre','Honorarios','Avance en Excel']:['Inicio','Plan de necesidades','Necesidades','Por dependencia','Conciliación',...(['OAP','DAC'].includes(this.yo.rol)?['CDP']:[]),'Proyecto de PAA','Honorarios']}
  get filas(){
   return this.lista.filter(r=>(this.pagina==='Proyecto de PAA'?r.estado==='PRIORIZADA':this.filtro?this.filtro===r.estado:r.estado!=='ARCHIVADA')
    &&(!this.ambito||this.ambito===r.area)&&(!this.tipo||this.tipo===r.tipo)
@@ -119,7 +119,7 @@ class App {
  salir(){if(this.descartar())this.ejecutar(async()=>{await this.api('/salir',{});this.limpiar();this.login=''})}
  cierre:any; normas:any[]=[]; constancia='';
  finalizar(){this.ejecutar(async()=>{await this.api('/'+this.y+'/cierre',{ultima:this.cierre.ultima,constancia:this.constancia});this.constancia='';await this.cargar();this.aviso('Reporte de la dependencia cerrado.')})}
- async cargar(){const a='/'+this.y;if(this.enlace){this.cierre=await this.api(a+'/cierre');this.normas=(await this.api(a+'/normas')).actos}const [ctx,datos]=await Promise.all([this.api(a+'/contexto'),(this.documentos||this.juridico)?Promise.resolve([]):this.api(this.admin?'/cuentas':a+'/necesidades')]);this.ctx=ctx;this.areas=ctx.areas;if(this.admin)this.cuentas=datos;else this.lista=datos}
+ async cargar(){const a='/'+this.y;if(this.enlace){this.cierre=await this.api(a+'/cierre');this.normas=(await this.api(a+'/normas')).actos}const [ctx,datos]=await Promise.all([this.api(a+'/contexto'),(this.documentos||this.juridico)?Promise.resolve([]):this.api(this.admin?'/cuentas':a+'/necesidades')]);this.ctx=ctx;this.areas=ctx.areas;if(this.admin){this.cuentas=datos;this.tiempos=await this.api(a+'/admin/tiempos').catch(()=>[])}else this.lista=datos}
  descartar(){return !this.cambios||confirm('Hay cambios sin guardar. ¿Desea descartarlos?')}
  ir(p:string,area=''){if(!this.descartar())return;this.reset();this.pagina=p;this.ambito=area;this.error='';window.scrollTo({top:0})}
  anio(y:number){if(!this.descartar())return;const previo=this.y;this.ejecutar(async()=>{this.y=+y;try{await this.cargar();this.reset();if(previo!==this.y)this.pagina=this.nav[0];this.actualizacion++}catch(e){this.y=previo;throw e}})}

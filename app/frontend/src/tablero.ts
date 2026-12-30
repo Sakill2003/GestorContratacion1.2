@@ -6,8 +6,12 @@ import {FormsModule} from '@angular/forms';
  templateUrl:'./tablero.html',styleUrl:'./necesidades-plan.css'})
 export class Tablero implements OnInit {
  @Input() app:any;
- datos:any=null;ambito='';verTodas=false;
- ngOnInit(){this.app.ejecutar(async()=>{this.datos=await this.app.api('/'+this.app.y+'/tablero')})}
+ datos:any=null;notifs:any[]=[];ambito='';verTodas=false;
+ ngOnInit(){this.app.ejecutar(async()=>{
+  this.datos=await this.app.api('/'+this.app.y+'/tablero');
+  this.notifs=await this.app.api('/'+this.app.y+'/notificaciones').catch(()=>[]);
+ })}
+ leerNotif(id:number){this.app.ejecutar(async()=>{await this.app.api('/'+this.app.y+'/notificaciones/'+id+'/leer',{});this.notifs=this.notifs.filter((n:any)=>n.id!==id)})}
  total(campo:string):number{return this.datos.areas.reduce((s:number,a:any)=>s+a[campo],0)}
  get sugerencias():any[]{
   const orden:any={ALTA:0,MEDIA:1,BAJA:2};

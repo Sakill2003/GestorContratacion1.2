@@ -5,12 +5,12 @@
   <p class="muted">{{ficha.dependencia}} · {{ficha.estado?estados[ficha.estado]:'Sin guardar'}}@if(ficha.revision){ · versión {{ficha.revision}}}</p>
   @if(ficha.estado==='DEVUELTO'){<div class="revision"><b>Devuelto por Jurídica:</b> {{ficha.nota}}</div>}
   @if(ficha.vrm?.estado){
-   <div class="revision" [style.borderColor]="ficha.vrm.estado==='CUMPLE'?'#2a7d4f':'#d97706'" [style.background]="ficha.vrm.estado==='CUMPLE'?'#eef8f2':'#fffbeb'">
-    <b>Cotejo automático VRM (antes del CDP):</b>
-    @if(ficha.vrm.estado==='CUMPLE'){<span>✓ CUMPLE requisitos preliminares</span>}
-    @else if(ficha.vrm.estado==='CON_ALERTAS'){<span>⚠ Revisar alertas antes de iniciar CDP</span>}
-    @else if(ficha.vrm.estado==='PENDIENTE_CANDIDATO'){<span>Esperando datos del candidato en el portal</span>}
-    @else{<span>Esperando aprobación del estudio previo por la OAJ</span>}
+   <div class="revision" [style.borderColor]="ficha.vrm.estado==='CUMPLE'?'#2a7d4f':ficha.vrm.estado==='CON_ALERTAS'?'#b91c1c':'#d97706'" [style.background]="ficha.vrm.estado==='CUMPLE'?'#eef8f2':ficha.vrm.estado==='CON_ALERTAS'?'#fef2f2':'#fffbeb'">
+    <b>Veredicto VRM (candidato vs. requisitos del cargo):</b>
+    @if(ficha.vrm.estado==='CUMPLE'){<span style="color:#166534;font-weight:700">✓ VRM APRUEBA</span>}
+    @else if(ficha.vrm.estado==='CON_ALERTAS'){<span style="color:#b91c1c;font-weight:700">✗ VRM NO APRUEBA — revise las alertas</span>}
+    @else if(ficha.vrm.estado==='PENDIENTE_CANDIDATO'){<span>PENDIENTE · esperando datos del candidato en el portal</span>}
+    @else{<span>PENDIENTE · esperando aprobación del estudio previo por la OAJ</span>}
     <p style="margin:.3rem 0 0"><small>{{ficha.vrm.resumen}}@if(ficha.vrm.disparador){ · {{ficha.vrm.disparador}}}</small></p>
     @if(ficha.vrm.coincidencias?.length){
      <p style="margin:.3rem 0 0"><small><b>Coincidencias con obligaciones:</b> @for(c of ficha.vrm.coincidencias;track c.experiencia){{{c.obligacion}} ({{c.puntaje}}) · }</small></p>
@@ -115,7 +115,12 @@
   <textarea class="c" name="matrizRiesgos" rows="4" [(ngModel)]="d.matrizRiesgos" placeholder="Clase | Fuente | Descripción del riesgo | Probabilidad | Impacto | Asignación | Tratamiento o control"></textarea>
   <h3>8 Análisis que sustenta la exigencia de las garantías</h3>
   <p>¿Lleva póliza? <select class="c" name="poliza" [(ngModel)]="d.poliza"><option value="">Seleccione…</option><option value="SI">Sí</option><option value="NO">No</option></select></p>
-  @if(d.poliza==='SI'){  <p>Teniendo en cuenta la naturaleza del objeto a contratar, la forma de pago y el valor del contrato, se considera que es necesario exigir cualquiera de los mecanismos de cobertura del riesgo establecidos en el Decreto 1082 de 2015 en la presente contratación, que incluya los siguientes amparos:</p>  <p>Cumplimiento del contrato.</p>  <p>Con un valor asegurado equivalente al diez por ciento (10%) del valor del contrato y una duración igual al plazo del mismo y seis (6) meses más.</p>}@else{  <p>Teniendo en cuenta la naturaleza del objeto a contratar, la forma de pago y el valor del contrato, de acuerdo con lo previsto en el artículo 2.2.1.2.1.4.5. del Decreto 1082 de 2015, NO se considera necesario exigir cualquiera de los mecanismos de cobertura del riesgo establecidos en el Decreto 1082 de 2015 en la presente contratación.</p>}
+  @if(d.poliza==='SI'){
+   <h4>8.1 Mecanismos de cobertura del riesgo</h4>
+   <p>Teniendo en cuenta la naturaleza del objeto a contratar, la forma de pago y el valor del contrato, se considera que es necesario exigir cualquiera de los mecanismos de cobertura del riesgo establecidos en el Decreto 1082 de 2015 en la presente contratación, que incluya los siguientes amparos:</p>
+   <p>Cumplimiento del contrato.</p>
+   <p>Con un valor asegurado equivalente al diez por ciento (10 %) del valor del contrato y una duración igual al plazo del mismo y seis (6) meses más.</p>
+  }@else{  <p>Teniendo en cuenta la naturaleza del objeto a contratar, la forma de pago y el valor del contrato, de acuerdo con lo previsto en el artículo 2.2.1.2.1.4.5 del Decreto 1082 de 2015, NO se considera necesario exigir cualquiera de los mecanismos de cobertura del riesgo establecidos en el Decreto 1082 de 2015 en la presente contratación.</p>}
   <h3>9 Proceso de contratación cobijado por un acuerdo comercial</h3>
   <p>Conforme a los términos del Decreto 1082 de 2015, los acuerdos comerciales vigentes en Colombia y el Manual para el manejo de acuerdos comerciales en procesos de contratación (M-MACPC), expedido por Colombia Compra Eficiente, la CNSC no está obligada por los acuerdos comerciales vigentes a la fecha de la presente contratación.</p>
   <p>Igualmente, de conformidad con lo señalado en la sección 2 del capítulo 6 del citado manual, la presente contratación corresponde a una de las modalidades de contratación directa previstas en el Estatuto General de Contratación de la Administración Pública; por lo tanto, no se encuentra cubierta por los acuerdos comerciales y no es necesario realizar análisis adicional alguno.</p>
@@ -139,7 +144,7 @@
       @if(bloqueadas){<small class="falta">Hay {{bloqueadas}} obligación(es) con riesgo de subordinación.</small>}
      }
     }
-    @if(ficha.revision){<a [href]="'/api'+linea+'/word'">Descargar Word (F-GC-003 V14)</a> <a [href]="'/api'+linea+'/pdf'"><small>(PDF)</small></a>}
+    @if(ficha.revision){<a [href]="'/api'+linea+'/pdf'">Descargar PDF oficial (F-GC-003 V14)</a> <a [href]="'/api'+linea+'/word'"><small>(Word)</small></a>}
    </div>
   </form>
  </section>
