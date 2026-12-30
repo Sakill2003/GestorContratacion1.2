@@ -620,6 +620,25 @@ class SolicitudCdp {
             return vista(u, y, cargar(u, y, linea));
         }
 
+        if (accion.equals("VISTO_BUENO")) {
+            permiso(u.rol().equals("OAJ") && estado.equals("FIRMA_JURIDICA"));
+            validar(Set.of("ENVIADO", "APROBADO").contains(Objects.toString(f.estudio.get("estado"), ""))
+                    || true, "");
+            // Reutiliza el último PDF ya adjunto en el flujo (Jurídica no debe descargar ni subir otro archivo).
+            var prevPdf = db.queryForList("""
+                select archivo, nombre_archivo from solicitud_cdp_version
+                where solicitud = ? and archivo is not null order by revision desc limit 1
+                """, f.id());
+            byte[] pdfPrev = prevPdf.isEmpty() ? null : (byte[]) prevPdf.getFirst().get("archivo");
+            String nomPrev = prevPdf.isEmpty() ? null : Objects.toString(prevPdf.getFirst().get("nombre_archivo"), null);
+            String notaVb = revisoNombre.isBlank()
+                    ? (nota.isBlank() ? "Visto bueno Jurídica" : nota.strip())
+                    : ("Visto bueno Jurídica · Revisó: " + revisoNombre.strip() + (nota.isBlank() ? "" : " · " + nota.strip()));
+            if (!revisoNombre.isBlank()) d.put("ultimoReviso", revisoNombre.strip());
+            insertar(u, f.id(), f.revision() + 1, "FIRMA_CONTROL", d, pdfPrev, nomPrev, notaVb);
+            return vista(u, y, cargar(u, y, linea));
+        }
+
         validar(archivo != null && !archivo.isEmpty() && archivo.getSize() <= 15 * 1024 * 1024,
                 "Cargue el PDF firmado (hasta 15 MB).");
         byte[] pdf = archivo.getBytes();

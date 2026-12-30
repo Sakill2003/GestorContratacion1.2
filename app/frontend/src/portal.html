@@ -85,6 +85,9 @@
    @if(!ficha.cerrado){<button type="button" (click)="agregarEstudio()">+ Agregar estudio</button>}
 
    <h3 style="margin-top:1rem">Experiencia laboral</h3>
+   <div class="revision" style="margin:.35rem 0 .6rem;padding:.55rem .8rem;background:#fffbeb;border-left:4px solid #d97706">
+    <b>Nota importante:</b> Llene y cargue únicamente la experiencia necesaria para cumplir el requerimiento del cargo.
+   </div>
    @for(x of experiencias;track $index;let idx=$index){
     <div class="grid dos" style="border:1px solid #e2e8f0;padding:.6rem;border-radius:6px;margin-bottom:.5rem">
      <label>Entidad o empresa<input [(ngModel)]="x.entidad" [disabled]="ficha.cerrado"></label>

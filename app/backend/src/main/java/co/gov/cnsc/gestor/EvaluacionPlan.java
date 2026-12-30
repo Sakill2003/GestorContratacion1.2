@@ -38,12 +38,14 @@ class EvaluacionPlan {
     private final Gestor auth;
     private final ObjectMapper json;
     private final Carpetas carpetas;
+    private final CotejoVrmService cotejoVrm;
 
-    EvaluacionPlan(JdbcTemplate db, Gestor auth, ObjectMapper json, Carpetas carpetas) {
+    EvaluacionPlan(JdbcTemplate db, Gestor auth, ObjectMapper json, Carpetas carpetas, CotejoVrmService cotejoVrm) {
         this.db = db;
         this.auth = auth;
         this.json = json;
         this.carpetas = carpetas;
+        this.cotejoVrm = cotejoVrm;
     }
 
     private static boolean visible(Actor u, String estado, String area) {
@@ -211,6 +213,8 @@ class EvaluacionPlan {
         r.put("datos", f.actual == null ? inicial(f, y, u) : leer((String) f.actual.get("datos")));
         r.put("puedeEditar", u.enlace() && (f.estado() == null || f.estado().equals("BORRADOR") || f.estado().equals("DEVUELTA")));
         r.put("puedeCertificar", u.rol().equals("SG") && "FIRMADA".equals(f.estado()));
+        var vrm = cotejoVrm.ultimo((long) f.linea.get("id"));
+        r.put("vrm", vrm.isEmpty() ? cotejoVrm.ejecutarYGuardar((long) f.linea.get("id"), y, "Consulta evaluación de experiencia") : vrm);
         r.put("historial", f.actual == null ? List.of() : db.queryForList("""
             select v.revision, v.estado, v.nota, v.instante, c.nombre autor, v.nombre_archivo archivo
             from evaluacion_plan_version v join cuenta c on c.usuario = v.autor

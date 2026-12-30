@@ -222,6 +222,33 @@ class Memorando {
                 FormatoMemorando.generar(d, LocalDate.now(ZoneId.of("America/Bogota"))));
     }
 
+    /** Permite cargar directamente el memorando firmado en PDF sin generarlo desde el formulario. */
+    @PostMapping("/linea/{linea}/subir-pdf")
+    @Transactional
+    Map<String, Object> subirPdf(Principal p, @PathVariable int y, @PathVariable long linea,
+            @RequestParam(defaultValue = "") String nota,
+            @RequestParam MultipartFile archivo) throws IOException {
+        var u = auth.actor(p);
+        bloquear(linea);
+        var f = cargar(u, y, linea);
+        permiso(u.enlace() && f.area().equals(u.area()));
+        validar(f.abierto(), "El memorando ya se remitió.");
+        validar(archivo != null && !archivo.isEmpty() && archivo.getSize() <= 15 * 1024 * 1024,
+                "Cargue un archivo PDF de hasta 15 MB.");
+        byte[] pdf = archivo.getBytes();
+        ListaSoportes.validarPdf(pdf);
+        var d = new LinkedHashMap<String, Object>();
+        d.putAll(fuentes(linea, new ArrayList<>()));
+        long id = f.actual != null ? f.id() : db.queryForObject(
+                "insert into memorando (linea, vigencia, area) values (?, ?, ?) returning id",
+                Long.class, linea, y, f.area());
+        String nombre = "Memorando_firmado_r" + (f.revision() + 1) + ".pdf";
+        insertar(u, id, f.revision() + 1, "REMITIDO", d, pdf, nombre, nota.strip());
+        carpetas.guardar(y, (String) f.linea.get("dependencia"), Objects.toString(d.get("nombre"), ""),
+                (String) f.linea.get("id_necesidad"), "04_Memorando", nombre, pdf);
+        return vista(u, linea, cargar(u, y, linea));
+    }
+
     /** REMITIR: el área carga el firmado. RECIBIR y DEVOLVER: Secretaría General. */
     @PostMapping("/linea/{linea}/paso")
     @Transactional

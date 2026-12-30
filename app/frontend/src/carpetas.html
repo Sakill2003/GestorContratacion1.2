@@ -48,7 +48,7 @@
      <label>Observación (obligatoria para devolver al abogado OAJ)<input [(ngModel)]="obsSecop"></label>
     </div>
     <div class="actions">
-     <button class="primary" (click)="decidirSecop('APROBAR')" [disabled]="!numeroContrato.trim()||app.cargando">Aprobar y finalizar proceso</button>
+     <button class="primary" (click)="decidirSecop('APROBAR')" [disabled]="!numeroContrato.trim()||app.cargando">Validar y guardar</button>
      <button (click)="decidirSecop('DEVOLVER')" [disabled]="!obsSecop.trim()||app.cargando">Devolver al abogado OAJ</button>
     </div>
    </div>

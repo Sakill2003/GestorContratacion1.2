@@ -23,6 +23,14 @@ export class Memorando implements OnInit {
   this.app.ejecutar(async()=>{this.mostrar(await this.app.api(this.linea,{...this.d,revision:this.ficha.revision}));this.app.aviso('Memorando guardado.')})
  }
  elegir(e:Event){this.archivo=(e.target as HTMLInputElement).files?.[0]||null}
+ subirPdf(){
+  if(!this.archivo)return;
+  const f=new FormData();f.set('archivo',this.archivo);f.set('nota',this.nota.trim());
+  this.app.ejecutar(async()=>{
+   this.mostrar(await this.app.api(this.linea+'/subir-pdf',f));
+   this.app.aviso('Memorando PDF cargado y remitido a Secretaría General.')
+  })
+ }
  paso(accion:string){
   const f=new FormData();f.set('revision',String(this.ficha.revision));f.set('accion',accion);f.set('nota',this.nota.trim());
   if(this.archivo&&accion==='REMITIR')f.set('archivo',this.archivo);

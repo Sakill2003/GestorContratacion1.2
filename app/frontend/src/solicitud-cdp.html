@@ -114,6 +114,7 @@
    <h2>Su turno: {{estado(ficha.estado,ficha.datos.gasto)}}</h2>
    <p class="muted">
     @if(ficha.estado==='BORRADOR'){Descargue el F-GF-001, fírmelo y cárguelo en PDF.}
+    @else if(ficha.estado==='FIRMA_JURIDICA'){Revise el documento adjunto y dé «Visto bueno» para enviarlo a la siguiente dependencia (no necesita descargar ni cargar otro archivo).}
     @else if(ficha.estado==='PARA_CDP'){Cargue el CDP expedido.}
     @else{Descargue el último PDF firmado del flujo, fírmelo y vuelva a cargarlo.}
    </p>
@@ -127,11 +128,17 @@
     <label>Fecha del CDP<input type="date" [(ngModel)]="fechaCdp"></label>
    }
    <label>Profesional que revisó (si es distinto al responsable que firma)<input [(ngModel)]="revisoNombre" placeholder="Nombre del profesional revisor"></label>
-   <label>{{ficha.estado==='PARA_CDP'?'CDP (PDF)':'PDF firmado'}}<input type="file" accept=".pdf" (change)="elegir($event)"></label>
+   @if(ficha.estado!=='FIRMA_JURIDICA'){
+    <label>{{ficha.estado==='PARA_CDP'?'CDP (PDF)':'PDF firmado'}}<input type="file" accept=".pdf" (change)="elegir($event)"></label>
+   }
    @if(ficha.estado!=='BORRADOR'){<label>Observaciones (obligatorias para devolver)<textarea rows="2" [(ngModel)]="nota"></textarea></label>}
    <div class="actions">
     @if(ficha.estado!=='BORRADOR'){<button (click)="paso('DEVOLVER')" [disabled]="!nota.trim()||app.cargando">Devolver al área</button>}
-    <button class="primary" (click)="paso(ficha.estado==='PARA_CDP'?'CDP':'FIRMAR')" [disabled]="!archivo||cambios||app.cargando">{{ficha.estado==='PARA_CDP'?'Cargar CDP':'Cargar firmado y avisar al siguiente'}}</button>
+    @if(ficha.estado==='FIRMA_JURIDICA'){
+     <button class="primary" (click)="paso('VISTO_BUENO')" [disabled]="cambios||app.cargando">Visto bueno</button>
+    }@else{
+     <button class="primary" (click)="paso(ficha.estado==='PARA_CDP'?'CDP':'FIRMAR')" [disabled]="!archivo||cambios||app.cargando">{{ficha.estado==='PARA_CDP'?'Cargar CDP':'Cargar firmado y avisar al siguiente'}}</button>
+    }
    </div>
   </section>
  }

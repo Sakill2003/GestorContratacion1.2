@@ -1,37 +1,23 @@
 @if(ficha){
  <section class="panel">
   <div class="actions"><button (click)="cerrar()">← Volver a la bandeja</button></div>
-  <h2>Memorando · necesidad {{ficha.idNecesidad}}</h2>
-  <p class="muted">{{ficha.dependencia}} · {{ficha.estado?estados[ficha.estado]:'Sin guardar'}}</p>
+  <h2>Memorando (último documento) · necesidad {{ficha.idNecesidad}}</h2>
+  <p class="muted">{{ficha.dependencia}} · {{ficha.estado?estados[ficha.estado]:'Sin cargar'}}</p>
   @if(ficha.estado==='DEVUELTO'){<div class="revision"><b>Devuelto por Secretaría General:</b> {{ficha.nota}}</div>}
-  @if(ficha.faltan.length){<div class="revision"><p class="falta">Antes de generar el memorando falta {{ficha.faltan.join(', ')}}.</p></div>}
 
   <div class="revision">
-   <p><b>Para:</b> {{d.ordenador}}, Secretario General<br><b>Asunto:</b> Remisión de estudios previos y solicitud de CDP</p>
-   <p><b>Contratista:</b> {{d.nombre||'—'}} · C.C. {{d.documento||'—'}}<br><b>Objeto:</b> {{d.objeto||'—'}}<br><b>Valor:</b> {{d.valor?(+d.valor|number:'1.0-0'):'—'}}</p>
-   <small>Estos datos salen de los documentos anteriores.</small>
+   <p><b>Para:</b> {{d.ordenador}}, Secretario General</p>
+   <p><b>Candidato:</b> {{d.nombre||'—'}} · C.C. {{d.documento||'—'}}<br><b>Objeto:</b> {{d.objeto||'—'}}<br><b>Valor:</b> {{d.valor?(+d.valor|number:'1.0-0'):'—'}}</p>
+   <small>El memorando ya no se genera en el aplicativo: cargue directamente el archivo oficial firmado en formato <b>PDF</b>.</small>
   </div>
-
-  <form class="grid dos" (ngSubmit)="guardar()" (input)="cambios=true">
-   <fieldset class="ancho grid dos" [disabled]="!ficha.puedeEditar||app.cargando">
-    <legend>Quién remite</legend>
-    <label>Nombre del líder del área<input name="de" [(ngModel)]="d.de"></label>
-    <label>Cargo<input name="cargo" [(ngModel)]="d.cargo"></label>
-    <label>Elaboró<input name="elaboro" [(ngModel)]="d.elaboro"></label>
-    <label>Revisó<input name="reviso" [(ngModel)]="d.reviso"></label>
-   </fieldset>
-   <div class="actions ancho">
-    @if(ficha.puedeEditar){<button type="submit" class="primary" [disabled]="app.cargando">Guardar</button>}
-    @if(ficha.revision&&!cambios&&!ficha.faltan.length){<a [href]="'/api'+linea+'/word'">Descargar memorando</a>}
-   </div>
-  </form>
  </section>
 
- @if(ficha.puedeEditar&&ficha.estado==='BORRADOR'&&!ficha.faltan.length){
+ @if(ficha.puedeEditar){
   <section class="panel">
-   <h2>Cargar el memorando firmado</h2>
-   <label>PDF o Word<input type="file" accept=".pdf,.docx" (change)="elegir($event)"></label>
-   <div class="actions"><button class="primary" (click)="paso('REMITIR')" [disabled]="!archivo||cambios||app.cargando">Remitir a Secretaría General</button></div>
+   <h2>Cargar memorando firmado (solo PDF)</h2>
+   <label>Archivo PDF (máximo 15 MB)<input type="file" accept=".pdf" (change)="elegir($event)"></label>
+   <label>Observación (opcional)<input [(ngModel)]="nota"></label>
+   <div class="actions"><button class="primary" (click)="subirPdf()" [disabled]="!archivo||app.cargando">Cargar memorando PDF y remitir a Secretaría General</button></div>
   </section>
  }
  @if(ficha.puedeDevolver){
